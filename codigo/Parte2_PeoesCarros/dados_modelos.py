@@ -320,8 +320,11 @@ def agrega_atravessamentos(passadeiras, contagens, graves):
     )
 
 
-def passadeiras_previsao(acid, pe, pasta, *, com_gravidade=False):
-    caop = gpd.read_file(Path(pasta) / "caop2025_municipios.gpkg")
+def passadeiras_previsao(acid, pe, pasta, *, com_gravidade=False, limites=None):
+    caminho_caop = (
+        limites if limites is not None else Path(pasta) / "caop2025_municipios.gpkg"
+    )
+    caop = gpd.read_file(caminho_caop)
     nome_caop = nomes_municipios(caop, acid.Concelho.unique())
     _, _, pas, _, _, _, xy_par, xy_esc, _ = mapa_passadeiras(pasta, caop)
     colunas = ["Id.Acidente", "Ponto", "lat", "lon", "Concelho"]

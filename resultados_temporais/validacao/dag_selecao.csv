@@ -1,0 +1,3 @@
+origem,destino,condicionado,regra,interpretacao
+Idade do veículo,Acidente com vítima (S),True,S = 1,Via não causal possível entre os pais de S
+Intensidade do embate,Acidente com vítima (S),True,S = 1,Via não causal possível entre os pais de S

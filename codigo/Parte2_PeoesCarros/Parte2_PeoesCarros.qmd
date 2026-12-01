@@ -40,11 +40,17 @@ from diagnosticos_modelos import figura_ganhos
 import atropelante
 import contexto_urbano
 import rede_historica
+from sensibilidade import (
+    AJUSTE_CONDUTORES, covariaveis_condutor, discordantes,
+    ligeiros_com_idade, pares_elegiveis,
+)
+from validacao_metodologica import figura_dag
 pasta_cruzamentos = Path(os.environ.get("PACD_CRUZAMENTOS", "../../dados"))
 from auditoria_espacial import (RAIOS_POPULACAO, audita_historico_osm, audita_nos_osm,
                                classifica_grupos, compara_distancias, resume_raios)
 pasta_publicos = Path(os.environ.get("PACD_PUBLICOS", "../../dados/cartografia_base"))
 pasta_resultados = Path(os.environ.get("PACD_RESULTADOS", "../../resultados_temporais"))
+pasta_validacao = pasta_resultados / "validacao"
 pasta_diagnosticos = Path(os.environ.get("PACD_DIAGNOSTICOS", pasta_resultados))
 # números dos quadros do anexo B, para o texto os poder referir antes de eles aparecerem, e número de decisões do anexo A
 NQB = {"omissos": "B1", "paragens": "B2", "escolas": "B3", "zonas": "B4", "gravidade": "B5", "robustez": "B6"}
@@ -236,29 +242,10 @@ nq_coord = quadros.quadro(q, 'Acidentes com um ponto que satisfaz o critério de
 ```{python}
 #| label: s2-matricula
 # Ano da primeira matrícula dos automóveis ligeiros (Manual do BEAV, p. 32): válido entre 1900 e o ano do acidente (D17)
-lig = cond[cond.Categoria == "Automóvel ligeiro"].copy()
-lig["Valido"] = lig.Ano_matricula.notna() & (lig.Ano_matricula >= 1900) & (lig.Ano_matricula <= lig.Ano)
-mat_q = {"ligeiros": len(lig), "em_falta": lig.Ano_matricula.isna().sum(), "igual_a_0": (lig.Ano_matricula == 0).sum(),
-         "antes_de_1900": ((lig.Ano_matricula > 0) & (lig.Ano_matricula < 1900)).sum(),
-         "depois_do_acidente": (lig.Ano_matricula > lig.Ano).sum(), "validos": lig.Valido.sum()}
-mat_q
+lig, sup_tukey = ligeiros_com_idade(cond)
 pct_validos = pct(lig.Valido)
 pct_validos
-(100 * lig.groupby("Ano").Valido.mean()).agg(["min", "max"])
-lig["Idade_carro"] = np.where(lig.Valido, lig.Ano - lig.Ano_matricula, np.nan)
-# outliers pela regra de Tukey (aula 2, slide 72): acima do limite superior passam ao próprio limite, o que mantém a ordem dos carros
-# (o percentil 95 do slide 76 da aula 2 é mais baixo do que o limite e poria os carros mais velhos atrás de outros mais novos)
-q13 = lig.Idade_carro.quantile([0.25, 0.75])
-q13
-sup_tukey = q13[0.75] + 1.5 * (q13[0.75] - q13[0.25])
 sup_tukey
-p95 = lig.Idade_carro.quantile(0.95)
-p95
-n_out = (lig.Idade_carro > sup_tukey).sum()
-n_out
-lig.Idade_carro.max()
-lig["Idade_w"] = lig.Idade_carro.clip(upper=sup_tukey)
-assert p95 < sup_tukey                     # é por isso que o percentil 95 trocaria a ordem
 ```
 
 ```{python}
@@ -683,6 +670,15 @@ Pelo menos um atropelamento foi registado em `{python} f(pct(pa.loc[pa.Tipo.eq("
 
 Ao comparar locais com oferta comercial semelhante, a razão de chances associada ao semáforo passou de `{python} f(v(or_pas0, "TipoCom semáforo"), 2)` para `{python} f(v(or_pas, "TipoCom semáforo"), 2)`. O modelo de contagem mostrou um padrão semelhante. Como os boletins e o mapa deixam por medir quantos peões e carros usam cada cruzamento, para avaliar o efeito de um semáforo seria útil acompanhar locais semelhantes antes e depois de o instalar.
 
+```{python}
+#| label: sensibilidade-omissos
+#| anexo: nao
+omissos_sens = pd.read_csv(pasta_validacao / "omissos_coeficientes.csv")
+omissos_or = omissos_sens.pivot(index="termo", columns="modelo", values="or")
+```
+
+Ao excluir o número de vias e o ilhéu, a razão de chances do semáforo passou de `{python} f(omissos_or.loc["TipoCom semáforo", "Completo"], 2)` para `{python} f(omissos_or.loc["TipoCom semáforo", "Sem vias e ilhéu"], 2)`. Para a categoria de maior comércio, passou de `{python} f(omissos_or.loc["Comercio20 ou mais", "Completo"], 2)` para `{python} f(omissos_or.loc["Comercio20 ou mais", "Sem vias e ilhéu"], 2)`.
+
 ## 3.4 Que passadeiras visitar primeiro?
 
 ```{python}
@@ -879,6 +875,15 @@ figuras.figura(fig, "fig-ganhos", "Acidentes abrangidos em 2024 à medida que cr
 ```
 
 A avaliação foi retrospetiva, com cartografia consultada em 2026. A comparação por passadeira isolada e os restantes orçamentos podem ser consultados no Excel.
+
+```{python}
+#| label: sensibilidade-cartografia
+#| anexo: nao
+osm_sens = pd.read_csv(pasta_validacao / "osm_2024_metricas.csv")
+osm_top = osm_sens.loc[(osm_sens.Ano == 2024) & osm_sens.cartografia.eq("2024-01-01")].set_index("Modelo")["Top 20"]
+```
+
+Com o mapa de janeiro de 2024, as primeiras 20 visitas abrangeram `{python} f(osm_top["Bayes empírico"], 1)` acidentes pelo Bayes empírico, `{python} f(osm_top["HGB Poisson"], 1)` pelo HGB e `{python} f(osm_top["Contagem 2013–2019"], 1)` pela contagem histórica. A cobertura e o universo de locais dependem da data do mapa, pelo que a comparação entre modelos usa sempre a mesma cartografia.
 
 ## 3.6 Paragens e escolas
 
@@ -1264,25 +1269,15 @@ Para dar escala à diferença, compare-se a composição dos acidentes. Por cada
 #| label: p2-pares
 # Pares (D16): colisões entre exatamente dois condutores, os dois de automóveis ligeiros, sem peões, nenhum parado ou estacionado,
 # com os dois anos de matrícula válidos e as duas lesões definidas
-ids_col = colisao_dois_condutores(acid, cond, pe)
-p2 = lig[lig["Id.Acidente"].isin(ids_col)]
-p2 = p2[p2.groupby("Id.Acidente")["Id.Acidente"].transform("size") == 2].copy()
-n_col_lig = p2["Id.Acidente"].nunique()
-n_col_lig
-p2["Parado"] = p2.Accoes.str.lower() == "parado ou estacionado"
-ok = (p2.Valido & p2.Lesao.notna() & ~p2.Parado).groupby(p2["Id.Acidente"]).all()
-com_parado = p2.Parado.groupby(p2["Id.Acidente"]).any().sum()
-com_parado
-p2 = p2[p2["Id.Acidente"].isin(ok.index[ok])].copy()
+p2 = pares_elegiveis({"acid": acid, "cond": cond, "pe": pe}, lig).reset_index(drop=True)
 n_pares = p2["Id.Acidente"].nunique()
 n_pares
-p2["Grave"] = p2.Lesao.isin(["Morto", "Ferido grave"])
-p2 = p2.sort_values(["Id.Acidente", "Grave"], ascending=[True, False], kind="stable").reset_index(drop=True)
 n_graves = p2.Grave.groupby(p2["Id.Acidente"]).sum()
 n_graves.value_counts().sort_index()
-dif_idade = p2.Idade_w.groupby(p2["Id.Acidente"]).agg(lambda v: abs(v.iloc[1] - v.iloc[0]))
-disc = n_graves.index[(n_graves == 1) & (dif_idade > 0)]          # pares discordantes, com idades diferentes
-q2 = p2[p2["Id.Acidente"].isin(disc)].copy()
+q2 = discordantes(p2, "Idade_w")
+disc = pd.Index(q2["Id.Acidente"].unique())
+idades_por_par = p2.groupby("Id.Acidente").Idade_w.agg(["min", "max"])
+dif_idade = idades_por_par["max"] - idades_por_par["min"]
 caso, ctrl = q2[q2.Grave], q2[~q2.Grave]
 assert (caso["Id.Acidente"].to_numpy() == ctrl["Id.Acidente"].to_numpy()).all()
 n_disc = len(caso)
@@ -1350,10 +1345,7 @@ quem = pd.DataFrame({"Idosos": por_classe((lig.Cond_idade == "65 ou mais").where
                      "Mulheres": por_classe((lig.Sexo == "Feminino").where(lig.Sexo.notna()))}).T
 quem.round(1)
 # Regressão logística condicional (D18): um estrato por acidente; a idade do carro em décadas (com o limite de Tukey; D17)
-q2["Idade10"] = q2.Idade_w / 10
-q2["Mulher"] = q2.Sexo == "Feminino"; q2["Jovem"] = q2.Grupo_etario.isin(["15-17", "18-20", "21-24"])
-q2["Idoso"] = q2.Grupo_etario.isin(["65-69", "70-74", ">=75"]); q2["Sem_cinto"] = q2.Acessorios == "Sem uso de cinto/capacete"
-q2["Passageiros"] = q2.Tipo_veiculo == "Passageiros"
+q2 = covariaveis_condutor(q2).assign(Idade10=q2.Idade_w / 10)
 pct_merc = pct(q2.Tipo_veiculo[~q2.Passageiros & q2.Tipo_veiculo.notna()] == "Mercadorias")   # os outros ligeiros dos pares: quase todos de mercadorias
 pct_merc
 SEM_INFRACAO = ["Não identificada", "Obstáculo imprevisto na faixa de rodagem", "Encandeamento", "Falha mecânica do veiculo",
@@ -1362,11 +1354,11 @@ q2["Infraccao"] = ~(q2.Inf_comp.isin(SEM_INFRACAO) | q2.Inf_comp.isna())
 q2["Mudanca"] = q2.Accoes.str.lower().str.contains("mudança de direc", na=False)
 # o sexo, o escalão de idade, o cinto e o tipo de ligeiro desconhecidos entram como categorias próprias (não ficam juntos com os
 # homens, os 25 a 64 anos, os condutores com cinto e os outros ligeiros)
-q2["Sexo_desc"] = q2.Sexo.isna(); q2["Idade_desc"] = q2.Grupo_etario.isin(["sem grupo", "vários"])
-q2["Cinto_desc"] = ~q2.Acessorios.isin(["Cinto de segurança", "Sem uso de cinto/capacete"]); q2["Tipo_desc"] = q2.Tipo_veiculo.isna()
-q2[["Sexo_desc", "Idade_desc", "Cinto_desc", "Tipo_desc"]].sum()
-CONDUTOR = ["Mulher", "Jovem", "Idoso", "Sem_cinto", "Passageiros", "Sexo_desc", "Idade_desc", "Cinto_desc", "Tipo_desc"]
-cl = lambda d, x, y="Grave": tabela_clogit(clogit(d[y], d[x], d["Id.Acidente"]))      # logística condicional: razões de chances e IC 95%
+CONDUTOR = AJUSTE_CONDUTORES
+
+def cl(dados, termos, desfecho="Grave"):
+    return tabela_clogit(clogit(dados[desfecho], dados[termos], dados["Id.Acidente"]))
+
 r1 = cl(q2, ["Idade10"])
 r2 = cl(q2, ["Idade10"] + CONDUTOR)
 r3 = cl(q2, ["Idade10"] + CONDUTOR + ["Infraccao", "Mudanca"])
@@ -1484,13 +1476,21 @@ p_periodo
 mat_mediana = q2.Ano_matricula.groupby(np.where(q2.Ano >= 2023, "2023-2024", "2010-2019")).median()
 mat_mediana
 # com a idade do carro sem a substituição dos outliers pelo limite de Tukey
-r_sem_limite = cl(q2.assign(Idade10=q2.Idade_carro / 10), ["Idade10"])
-r_sem_limite
+tukey_sens = pd.read_csv(pasta_validacao / "tukey_coeficientes.csv")
+tukey_idade = tukey_sens.loc[tukey_sens.termo.eq("Idade10")].set_index("modelo")
 ```
 
 Nos pares com condutores do mesmo sexo e escalão etário, a razão de chances por dez anos foi de `{python} f(rb.loc["Condutores do mesmo sexo e do mesmo escalão etário da ANSR", "OR"], 2)`, com um intervalo de confiança mais largo. O teste de interação entre a idade e o período deu p = `{python} f(p_periodo, 2)`. O Quadro B6 apresenta as análises de sensibilidade.
 
-Se os dois condutores saírem ilesos de uma colisão sem outras vítimas, o acidente fica fora destes ficheiros. Como a idade dos carros e a força do embate podem influenciar quem se magoa, comparar só os acidentes com vítimas pode alterar a diferença que observamos. Mesmo dentro da mesma colisão, precisamos da massa de cada carro para distinguir a proteção que oferece ao seu condutor da força que transmite ao outro veículo.
+Ao usar as idades originais nos mesmos pares e com o mesmo ajuste, o OR por década passou de `{python} f(tukey_idade.loc["Com Tukey", "or"], 2)` para `{python} f(tukey_idade.loc["Sem Tukey, mesmos pares", "or"], 2)`. O Quadro B21 apresenta os três cenários.
+
+A idade do veículo e a intensidade do embate podem influenciar a ocorrência de vítimas. Restringir a análise aos acidentes com vítimas condiciona a amostra nesse ponto e pode associar a idade à intensidade do embate. As setas representam hipóteses. A estimativa refere-se aos acidentes observados.
+
+```{python}
+#| label: figura-dag-selecao
+#| anexo: nao
+figuras.figura(figura_dag(), "fig-dag-selecao", "Possível viés de seleção de acidentes com vítimas.")
+```
 
 ## 4.5 Colisões sem vítimas e coortes de primeira matrícula
 
@@ -1756,6 +1756,15 @@ nq_variaveis = quadros.quadro(variaveis, 'Variáveis principais e escalas de med
 ```
 
 # Anexo B. Quadros e figuras complementares
+
+```{python}
+#| label: q-tukey-sensibilidade
+#| anexo: nao
+q_tukey = tukey_idade.reset_index()[["modelo", "or", "or_ic95_inf", "or_ic95_sup", "z_wald", "valor_p"]]
+q_tukey["valor_p"] = q_tukey.valor_p.map(lambda p: f"{p:.2e}")
+q_tukey.columns = ["Modelo", "OR", "IC inf.", "IC sup.", "Wald z", "Valor-p"]
+quadros.quadro(q_tukey, "Sensibilidade do ajuste à truncagem da idade, por década.", numero="B21", casas=2)
+```
 
 ```{python}
 #| label: q-omissos

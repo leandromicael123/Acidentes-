@@ -248,7 +248,14 @@ def grava(nome, cab, linhas):
 def main(pbf, saida):
     os.makedirs(saida, exist_ok=True)
     nos = Nos()
-    nos.apply_file(pbf)
+    nos.apply_file(
+        pbf,
+        filters=[
+            osmium.filter.KeyFilter(
+                "highway", "crossing", "railway", "public_transport", "shop", "amenity"
+            )
+        ],
+    )
     print(
         "1.ª passagem: travessias",
         len(nos.travessias),
@@ -260,7 +267,12 @@ def main(pbf, saida):
         len(nos.escolas),
     )
     vias = Vias(nos.travessias)
-    vias.apply_file(pbf, locations=True, idx="flex_mem")
+    vias.apply_file(
+        pbf,
+        locations=True,
+        idx="flex_mem",
+        filters=[osmium.filter.EmptyTagFilter()],
+    )
     print(
         "2.ª passagem: escolas com contorno",
         len(vias.escolas),

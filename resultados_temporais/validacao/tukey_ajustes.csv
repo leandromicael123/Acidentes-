@@ -1,0 +1,4 @@
+modelo,pares,condutores,limite_referencia_anos,veiculos_acima_do_limite,logverosimilhanca,logverosimilhanca_sem_idade,numero_coeficientes,aic
+Com Tukey,1277,2554,34.5,25,-662.2976530592225,-794.9509234957449,10,1344.595306118445
+"Sem Tukey, mesmos pares",1277,2554,34.5,25,-663.4425105673058,-794.9509234957449,10,1346.8850211346116
+"Sem Tukey, incluindo empates recuperados",1277,2554,34.5,25,-663.4425105673058,-794.9509234957449,10,1346.8850211346116

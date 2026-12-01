@@ -100,43 +100,70 @@ def categoricas_hist(x):
     return forma
 
 
-def avalia_passadeiras(dados, pasta_osm, *, por_local=False, diagnosticos=None):
-    if por_local:
-        pa, contagens, area, graves = passadeiras_previsao(
-            dados["acid"], dados["pe"], pasta_osm, com_gravidade=True
-        )
-        pa, contagens, graves = agrega_atravessamentos(pa, contagens, graves)
-    else:
-        pa, contagens, area = passadeiras_previsao(
-            dados["acid"], dados["pe"], pasta_osm
-        )
-    anos = contagens.columns
-    mapa = pa[[*CARAC_PASSADEIRAS[:-1], "Concelho", "n_com", "d_par", "d_esc"]].copy()
-    if por_local:
-        mapa["Passadeiras"] = pa.Passadeiras
-    xy = pa[["X", "Y"]].to_numpy()
-    arvore = cKDTree(xy)
-    vizinhos = arvore.sparse_distance_matrix(
-        arvore, 150, output_type="coo_matrix"
-    ).tocsr()
-    vizinhos.data[:] = 1
-    vizinhos.setdiag(0)
-    vizinhos.eliminate_zeros()
+class PainelPassadeiras:
+    """Prepara atributos fixos e históricos anteriores a cada ano-alvo."""
 
-    def preditores(ano):
-        anteriores = contagens.loc[:, anos < ano]
-        recente = anteriores.iloc[:, -3:]
-        return mapa.assign(
+    def __init__(self, dados, pasta_osm, por_local, limites=None):
+        amostra = passadeiras_previsao(
+            dados["acid"],
+            dados["pe"],
+            pasta_osm,
+            com_gravidade=por_local,
+            limites=limites,
+        )
+        self.pa, self.contagens, self.area = amostra[:3]
+        self.graves = None
+        if por_local:
+            self.pa, self.contagens, self.graves = agrega_atravessamentos(
+                self.pa, self.contagens, amostra[3]
+            )
+        colunas = [*CARAC_PASSADEIRAS[:-1], "Concelho", "n_com", "d_par", "d_esc"]
+        self.mapa = self.pa[colunas].copy()
+        if por_local:
+            self.mapa["Passadeiras"] = self.pa.Passadeiras
+        arvore = cKDTree(self.pa[["X", "Y"]].to_numpy())
+        vizinhos = arvore.sparse_distance_matrix(
+            arvore, 150, output_type="coo_matrix"
+        ).tocsr()
+        vizinhos.data[:] = 1
+        vizinhos.setdiag(0)
+        vizinhos.eliminate_zeros()
+        self.vizinhos = vizinhos
+
+    def preditores(self, ano):
+        anteriores = self.contagens.loc[:, self.contagens.columns < ano]
+        recente = anteriores.iloc[:, -3:].mean(axis=1)
+        return self.mapa.assign(
             Atrop_ultimo=anteriores.iloc[:, -1],
-            Atrop_3=recente.mean(axis=1),
+            Atrop_3=recente,
             Atrop_historico=anteriores.mean(axis=1),
-            Vizinhos=vizinhos.getnnz(axis=1),
-            Atrop_vizinhos=vizinhos @ recente.mean(axis=1).to_numpy(),
+            Vizinhos=self.vizinhos.getnnz(axis=1),
+            Atrop_vizinhos=self.vizinhos @ recente.to_numpy(),
         ).reset_index(drop=True)
 
-    por_ano = {a: preditores(a) for a in anos[anos >= 2016]}
+
+def avalia_passadeiras(
+    dados,
+    pasta_osm,
+    *,
+    por_local=False,
+    diagnosticos=None,
+    apenas_sensibilidade=False,
+    limites=None,
+):
+    """Avalia os mesmos modelos usando os atributos do mapa recebido."""
+    painel = PainelPassadeiras(dados, pasta_osm, por_local, limites)
+    pa, contagens, area, graves = (
+        painel.pa,
+        painel.contagens,
+        painel.area,
+        painel.graves,
+    )
+    mapa, anos = painel.mapa, contagens.columns
+    por_ano = {a: painel.preditores(a) for a in anos[anos >= 2016]}
     linhas = []
-    for ano in (VALIDACAO, TESTE):
+    anos_teste = (TESTE,) if apenas_sensibilidade else (VALIDACAO, TESTE)
+    for ano in anos_teste:
         treino = [a for a in por_ano if a < ano]
         x = pd.concat([por_ano[a] for a in treino], ignore_index=True)
         y = np.concatenate([contagens[a] for a in treino])
@@ -155,14 +182,15 @@ def avalia_passadeiras(dados, pasta_osm, *, por_local=False, diagnosticos=None):
             "Contagem: últimos 3 anos observados": xt.Atrop_3,
             "Bayes empírico": peso * esperado + (1 - peso) * contagem,
         }
-        # Nas regressões aditivas, o log suaviza a relação entre o histórico e a previsão.
-        x_log, xt_log = x.copy(), xt.copy()
-        nums = x.select_dtypes(include="number").columns
-        x_log[nums], xt_log[nums] = np.log1p(x[nums]), np.log1p(xt[nums])
-        poisson = make_pipeline(
-            codifica(x_log), PoissonRegressor(alpha=0.01, max_iter=300)
-        )
-        previsoes["Poisson regularizada"] = poisson.fit(x_log, y).predict(xt_log)
+        if not apenas_sensibilidade:
+            # Nas regressões aditivas, o log suaviza a relação entre o histórico e a previsão.
+            x_log, xt_log = x.copy(), xt.copy()
+            nums = x.select_dtypes(include="number").columns
+            x_log[nums], xt_log[nums] = np.log1p(x[nums]), np.log1p(xt[nums])
+            poisson = make_pipeline(
+                codifica(x_log), PoissonRegressor(alpha=0.01, max_iter=300)
+            )
+            previsoes["Poisson regularizada"] = poisson.fit(x_log, y).predict(xt_log)
         sem_historico = list(mapa.columns)
         for nome, colunas in [
             ("HGB Poisson", list(x)),
@@ -189,41 +217,42 @@ def avalia_passadeiras(dados, pasta_osm, *, por_local=False, diagnosticos=None):
                 diagnosticos["importancia_locais"] = importancia_por_permutacao(
                     xt_hist, yt > 0, hgb.predict, nome, SEMENTE
                 )
-        cat_x, cat_cols = categoricas_catboost(x)
-        cat_xt, _ = categoricas_catboost(xt)
-        cat = CatBoostRegressor(
-            loss_function="Poisson",
-            iterations=360,
-            learning_rate=0.06,
-            depth=5,
-            l2_leaf_reg=10,
-            random_seed=SEMENTE,
-            thread_count=4,
-            cat_features=cat_cols,
-            allow_writing_files=False,
-            verbose=False,
-        )
-        previsoes["CatBoost Poisson"] = cat.fit(cat_x, y).predict(
-            cat_xt, prediction_type="Exponent"
-        )
-
-        if por_local:
-            xgb = make_pipeline(
-                codifica(x_log),
-                XGBRegressor(
-                    objective="count:poisson",
-                    n_estimators=300,
-                    max_depth=4,
-                    learning_rate=0.06,
-                    min_child_weight=12,
-                    reg_lambda=10,
-                    subsample=0.85,
-                    tree_method="hist",
-                    n_jobs=4,
-                    random_state=SEMENTE,
-                ),
+        if not apenas_sensibilidade:
+            cat_x, cat_cols = categoricas_catboost(x)
+            cat_xt, _ = categoricas_catboost(xt)
+            cat = CatBoostRegressor(
+                loss_function="Poisson",
+                iterations=360,
+                learning_rate=0.06,
+                depth=5,
+                l2_leaf_reg=10,
+                random_seed=SEMENTE,
+                thread_count=4,
+                cat_features=cat_cols,
+                allow_writing_files=False,
+                verbose=False,
             )
-            previsoes["XGBoost Poisson"] = xgb.fit(x_log, y).predict(xt_log)
+            previsoes["CatBoost Poisson"] = cat.fit(cat_x, y).predict(
+                cat_xt, prediction_type="Exponent"
+            )
+
+            if por_local:
+                xgb = make_pipeline(
+                    codifica(x_log),
+                    XGBRegressor(
+                        objective="count:poisson",
+                        n_estimators=300,
+                        max_depth=4,
+                        learning_rate=0.06,
+                        min_child_weight=12,
+                        reg_lambda=10,
+                        subsample=0.85,
+                        tree_method="hist",
+                        n_jobs=4,
+                        random_state=SEMENTE,
+                    ),
+                )
+                previsoes["XGBoost Poisson"] = xgb.fit(x_log, y).predict(xt_log)
 
         for nome, pred in previsoes.items():
             linha = {
@@ -248,6 +277,8 @@ def avalia_passadeiras(dados, pasta_osm, *, por_local=False, diagnosticos=None):
                     }
                 )
             linhas.append(linha)
+    if apenas_sensibilidade:
+        return pd.DataFrame(linhas), pa, yt, graves[TESTE].to_numpy(), previsoes
     resultados = pd.DataFrame(linhas)
     candidatos = resultados[
         (resultados.Ano == VALIDACAO) & (resultados.Modelo != "Acaso")
