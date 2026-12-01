@@ -1,0 +1,2346 @@
+---
+title: "Atropelamentos junto a passadeiras e lesões em carros mais antigos"
+subtitle: "Projeto Aplicado em Ciência de Dados 2026/27, Parte 2"
+author:
+  - "Grupo 20"
+  - "125293 - Leandro Bernardo"
+  - "130667 - Tiago Oeber da Fonseca"
+  - "43905 - Paula Relvas"
+  - "130668 - Pedro Gonçalves"
+  - "130584 - Inês Alves Poeira"
+date: "Licenciatura em Ciência de Dados, dezembro de 2026"
+lang: pt-PT
+toc-title: "Índice"
+---
+
+```{python}
+#| label: setup
+import os
+from pathlib import Path
+import numpy as np                   # cálculos com vetores
+import pandas as pd                  # tabelas de dados: leitura dos Excel (read_excel; D1), junções (merge) e contagens
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt      # figuras
+import geopandas as gpd              # limites dos concelhos (CAOP2025) e concelho de cada passadeira
+from scipy import stats              # distribuição de Poisson, teste do qui-quadrado e correlações de Pearson e de Spearman
+from metodos import *                # f(), fi(), pct(), lista(), quadros, figuras, modelos (metodos.py)
+quadros, figuras = Quadros(), Figuras("figuras")
+plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False, "legend.frameon": False})   # 10 pt no PDF: as figuras têm 5,8 polegadas, a largura com que entram no Word
+AZUL, CORAL, AZUL_CLARO, ROSA = "#28636A", "#A24C25", "#E2EEEE", "#F6E5D9"     # as cores das figuras
+from dados_modelos import (NA_PASSADEIRA, CARAC_PASSADEIRAS, nomes_municipios,
+                          mapa_passadeiras, caracteristicas_passadeiras, sim_nao,
+                          colisao_dois_condutores)
+import investigacao
+from investigacao import (ESCALOES_DIFERENCA, arredores_locais, avalia_pares, descreve_pares,
+                          diagnostico_locais, figura_diferencas, figura_locais, figura_municipios,
+                          ligacao_no_concelho, risco_em_pares)
+import populacao
+from diagnosticos_modelos import figura_ganhos
+import atropelante
+import contexto_urbano
+import rede_historica
+pasta_cruzamentos = Path(os.environ.get("PACD_CRUZAMENTOS", "../../dados_publicos_novos"))
+from auditoria_espacial import (RAIOS_POPULACAO, audita_historico_osm, audita_nos_osm,
+                               classifica_grupos, compara_distancias, resume_raios)
+pasta_publicos = Path(os.environ.get("PACD_PUBLICOS", "dados_externos"))
+pasta_resultados = Path(os.environ.get("PACD_RESULTADOS", "../../resultados_temporais"))
+pasta_diagnosticos = Path(os.environ.get("PACD_DIAGNOSTICOS", pasta_resultados))
+# números dos quadros do anexo B, para o texto os poder referir antes de eles aparecerem, e número de decisões do anexo A
+NQB = {"omissos": "B1", "paragens": "B2", "escolas": "B3", "zonas": "B4", "gravidade": "B5", "robustez": "B6"}
+```
+
+```{python}
+#| label: preparacao
+# Leitura dos 12 ficheiros, validação, limpeza e integração (preparacao.py). Os objetos ficam em
+# dados_preparados.pkl, que se refaz sozinho quando os ficheiros Excel ou o preparacao.py mudam
+import preparacao
+globals().update(preparacao.carrega(os.environ.get("PACD_ANSR", "dados"),
+                                     os.environ.get("PACD_CACHE", preparacao.FICHEIRO)))
+dimensoes
+{"acidentes_continente": len(acid), "condutores": len(cond), "peoes": len(pe), "acidentes_das_ilhas": n_ilhas}
+```
+
+```{python}
+#| label: leitura-temporal
+#| anexo: tudo
+p1_tempo = pd.read_csv(pasta_resultados / "passadeiras.csv")
+local_tempo = pd.read_csv(pasta_resultados / "locais_previsao.csv")
+local_ic = pd.read_csv(pasta_resultados / "locais_diferencas.csv").set_index("Lugares")
+p2_tempo = pd.read_csv(pasta_resultados / "condutores.csv")
+ic_tempo = pd.read_csv(pasta_resultados / "condutores_diferencas.csv")
+local_val = local_tempo[local_tempo.Ano == 2023].set_index("Modelo")
+local_24 = local_tempo[local_tempo.Ano == 2024].set_index("Modelo")
+sel_local = local_val.index[local_val["Escolhido em 2023"]].item()
+ref_local = local_val.index[local_val["Melhor referência em 2023"]].item()
+reg_local = local_val.index[local_val["Melhor regressão em 2023"]].item()
+loc_teste, loc_ref = (local_24.loc[n] for n in (sel_local, ref_local))
+loc_hist = local_24.loc["Contagem 2013–2019"]
+```
+
+```{=openxml}
+<w:p><w:pPr><w:sectPr><w:type w:val="nextPage"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:pPr></w:p>
+```
+
+<!-- resumo-aqui -->
+
+```{=openxml}
+<w:p><w:pPr><w:sectPr><w:type w:val="nextPage"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:pPr></w:p>
+```
+
+# 1. Introdução
+
+Em 2024, a ANSR contabilizou **595 mortos e 2.455 feridos graves a 30 dias** em Portugal Continental (ANSR, 2026, Quadro III.2). A estratégia Visão Zero 2030 inclui a segurança da infraestrutura e dos veículos entre as suas prioridades (Governo de Portugal, 2026). Para os municípios, a decisão imediata é onde concentrar as vistorias. Para a política automóvel, interessa perceber quem sofre as lesões mais graves após uma colisão e que informação é necessária para avaliar medidas sobre a frota.
+
+A primeira pergunta é onde se concentram os atropelamentos de peões e que passadeiras corrigir primeiro. Uma rua movimentada pode concentrar acidentes mesmo quando cada travessia é pouco arriscada. Comparamos contagens e taxas por população residente, verificamos os pontos no mapa e testamos quantos casos uma lista anual abrangeria com um orçamento fixo de visitas.
+
+A segunda pergunta é se, numa colisão entre dois automóveis ligeiros, o condutor do carro mais antigo tem maior probabilidade de morrer ou ficar ferido com gravidade. Comparar os dois condutores do mesmo acidente reduz diferenças de contexto. Comparamos ainda a gravidade das lesões dos peões em atropelamentos com um único veículo registado. Esse cruzamento permite estudar a associação com a idade do automóvel do ponto de vista de quem vai no carro e de quem é atingido, em amostras e com medidas distintas.
+
+O diagrama da Secção 2.1 mostra como os registos de acidentes foram ligados ao mapa, aos residentes e ao parque automóvel.
+
+## 1.1 O que os estudos anteriores permitem esperar
+
+As funções de desempenho de segurança (*safety performance functions*) estimam quantos acidentes se esperam em locais semelhantes, tendo em conta o volume de peões, o tráfego e as características da via. Miranda-Moreno et al. (2011) estimaram em conjunto os fatores associados ao movimento pedonal e aos acidentes em interseções. O Bayes empírico combina a expectativa do modelo com o histórico do local e reduz a influência de contagens extremas (Hauer et al., 2002). Aqui, a população residente descreve a envolvente; as contagens de peões e do trânsito seriam necessárias para estimar a exposição na travessia.
+
+A sinalização pode alterar o percurso, a espera e a forma como cada pessoa atravessa. Knoblauch et al. (1996) observaram diferenças de comportamento nos atravessamentos por idade e condições da travessia. A hipótese de compensação de risco exigiria medições desse comportamento antes e depois de uma alteração. Para estimar o efeito local da instalação de semáforos, seriam ainda precisos a data da obra, locais comparáveis e o histórico de volumes.
+
+A comparação de condutores da mesma colisão elimina fatores comuns aos dois, como o local e a hora. A razão de chances condicional baseia-se nos pares discordantes; a razão de riscos usa também os pares concordantes (Cummings et al., 2003). A inclusão no boletim depende de quem se magoa. Se características dos carros e força do impacto afetam a probabilidade de inclusão, selecionar só colisões com vítimas pode introduzir viés de colisor. Estudos sobre a frota encontram associações entre a idade do carro e lesões dos condutores (Høye, 2019). Para quem atravessa, a altura da frente do veículo e a velocidade também importam (Monfort et al., 2025).
+
+# 2. Dados e preparação
+
+## 2.1 Fontes e unidades de análise
+
+Os ficheiros da Autoridade Nacional de Segurança Rodoviária (ANSR) cobrem 2010 a 2019, 2023 e 2024. Os dados de 2020 a 2022 estão em falta. O identificador de acidente liga as tabelas de acidentes, condutores e veículos, passageiros e peões. A comparação nacional de atropelamentos usa 2023 e 2024, que incluem as regiões autónomas. A preparação longitudinal e a análise dos condutores usam o Continente, com `{python} fi(len(acid))` acidentes, `{python} fi(len(cond))` condutores e `{python} fi(len(pe))` peões.
+
+O OpenStreetMap fornece a localização e os atributos de passadeiras, paragens, escolas, comércio e serviços. A Carta Administrativa Oficial de Portugal (CAOP2025) identifica o concelho de cada local. O INE fornece as estimativas anuais de residentes por concelho e a grelha censitária do JRC e do Eurostat permite estimar a população à volta das passadeiras. O Eurostat também fornece a distribuição dos automóveis ligeiros de passageiros por classe de idade. O Quadro `{python} quadros.n + 1` reúne as fontes.
+
+```{python}
+#| label: q-fontes
+#| anexo: codigo
+fontes = pd.DataFrame({
+    "Fonte": ["ANSR (12 ficheiros Excel)", "OpenStreetMap (extrato de Portugal)", "CAOP2025 (Direção-Geral do Território)",
+              "INE (0008273 e 0012918)", "JRC e Eurostat (Censos 2021)", "Eurostat (road_eqs_carage)"],
+    "O que usámos": ["Acidentes com vítimas, condutores e peões de 2010 a 2019, 2023 e 2024",
+                     "Passadeiras e vias, paragens, semáforos, escolas, lojas e serviços",
+                     "Limites dos 278 municípios do Continente", "Estimativas anuais de residentes, por concelho",
+                     "Residentes estimados em células de 100 m", "Ligeiros de passageiros por idade, Portugal, 2013 a 2025"],
+    "Acesso": ["Acesso reservado", "Público (ODbL), extrato de 21 nov. 2026", "Público (CC-BY 4.0)",
+               "Público (API do INE)", "Público (dados da Comissão Europeia)", "Público (API do Eurostat)"]})
+nq_fontes = quadros.quadro(fontes, 'Fontes de dados, conteúdo e acesso.')
+```
+
+O ZIP que acompanha o relatório reúne o código Python, os extratos públicos e as instruções de execução no ficheiro LEIA-ME.txt. Os totais da ANSR, as regras de ligação e as decisões de validação constam do relatório e dos quadros suplementares.
+
+```{python}
+#| label: fig-etapas
+#| anexo: codigo
+from matplotlib.patches import FancyBboxPatch
+fig, ax = plt.subplots(figsize=(5.8, 2.05))
+ax.set_xlim(0, 5.8); ax.set_ylim(0, 2.05); ax.axis("off"); fig.subplots_adjust(0, 0, 1, 1)     # 1 unidade = 1 polegada
+def caixa(x, y, w, h, texto, cor=AZUL_CLARO, negrito=None, lista=False):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.05", fc=cor, ec=AZUL, lw=0.8))
+    if negrito:
+        ax.text(x + w / 2, y + h - 0.07, negrito, ha="center", va="top", fontweight="bold")
+        ax.text(x + w / 2, y + h - 0.27, texto, ha="center", va="top", linespacing=1.15)
+    elif lista:
+        ax.text(x + 0.1, y + h / 2, texto, ha="left", va="center", linespacing=1.2)
+    else:
+        ax.text(x + w / 2, y + h / 2, texto, ha="center", va="center")
+def seta(x0, y0, x1, y1):
+    ax.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle="-|>", color=AZUL, lw=0.9, shrinkA=0, shrinkB=0))
+COL = {"f": (0.03, 1.14), "p": (1.38, 1.27), "i": (2.86, 1.5), "a": (4.57, 1.2)}   # início e largura de cada coluna (com folga nas margens)
+TOPO, BASE = 1.76, 0.03
+for k, t in [("f", "Fontes"), ("p", "Preparação"), ("i", "Integração"), ("a", "Análise")]:
+    x, w = COL[k]; ax.text(x + w / 2, 2.04, t, ha="center", va="top", fontweight="bold", color=AZUL)
+x, w = COL["f"]
+for i, t in enumerate(["ANSR", "OpenStreetMap", "CAOP2025", "INE e Eurostat"]):
+    y = TOPO - 0.32 - i * 0.48
+    caixa(x, y, w, 0.32, t, cor="white")
+    seta(x + w, y + 0.16, COL["p"][0], 0.89)
+x, w = COL["p"]; caixa(x, BASE, w, TOPO - BASE, "• totais oficiais\n• coordenadas\n   da GNR\n• omissos\n• matrículas\n• passadeiras", lista=True)
+seta(x + w, 0.89, COL["i"][0], 0.89)
+x, w = COL["i"]; caixa(x, BASE, w, TOPO - BASE, "• passadeira\n• paragem\n• escola\n• pares de\n   condutores\n• residentes\n• parque automóvel", lista=True)
+seta(x + w, 1.2, COL["a"][0], 1.32); seta(x + w, 0.58, COL["a"][0], 0.44)
+x, w = COL["a"]
+caixa(x, 0.94, w, TOPO - 0.94, "contagens, taxas,\nlistas anuais", negrito="Pergunta 1")
+caixa(x, BASE, w, 0.82, "pares e previsão\npós-colisão", negrito="Pergunta 2")
+nf_etapas = figuras.figura(fig, "fig-etapas", 'Fontes, preparação dos dados e análises de atropelamentos e de lesão grave.')
+```
+
+## 2.2 Variáveis e desfechos
+
+Considerámos lesão grave a morte ou o ferimento grave registado a 30 dias (ANSR, s.d.). Para as passadeiras, modelámos a presença de pelo menos um atropelamento e a contagem no período. Para os condutores, a idade do automóvel é a diferença entre o ano do acidente e o da primeira matrícula. O Quadro A3 identifica as variáveis das duas análises.
+
+## 2.3 Qualidade dos registos e das coordenadas
+
+```{python}
+#| label: s2-oficial
+# Totais dos ficheiros (Continente) menos os oficiais da ANSR (relatórios anuais de 2018 e de 2024)
+dif_oficial
+anos_iguais
+```
+
+```{python}
+#| label: s2-coordenadas
+# Acidentes com um ponto perto do concelho registado, antes e depois da correção (D5), por período
+leituras                       # quantas das duas leituras (graus decimais e graus e minutos) ficam perto do concelho
+per = {"2010-2012": ["2010", "2011", "2012"], "2013-2016": ["2013", "2014", "2015", "2016"], "2017-2019": ["2017", "2018", "2019"],
+       "2023-2024": ["2023", "2024"]}
+q_coord = pd.DataFrame({p: {"Acidentes": coord.loc["acidentes", a].sum(), "Antes": 100 * coord.loc["como_esta", a].sum() / coord.loc["acidentes", a].sum(),
+                            "Depois": 100 * coord.loc["corrigidas", a].sum() / coord.loc["acidentes", a].sum()} for p, a in per.items()}).T
+{"antes": coord.loc["como_esta"].sum(), "depois": coord.loc["corrigidas"].sum(), "passam": coord.loc["corrigidas"].sum() - coord.loc["como_esta"].sum()}
+pd.crosstab(acid.Origem_ponto, acid.Entidade)
+# os acidentes que só passam a ter ponto com a correção, por entidade, em 2013-2016 (os registos da GNR em graus e minutos)
+passam = acid[acid.Ponto & ~acid.Perto_original]
+passam_1316 = passam[passam.Ano.between(2013, 2016)].Entidade.value_counts()
+passam_1316
+# confirmação com os limites dos concelhos (CAOP2025), que a regra da preparação não usa: o ponto está dentro do concelho registado?
+caop = gpd.read_file(pasta_publicos / "caop2025_municipios.gpkg")
+simples = lambda x: preparacao.sem_acentos(pd.Series(list(x), dtype=object)).str.replace("[^a-z]", "", regex=True).tolist()
+mun_simples = simples(caop.municipio)
+nome_caop = nomes_municipios(caop, acid.Concelho.unique())
+com = acid[acid.Ponto]
+pts = gpd.GeoSeries(gpd.points_from_xy(*em_metros(com.lon, com.lat).T), crs=3763)
+i_pt, i_mun = caop.sindex.query(pts, predicate="intersects")
+registado = com.Concelho.map(nome_caop).to_numpy()
+no_conc = np.zeros(len(com), bool); no_conc[i_pt[caop.municipio.to_numpy()[i_mun] == registado[i_pt]]] = True
+em_terra = np.zeros(len(com), bool); em_terra[i_pt] = True
+no_poligono = pd.Series(no_conc, index=com["Id.Acidente"])         # para os peões da área de estudo (secção 3.2)
+poligono = {"pontos": len(com), "pct_no_concelho": pct(no_conc), "noutro_concelho": (~no_conc & em_terra).sum(), "fora_de_terra": (~em_terra).sum()}
+poligono
+q_coord["No_concelho"] = [100 * no_conc[com.Ano.astype(str).isin(a).to_numpy()].mean() for a in per.values()]
+q_coord.round(1)
+# Coordenadas repetidas: acidentes (2013 em diante, com ponto) no mesmo ponto exato que outro acidente, por entidade e ano
+a13 = acid[acid.Ponto & (acid.Ano >= 2013)].copy()
+a13["repetido"] = a13.groupby([a13.lat.round(6), a13.lon.round(6)]).Ano.transform("size") >= 2
+rep_coord = (100 * a13.pivot_table(index="Ano", columns="Entidade", values="repetido", aggfunc="mean")).round(1)
+rep_coord
+rep_total = pct(a13.repetido)
+rep_total
+```
+
+Os totais coincidem com os da ANSR em `{python} len(anos_iguais)` dos 12 anos. Em 2023, os ficheiros do Continente registam **558 mortos e 2.358 feridos graves**. O relatório a 30 dias da ANSR regista 613 e 2.308, respetivamente (ANSR, 2026, Quadro III.2). A diferença é de menos 55 mortos e mais 50 feridos graves, ou **menos cinco no conjunto**. As análises usam as categorias que constam dos ficheiros.
+
+A localização exigiu duas verificações. Nos registos da GNR de janeiro de 2013 a setembro de 2016, parte das coordenadas foi escrita em graus e minutos num campo destinado a graus decimais. Restituímos o sinal da longitude e comparámos as duas leituras com a localização do concelho e da freguesia registados. O número de pontos que satisfazem o critério de proximidade ao concelho passou de `{python} fi(coord.loc["como_esta"].sum())` para `{python} fi(coord.loc["corrigidas"].sum())`. Na verificação pelos polígonos da CAOP2025, feita separadamente, `{python} f(poligono["pct_no_concelho"], 1)`% dos pontos ficaram dentro do concelho registado. De 2010 a 2012, a cobertura continuou baixa. A análise espacial começa por isso em 2013.
+
+```{python}
+#| label: q-coordenadas
+#| anexo: codigo
+q = pd.DataFrame({"Período": q_coord.index, "Acidentes": [fi(v) for v in q_coord.Acidentes],
+                  "Com ponto, como estão no ficheiro (%)": [f(v, 1) for v in q_coord.Antes],
+                  "Com ponto, depois da correção (%)": [f(v, 1) for v in q_coord.Depois],
+                  "Pontos dentro do concelho registado (CAOP2025, %)": [f(v, 1) for v in q_coord.No_concelho]})
+nq_coord = quadros.quadro(q, 'Acidentes com um ponto que satisfaz o critério de proximidade ao concelho, antes e depois da correção. A última coluna usa os limites municipais da CAOP2025.', align="lrrrr")
+```
+
+```{python}
+#| label: s2-matricula
+# Ano da primeira matrícula dos automóveis ligeiros (Manual do BEAV, p. 32): válido entre 1900 e o ano do acidente (D17)
+lig = cond[cond.Categoria == "Automóvel ligeiro"].copy()
+lig["Valido"] = lig.Ano_matricula.notna() & (lig.Ano_matricula >= 1900) & (lig.Ano_matricula <= lig.Ano)
+mat_q = {"ligeiros": len(lig), "em_falta": lig.Ano_matricula.isna().sum(), "igual_a_0": (lig.Ano_matricula == 0).sum(),
+         "antes_de_1900": ((lig.Ano_matricula > 0) & (lig.Ano_matricula < 1900)).sum(),
+         "depois_do_acidente": (lig.Ano_matricula > lig.Ano).sum(), "validos": lig.Valido.sum()}
+mat_q
+pct_validos = pct(lig.Valido)
+pct_validos
+(100 * lig.groupby("Ano").Valido.mean()).agg(["min", "max"])
+lig["Idade_carro"] = np.where(lig.Valido, lig.Ano - lig.Ano_matricula, np.nan)
+# outliers pela regra de Tukey (aula 2, slide 72): acima do limite superior passam ao próprio limite, o que mantém a ordem dos carros
+# (o percentil 95 do slide 76 da aula 2 é mais baixo do que o limite e poria os carros mais velhos atrás de outros mais novos)
+q13 = lig.Idade_carro.quantile([0.25, 0.75])
+q13
+sup_tukey = q13[0.75] + 1.5 * (q13[0.75] - q13[0.25])
+sup_tukey
+p95 = lig.Idade_carro.quantile(0.95)
+p95
+n_out = (lig.Idade_carro > sup_tukey).sum()
+n_out
+lig.Idade_carro.max()
+lig["Idade_w"] = lig.Idade_carro.clip(upper=sup_tukey)
+assert p95 < sup_tukey                     # é por isso que o percentil 95 trocaria a ordem
+```
+
+```{python}
+#| label: s2-omissos
+# Omissos (aula 1, slide 40) das variáveis usadas, depois de «NÃO DEFINIDO» passar a omisso (D6); «sem grupo» e «vários» no grupo
+# etário também são idades desconhecidas. O quadro está no anexo B do relatório (Quadro B1), com as etiquetas em falta no mapa
+na = lambda s: 100 * pd.Series(s).isna().mean()
+ac1324 = acid[acid.Ano >= 2013]
+omissos = {"ponto": (len(ac1324), 100 * (~ac1324.Ponto).mean()), "luz": (len(acid), na(acid.Luminosidade)),
+           "limite": (len(acid), na(acid.Velocidade_geral)), "sexo_peao": (len(pe), na(pe.Sexo)),
+           "idade_peao": (len(pe), pct(pe.Grupo_etario.isin(["sem grupo", "vários"]) | pe.Grupo_etario.isna())),
+           "accao": (len(pe), na(pe.Accao)), "matricula": (len(lig), 100 - pct_validos), "lesao_cond": (len(lig), na(lig.Lesao)),
+           "sexo_cond": (len(lig), na(lig.Sexo)), "idade_cond": (len(lig), pct(lig.Grupo_etario.isin(["sem grupo", "vários"]) | lig.Grupo_etario.isna())),
+           "cinto": (len(lig), na(lig.Acessorios)), "tipo_cond": (len(lig), na(lig.Tipo_veiculo))}
+{k: (n, round(v, 2)) for k, (n, v) in omissos.items()}
+max_omisso = max(v for k, (n, v) in omissos.items() if k != "ponto")      # fora as coordenadas, tratadas na secção 2.3
+max_omisso
+```
+
+Aceitámos datas de primeira matrícula entre 1900 e o ano do acidente. Entre os condutores de ligeiros, `{python} f(pct_validos, 1)`% tinham uma matrícula válida. Para limitar a influência de idades implausíveis, substituímos valores acima de `{python} f(sup_tukey, 1)` anos pelo limite superior de Tukey na análise de associação. Esta regra cria empates nas idades mais altas. Na previsão, calculámos o limite a partir do treino de cada divisão anual. O código NÃO DEFINIDO foi tratado como valor em falta. O Quadro B1 descreve as exclusões e as categorias de informação em falta.
+
+```{python}
+#| label: s2-osm
+# Agrupamento dos nós da mesma passadeira, associação ao concelho e contagem de comércio a 100 m.
+trav_original, trav, pas, paragens, escolas, esc_contorno, xy_par, xy_esc, atividade = mapa_passadeiras(pasta_publicos, caop)
+n_trav = len(trav_original)
+n_trav
+trav_original.crossing.value_counts().head(7)
+{"nos_marcados": len(trav), "passadeiras": len(pas), "nos_juntados": len(trav) - len(pas)}
+pas.Municipio.isna().sum()
+{"paragens": len(paragens), "escolas": len(escolas), "pontos_do_contorno": len(esc_contorno)}
+{"lojas_e_servicos": len(atividade), "lojas": (atividade.tipo == "shop").sum(), "cafes_e_restaurantes": atividade.tipo.isin(["cafe", "restaurant"]).sum()}
+# etiquetas em falta no mapa, em % das passadeiras: o n.º de vias da estrada, o ilhéu e o tipo de travessia (que diz se há semáforo)
+osm_falta = {"vias": pct(pd.to_numeric(pas.via_lanes, errors="coerce").isna()), "ilheu": pct(pas.ilheu == "Sem informação"),
+             "tipo": pct(~pas.semaforo & pas.crossing.isin(["", "unknown"]))}
+osm_falta
+```
+
+## 2.4 Ligação dos registos ao mapa
+
+Os nós de travessias explicitamente não marcadas foram excluídos. Agrupámos os nós a 5 m ou menos para reduzir a duplicação de passadeiras no mapa. O inventário resultante tinha `{python} fi(len(pas))` passadeiras. Projetámos as coordenadas para PT-TM06, em metros, e calculámos a distância entre cada acidente e a passadeira, paragem e escola mais próximas. A distância à escola foi medida até ao recinto.
+
+O número de vias e a presença de ilhéu estavam em falta em `{python} f(osm_falta["vias"], 1)`% e `{python} f(osm_falta["ilheu"], 1)`% das passadeiras do Continente. Nos modelos, atribuímos uma categoria própria aos atributos omissos. Contámos as lojas e os serviços num raio de 100 m como aproximação à atividade pedonal. A ANSR não regista o número de pessoas que atravessam cada passadeira.
+
+## 2.5 Caracterização inicial
+
+```{python}
+#| label: s2-caracterizacao
+# Peões: lesões, idade e ação
+pe["Grave"] = pe.Lesao.isin(["Morto", "Ferido grave"])
+pe["Idade"] = np.select([pe.Grupo_etario.isin(["<=5", "6-9", "10-14"]), pe.Grupo_etario.isin(["65-69", "70-74"]), pe.Grupo_etario == ">=75",
+                         pe.Grupo_etario.isin(["sem grupo", "vários"])], ["0-14", "65-74", "75 ou mais", None], "15-64")
+pe["Accao_g"] = np.select([pe.Accao.isna(), pe.Accao.isin(NA_PASSADEIRA), pe.Accao.str.contains("a menos de 50m", na=False),
+                           pe.Accao.str.contains("a mais de 50m", na=False)],
+                          [None, "Na passadeira", "Fora da passadeira, a menos de 50 m", "Fora da passadeira, a mais de 50 m"], "Outras ações")
+pe_lesao = pe.Lesao.value_counts()
+pe_lesao
+pe_grave = pct(pe.Grave)
+pe_grave
+pe_idoso = pct(pe.Idade.isin(["65-74", "75 ou mais"]))
+pe_idoso
+pe_accao = (100 * pe.Accao_g.value_counts(normalize=True, dropna=False)).round(1)     # % de todos os peões, com a ação desconhecida
+pe_accao
+grave_idade_nacional = 100 * pe.groupby("Idade").Grave.mean()
+grave_idade_nacional.round(1)
+# hora dos atropelamentos, nos dias úteis e ao fim de semana (Figura 2, D)
+hp = pe[["Id.Acidente"]].merge(acid[["Id.Acidente", "Hora", "Data"]], on="Id.Acidente", how="left")
+util = hp.Data.dt.dayofweek < 5
+hora_util = 100 * hp[util].Hora.value_counts(normalize=True).sort_index()
+hora_fds = 100 * hp[~util].Hora.value_counts(normalize=True).sort_index()
+pd.DataFrame({"Dias úteis": hora_util, "Fim de semana": hora_fds}).round(1).T
+pico_util = int(hora_util.idxmax())
+pico_util
+# peões em acidentes do distrito de Leiria, contados como na Parte 1 do projeto
+k_pe = pe[["Id.Acidente"]].merge(acid[["Id.Acidente", "Ano", "Distrito"]], on="Id.Acidente", how="left")
+peoes_leiria = k_pe[k_pe.Distrito == "Leiria"].Ano.value_counts().sort_index()
+peoes_leiria
+# Carros: idade mediana dos ligeiros de passageiros acidentados e parque automóvel do Eurostat (classe «mais de 20 anos», D22)
+lp = lig[(lig.Tipo_veiculo == "Passageiros") & lig.Valido].copy()
+idade_med = lp.groupby("Ano").Idade_carro.median()
+idade_med
+eu = pd.read_csv(pasta_publicos / "eurostat_road_eqs_carage_PT.csv")
+eu["Mais20"] = 100 * eu.Y_GT20 / eu.TOTAL
+acid_mais20 = 100 * (lp.Idade_carro >= 20).groupby(lp.Ano).mean()
+acid_mais20
+eu[["time", "TOTAL", "Y_GT20", "Mais20"]]
+```
+
+Entre os `{python} fi(len(pe))` peões registados em Portugal nos anos disponíveis, `{python} f(pe_grave, 1)`% morreram ou ficaram feridos com gravidade. A percentagem variou de `{python} f(grave_idade_nacional["0-14"], 1)`% nas crianças até aos 14 anos a `{python} f(grave_idade_nacional["75 ou mais"], 1)`% nos peões com 75 ou mais anos. Nos dias úteis, os picos horários ocorreram de manhã e ao fim da tarde. A idade mediana dos ligeiros de passageiros nos acidentes passou de `{python} fi(idade_med[2010])` anos, em 2010, para `{python} fi(idade_med[2024])`, em 2024.
+
+```{python}
+#| label: fig-descricao-inicial
+#| anexo: nao
+fig, (a, b) = plt.subplots(1, 2, figsize=(5.8, 1.95), layout="constrained")
+a.plot(idade_med.loc[:2019], color=AZUL, marker="o", ms=3)
+a.plot(idade_med.loc[2023:], color=AZUL, marker="o", ms=3)
+a.set(xlabel="Ano", ylabel="Idade mediana (anos)", xticks=[2010, 2015, 2019, 2024])
+b.plot(hora_util, color=AZUL, label="Dias úteis")
+b.plot(hora_fds, color=CORAL, label="Fim de semana")
+b.set(xlabel="Hora do acidente", ylabel="Atropelamentos (%)", xticks=[0, 6, 12, 18, 23])
+b.legend(fontsize=7)
+figuras.figura(fig, "fig-contexto", "Idade dos ligeiros de passageiros envolvidos em acidentes no Continente e distribuição horária dos atropelamentos registados em Portugal.")
+```
+
+# 3. Atropelamentos e prioridades de inspeção
+
+
+
+## 3.1 Concordância entre os registos e o mapa
+
+```{python}
+#| label: p1-distancias
+# Peões com ponto, de 2013 em diante (D8), com as circunstâncias do acidente
+pp = pe.merge(acid[["Id.Acidente", "Ponto", "lat", "lon", "Entidade", "Concelho", "Distrito", "Localizações", "Luminosidade", "Hora",
+                    "Dia_da_Semana", "Velocidade_geral", "Natureza"]], on="Id.Acidente", sort=True)
+pp = pp[pp.Ponto & (pp.Ano >= 2013)].reset_index(drop=True)
+xy_pp = em_metros(pp.lon, pp.lat); pp["X"], pp["Y"] = xy_pp[:, 0], xy_pp[:, 1]
+len(pp)
+pp.Entidade.value_counts()
+# passadeira mais próxima (distância em metros) e, como controlo, a distância do mesmo ponto deslocado 150 m para nordeste
+xy_pas = pas[["X", "Y"]].to_numpy()
+d, i = vizinho(xy_pas, xy_pp)
+pp["d_pas"], pp["pas"] = d, pas.g.to_numpy()[i]
+pp["d_desl"] = vizinho(xy_pas, xy_pp + 106)[0]
+pp["d_par"] = vizinho(xy_par, xy_pp)[0]
+pp["d_esc"] = vizinho(xy_esc, xy_pp)[0]
+# por ação do peão e entidade: n, mediana da distância, % a 20 m ou menos (ponto real e deslocado)
+val = pp.assign(a20=pp.d_pas <= 20, desl20=pp.d_desl <= 20).groupby(["Accao_g", "Entidade"]).agg(
+    n=("a20", "size"), a20=("a20", "sum"), desl20=("desl20", "sum"), med=("d_pas", "median"))
+val["p20"] = 100 * val.a20 / val.n; val["pdesl"] = 100 * val.desl20 / val.n
+val
+```
+
+```{python}
+#| label: p1-area
+# Validação por concelho, com os peões atropelados «na passadeira»; área de estudo (D11): 50 ou mais peões e 70% ou mais a 20 m ou menos
+np_ = pp[pp.Accao_g == "Na passadeira"]
+g = np_.groupby("Concelho")
+vc = pd.DataFrame({"n": g.size(), "p20": 100 * g.d_pas.apply(lambda d: (d <= 20).mean()), "pdesl": 100 * g.d_desl.apply(lambda d: (d <= 20).mean()),
+                   "PSP": 100 * g.Entidade.apply(lambda e: (e == "PSP").mean())}).reset_index()
+n_conc_50 = (vc.n >= 50).sum()
+n_conc_50
+vc.p20[vc.n >= 50].describe()
+area = vc[(vc.n >= 50) & (vc.p20 >= 70)].sort_values("n", ascending=False, kind="stable").Concelho.tolist()
+area
+area_caop = [nome_caop[c] for c in area]                                 # os nomes da CAOP2025 (bloco s2-coordenadas)
+pa = pas[pas.Municipio.isin(area_caop)].reset_index(drop=True)          # passadeiras da área de estudo
+pa_peoes = pp[pp.Concelho.isin(area)].reset_index(drop=True)            # peões da área de estudo
+{"concelhos": len(area), "peoes": len(pa_peoes), "acidentes": pa_peoes["Id.Acidente"].nunique(), "passadeiras": len(pa)}
+naq = pa_peoes[pa_peoes.Accao_g == "Na passadeira"]
+(100 * (naq.d_pas <= 20).groupby(naq.Entidade).mean()).round(1)
+p20_area = pct(naq.d_pas <= 20)
+p20_area
+pct_poligono_area = pct(no_poligono.reindex(pa_peoes["Id.Acidente"]))   # pontos dentro do limite do concelho registado (CAOP2025)
+pct_poligono_area
+```
+
+Para avaliar a ligação ao mapa, usámos os casos em que a polícia registou que o peão atravessava numa passagem sinalizada. Nos registos da PSP, `{python} f(val.loc[("Na passadeira", "PSP"), "p20"], 1)`% desses pontos ficavam a 20 m ou menos de uma passadeira, com uma distância mediana de `{python} f(val.loc[("Na passadeira", "PSP"), "med"], 1)` m. Ao deslocar cada ponto 150 m para nordeste, a proporção caiu para `{python} f(val.loc[("Na passadeira", "PSP"), "pdesl"], 1)`%. Nos registos da GNR, a concordância inicial foi de `{python} f(val.loc[("Na passadeira", "GNR"), "p20"], 1)`%. A distância mede em conjunto a qualidade das coordenadas e a cobertura do mapa. A Figura B2 apresenta a comparação por ação e entidade.
+
+
+
+A análise descritiva exigiu 50 peões ou mais registados na passadeira, com pelo menos 70% dos pontos até 20 m de uma travessia cartografada. A regra selecionou `{python} len(area)` concelhos e `{python} fi(len(pa))` passadeiras. Pode sub-representar meios rurais cobertos pela GNR. Na área analisada, a razão de chances ajustada de lesão grave foi de 0,54 nos registos da PSP face aos da GNR (Quadro B5). A avaliação anual aplica o filtro só até 2019.
+
+## 3.2 Onde se concentram os atropelamentos?
+
+```{python}
+#| label: p1-onde
+# Na área de estudo: % a 20 m ou menos de uma passadeira por ação, e % de lesões graves por distância, ação e idade
+pa_peoes["Junto"] = pd.Categorical(np.select([pa_peoes.d_pas <= 20, pa_peoes.d_pas <= 50], ["A 20 m ou menos", "De 20 a 50 m"], "A mais de 50 m"),
+                                   categories=["A 20 m ou menos", "De 20 a 50 m", "A mais de 50 m"])
+(100 * (pa_peoes.d_pas <= 20).groupby(pa_peoes.Accao_g).mean()).round(1)
+grave_dist = 100 * pa_peoes.Grave.groupby(pa_peoes.Junto, observed=False).mean()
+grave_dist.round(1)
+pa_peoes.Junto.value_counts(sort=False)
+grave_accao = 100 * pa_peoes.Grave.groupby(pa_peoes.Accao_g).mean()
+grave_accao.round(1)
+grave_idade = 100 * pa_peoes.Grave.groupby(pa_peoes.Idade).mean()
+grave_idade.round(1)
+idoso_dist = 100 * pa_peoes.Idade.isin(["65-74", "75 ou mais"]).groupby(pa_peoes.Junto, observed=False).mean()
+idoso_dist.round(1)
+cramers_v(pa_peoes.Junto, pa_peoes.Grave)
+# contagem por passadeira: acidentes (e não peões) a 20 m ou menos, atribuídos à passadeira mais próxima (D12)
+ac = pa_peoes.drop_duplicates("Id.Acidente").reset_index(drop=True)
+ac["pas_junto"] = ac.pas.where(ac.d_pas <= 20)
+junto20 = {"acidentes": len(ac), "junto": ac.pas_junto.notna().sum(), "pct": pct(ac.pas_junto.notna()),
+           "pct_desl": pct(ac.d_desl <= 20)}      # termo de comparação: o mesmo ponto deslocado 150 m para nordeste
+junto20
+ids_grave = set(pa_peoes.loc[pa_peoes.Grave, "Id.Acidente"])
+pa["n_atrop"] = pa.g.map(ac.pas_junto.dropna().astype(int).value_counts()).fillna(0).astype(int)
+pa["n_grave"] = pa.g.map(ac.pas_junto[ac["Id.Acidente"].isin(ids_grave)].dropna().astype(int).value_counts()).fillna(0).astype(int)
+dist_obs = pa.n_atrop.clip(upper=6).value_counts().reindex(range(7), fill_value=0)
+dist_obs
+media = pa.n_atrop.mean()
+media
+dist_poisson = len(pa) * np.append(stats.poisson.pmf(range(6), media), stats.poisson.sf(5, media))
+pd.Series(dist_poisson, index=["0", "1", "2", "3", "4", "5", "6 ou mais"]).round(2)
+{"com_3_ou_mais": (pa.n_atrop >= 3).sum(), "esperadas_poisson": dist_poisson[3:].sum()}
+fora_area = junto20["junto"] - pa.n_atrop.sum()       # atropelamentos cuja passadeira mais próxima é de um concelho vizinho
+fora_area
+conc_3 = {"pct_passadeiras": pct(pa.n_atrop >= 3), "pct_atropelamentos": 100 * pa.n_atrop[pa.n_atrop >= 3].sum() / pa.n_atrop.sum()}
+conc_3
+sem_atrop = pct(pa.n_atrop == 0)
+sem_atrop
+# o mesmo com a passadeira deslocada: contagem dos pontos deslocados 150 m (controlo)
+d_d, i_d = vizinho(pa[["X", "Y"]].to_numpy(), ac[["X", "Y"]].to_numpy() + 106)
+n_desl = pd.Series(pa.g.to_numpy()[i_d[d_d <= 20]]).value_counts()
+(n_desl >= 3).sum()
+# coordenadas repetidas nos atropelamentos da área: o mesmo ponto exato em mais de um acidente
+rep_area = ac.groupby([ac.X.round(1), ac.Y.round(1)]).size()
+{"pontos_repetidos": (rep_area >= 2).sum(), "acidentes": rep_area[rep_area >= 2].sum(), "maximo": rep_area.max()}
+```
+
+```{python}
+#| label: p1-localizacao
+GERAIS = {"rua", "avenida", "praca", "largo", "estrada", "travessa", "alameda", "calcada", "rotunda", "dos", "das"}
+def palavras_rua(x):
+    s = preparacao.sem_acentos(pd.Series(list(x), dtype=object).fillna("")).str.replace("[^a-z0-9 ]", " ", regex=True)
+    return [{p for p in t.split() if len(p) >= 3} - GERAIS for t in s]
+
+pa = caracteristicas_passadeiras(pa, xy_par, xy_esc)
+aj = ac[ac.pas_junto.notna()].copy()
+aj["pas_junto"] = aj.pas_junto.astype(int)
+aj["Rua_policia"] = aj["Id.Acidente"].map(acid.set_index("Id.Acidente").Nome_arruamento)
+via_aj = aj.pas_junto.map(pa.set_index("g").via_nome)
+aj["Mesma_rua"] = [bool(a and b and (a <= b or b <= a)) for a, b in zip(palavras_rua(aj.Rua_policia), palavras_rua(via_aj))]
+pa["Mesma_rua"] = pa.g.map(100 * aj.groupby("pas_junto").Mesma_rua.mean())
+municipios_p1, locais_recentes, prioridades, pass_grupos = diagnostico_locais(
+    pa, ac, aj, ids_grave, nome_caop, palavras_rua)
+lista_visita = prioridades.head(4).copy()
+lista_visita["Ordem"] = range(1, len(lista_visita) + 1)
+ac_recentes = ac[ac.Ano >= 2023]
+envolvente, mapas_visita = arredores_locais(prioridades, pass_grupos, ac_recentes, paragens, escolas, esc_contorno, atividade, ids_graves=ids_grave)
+_, _, prioridades_15, _ = diagnostico_locais(pa, ac, aj[aj.d_pas.le(15)], ids_grave, nome_caop, palavras_rua)
+_, _, prioridades_30, grupos_30 = diagnostico_locais(pa, ac, aj, ids_grave, nome_caop, palavras_rua, raio=30)
+locais_30_visita = lista_visita.id.map(grupos_30.set_index("id").Local)
+lista_visita["Confirmado a 15 m"] = lista_visita.index.isin(prioridades_15.index)
+lista_visita["Confirmado com grupos de 30 m"] = locais_30_visita.isin(prioridades_30.index)
+novos_graves_30 = prioridades_30[prioridades_30.Graves.gt(0) & ~prioridades_30.index.isin(locais_30_visita)]
+
+def rua_local(rua, municipio):
+    return f"{rua or 'Via sem nome no mapa'}, {municipio}"
+
+principais_mun = municipios_p1.head(2)
+recentes_mun = municipios_p1.Em_2023 + municipios_p1.Em_2024
+total_ligado = municipios_p1.Atribuidos.sum()
+total_recente = recentes_mun.sum()
+pr1 = lista_visita.iloc[0]
+pr2 = lista_visita.iloc[1]
+pr3 = lista_visita.iloc[2]
+pr4 = lista_visita.iloc[3]
+locais_sensiveis_15 = lista_visita.loc[~lista_visita["Confirmado a 15 m"], "via_nome"].tolist()
+```
+
+```{python}
+#| label: p1-populacao
+pasta_populacao = Path(populacao.__file__).parent
+pop_municipal = pd.read_csv(pasta_populacao / "populacao_municipal_ine.csv", dtype={"DTMN": str, "Indicador": str})
+grelha_residentes = pd.read_csv(pasta_populacao / "populacao_100m_jrc.csv")
+taxas_pais, taxas_distr, sem_concelho_pais = populacao.taxas_nacionais(atropelamentos_nacionais, pop_municipal, caop)
+num_pais = taxas_pais.Atropelamentos.sum()
+taxa_pais = taxas_pais["Taxa global"].iat[0]
+fora_lp_dist = taxas_distr[~taxas_distr["Território"].isin(["Lisboa", "Porto"])]
+dist_n = taxas_distr.nlargest(2, "Atropelamentos")
+dist_taxa = taxas_distr.nlargest(2, "Taxa")
+fora_lp_d = fora_lp_dist.nlargest(2, "Taxa")
+mun_n = taxas_pais.nlargest(2, "Atropelamentos")
+fora_lp_m = taxas_pais[~taxas_pais.Municipio.isin(["Lisboa", "Porto"])].nlargest(2, "Taxa")
+num_nao_ligados = sem_concelho_pais.Atropelamentos.sum()
+taxas_mun = populacao.taxas_municipais(municipios_p1, ac, nome_caop, pop_municipal[pop_municipal.DTMN.isin(caop.dtmn)])
+taxas_recentes = taxas_mun[taxas_mun.Período.eq("2023–2024")].set_index("Municipio", drop=False).rename_axis(None)
+taxas_historicas = taxas_mun[taxas_mun.Período.eq("2013–2019")].set_index("Municipio", drop=False).rename_axis(None)
+peso_lp = populacao.peso_populacional(taxas_recentes, ["Lisboa", "Porto"])
+taxa_area = taxas_recentes["Taxa global"].iat[0]
+top_taxa = taxas_recentes.nlargest(3, "Taxa")
+top_georef = taxas_recentes.nlargest(2, "Taxa georreferenciados").Municipio.tolist()
+locais_taxa = populacao.locais_para_comparar(prioridades, locais_recentes, municipios_p1.Municipio)
+taxas_zonas = populacao.taxas_envolventes(locais_taxa, ligacao_no_concelho(pass_grupos, aj, nome_caop),
+                                        caop, grelha_residentes, raios=RAIOS_POPULACAO)
+zonas_500 = taxas_zonas[taxas_zonas["Raio (m)"].eq(500)].set_index("Local")
+zonas_1000 = taxas_zonas[taxas_zonas["Raio (m)"].eq(1000)].set_index("Local")
+top_grupos, top_cidades = classifica_grupos(taxas_zonas)
+resumo_raios = resume_raios(taxas_zonas).set_index("Raio (m)")
+comparacao_limiares, contagem_por_limiar = compara_distancias(
+    ac, pa_peoes, pas, pass_grupos, nome_caop, acid.set_index("Id.Acidente").Nome_arruamento, palavras_rua)
+zona_morais = zonas_500.loc[pr2.name]
+zona_julio = zonas_500.loc[prioridades.index[5]]
+verificados_fora = zonas_500[zonas_500.Evidência.eq("Verificado") & ~zonas_500["Município"].isin(["Lisboa", "Porto"])]
+zona_fora_contagem = verificados_fora.loc[verificados_fora["Casos na envolvente"].idxmax()]
+zona_fora_taxa = verificados_fora.loc[verificados_fora.Taxa.idxmax()]
+```
+
+### Portugal, 2023–2024
+
+Contámos uma vez cada acidente com pelo menos um peão registado pela ANSR e agrupámos pelo concelho indicado pela polícia. Esta leitura inclui os `{python} len(taxas_pais)` concelhos, os 18 distritos do Continente e as duas regiões autónomas. Mantivemos os registos sem coordenadas. A comparação usa as estimativas de população do INE em cada ano. Nos quadros, uma contagem zero significa ausência de ocorrências nos ficheiros usados.
+
+Houve **`{python} fi(num_pais)` acidentes com peões**, ou `{python} f(taxa_pais, 1)` por 100 mil residentes e por ano. Os distritos de Lisboa e Porto tiveram as maiores contagens. Entre os restantes territórios, destacaram-se `{python} fora_lp_d["Território"].iloc[0]` e `{python} fora_lp_d["Território"].iloc[1]` por residente. O quadro de distritos e regiões no Anexo B apresenta ambos os indicadores.
+
+```{python}
+#| label: fig-concelhos-portugal
+#| anexo: nao
+fig = populacao.figura_concelhos_portugal(taxas_pais, area_caop, AZUL, CORAL)
+nf_territorios = figuras.figura(fig, "fig-concelhos-portugal", "Contagem e taxa nos 308 concelhos. A escala das contagens é linear até 10 e logarítmica acima desse valor. A cor destaca os 21 concelhos da análise de passadeiras.")
+```
+
+`{python} mun_n.Municipio.iloc[0]` e `{python} mun_n.Municipio.iloc[1]` tiveram as maiores contagens municipais. Concelhos com poucos acidentes podem ficar acima da taxa nacional por terem poucos residentes. A folha **Concelhos** do Excel inclui as contagens, os denominadores e as taxas dos 308 concelhos.
+
+### Passadeiras com ligação ao mapa
+
+Nos `{python} len(area)` concelhos com cobertura cartográfica suficiente, cada acidente foi atribuído à passadeira mais próxima até 20 m. Assim, contamos o acidente uma só vez, ainda que envolva vários peões ou ocorra junto de duas travessias, e incluímos pontos nas imediações da marcação.
+
+
+
+Para ter em conta a dimensão dos concelhos, dividimos a contagem pela população média de cada ano. Um concelho com 100 mil residentes médios durante dois anos contribui com 200 mil pessoa-anos.
+
+Em 2023–2024, Lisboa teve `{python} fi(taxas_recentes.loc["Lisboa", "Atropelamentos"])` casos junto a passadeiras e o Porto teve `{python} fi(taxas_recentes.loc["Porto", "Atropelamentos"])`. O Porto fica à frente quando se tem em conta a população. Registou `{python} f(taxas_recentes.loc["Porto", "Taxa"], 1)` acidentes por ano por 100 mil residentes, face a `{python} f(taxas_recentes.loc["Lisboa", "Taxa"], 1)` em Lisboa. `{python} top_taxa.Municipio.iloc[2]`, com `{python} fi(top_taxa.Atropelamentos.iloc[2])` casos, aparece em terceiro lugar por residente.
+
+
+
+As taxas por residente ajudam a comparar concelhos de dimensões diferentes. Numa zona onde muitas pessoas vêm trabalhar ou fazer compras, seria preciso contar as travessias para saber qual a probabilidade de um peão sofrer um acidente.
+
+Com um limite de 20 m, encontrámos uma passadeira próxima em `{python} f(comparacao_limiares.loc[20, "Próximos (%)"],1)`% dos acidentes de 2023–2024. Ao deslocar todos os pontos 150 m, essa proporção caiu para `{python} f(comparacao_limiares.loc[20, "Pontos deslocados (%)"],1)`%. A 100 m, até muitos dos pontos deslocados ficavam perto de uma travessia. É por isso que usámos 20 m. O Quadro B15 compara as distâncias testadas.
+
+Nas `{python} fi((pa.n_atrop >= 3).sum())` passadeiras com três atropelamentos ou mais, concentraram-se `{python} f(conc_3["pct_atropelamentos"], 1)`% dos casos atribuídos, apesar de estas representarem só `{python} f(conc_3["pct_passadeiras"], 1)`% do inventário. Se todas tivessem a mesma frequência média, um modelo de Poisson daria cerca de `{python} fi(dist_poisson[3:].sum())` passadeiras com três casos ou mais. Onde passam mais pessoas e veículos, pode haver mais acidentes mesmo com o mesmo risco por travessia.
+
+```{python}
+#| label: fig-concentracao
+#| anexo: codigo
+fig, ax = plt.subplots(figsize=(5.8, 2.3))
+x = np.arange(7)
+ax.bar(x, np.maximum(dist_obs.to_numpy(), 0.5), color=AZUL, width=0.8, label="Observado")
+esp_fig = np.maximum(dist_poisson, 0.05)                    # os valores esperados abaixo de 0,05 aparecem em 0,05
+ax.plot(x, esp_fig, "o", color=CORAL, ms=5, label="Poisson com média comum")
+ax.set_yscale("log"); ax.set_ylim(0.025, 2e6)                # espaço por cima das barras para os rótulos e a legenda
+ax.set_yticks([0.1, 1, 10, 100, 1000, 10000], ["0,1"] + [fi(v) for v in [1, 10, 100, 1000, 10000]]); ax.minorticks_off()
+ax.set_xticks(x, [str(v) for v in range(6)] + ["6 ou mais"])
+for xi, v, e in zip(x, dist_obs.to_numpy(), esp_fig):          # o rótulo fica por cima da barra e do ponto
+    ax.text(xi, max(v, 0.5, e) * 1.45, fi(v), ha="center", va="bottom")
+ax.set_xlabel("Atropelamentos na passadeira (9 anos)"); ax.set_ylabel("N.º de passadeiras"); ax.legend(loc="upper right")
+fig.tight_layout()
+nf_conc = figuras.figura(fig, "fig-concentracao", 'Número de atropelamentos por passadeira na área de estudo e referência pela distribuição de Poisson com média comum. Os valores esperados inferiores a 0,05 são representados em 0,05.')
+```
+
+## 3.3 Comércio, tipo de via e sinalização
+
+```{python}
+#| label: p1-caracteristicas
+# Características de cada passadeira (D13)
+pa["Com_atrop"] = sim_nao(pa.n_atrop > 0)
+pa["Tem_atrop"] = (pa.n_atrop > 0).astype(int)
+com_q = pa.n_com.quantile([0.25, 0.5, 0.75, 0.95])
+com_q
+carac = CARAC_PASSADEIRAS
+# etiquetas em falta no mapa (categoria «Sem informação»), em % das passadeiras da área, e a do n.º de vias por classe da estrada
+falta_pa = {c: pct(pa[c] == "Sem informação") for c in ["Vias", "Ilheu", "Tipo"]}
+falta_pa
+falta_vias = 100 * (pa.Vias == "Sem informação").groupby(pa.Classe, observed=True).mean()
+falta_vias.round(1)
+def taxas(v):
+    g = pa.groupby(v, observed=False).n_atrop
+    return pd.DataFrame({"Variavel": v, "Categoria": [str(c) for c in pa[v].cat.categories], "Passadeiras": g.size().to_numpy(),
+                         "Com": 100 * g.apply(lambda n: (n > 0).mean()).to_numpy(), "Por100": 100 * g.mean().to_numpy()})
+tx = pd.concat([taxas(v) for v in carac], ignore_index=True)
+tx
+# associação de cada característica com ter atropelamentos (V de Cramér, aula 2)
+v_carac = pd.Series({v: cramers_v(pa[v], pa.Com_atrop) for v in carac})
+v_carac.round(3)
+# filtro da aula 3 (slides 100 e 137): Eta nas variáveis quantitativas, antes de passarem a classes
+eta_carac = pd.Series({"n_com": eta(pa.n_com, pa.Com_atrop), "d_par": eta(pa.d_par, pa.Com_atrop), "d_esc": eta(pa.d_esc, pa.Com_atrop)})
+eta_carac.round(3)
+# correlações da aula 2 entre duas variáveis quantitativas, o n.º de lojas e serviços e o n.º de atropelamentos da passadeira: a de
+# Pearson e a de Spearman (slide 66), que usa as ordens e por isso não depende das poucas passadeiras com valores muito altos
+cor_com = {"pearson": stats.pearsonr(pa.n_com, pa.n_atrop).statistic, "spearman": stats.spearmanr(pa.n_com, pa.n_atrop).statistic}
+cor_com
+nome_carac = {"Tipo": "o semáforo", "Classe": "a classe da estrada", "Vias": "o número de vias", "Paragem": "a paragem a 30 m ou menos",
+              "Escola": "a escola a 100 m ou menos", "Ilheu": "o ilhéu", "Comercio": "o comércio a 100 m ou menos"}
+# regressão logística com todas as passadeiras: ter pelo menos um atropelamento; o concelho entra para absorver diferenças de movimento;
+# primeiro sem o comércio e depois com ele
+m_pas0 = logistica("Tem_atrop ~ Tipo + Classe + Vias + Paragem + Escola + Ilheu + Concelho", pa)
+m_pas = logistica("Tem_atrop ~ Tipo + Classe + Vias + Paragem + Escola + Ilheu + Comercio + Concelho", pa)
+or_pas0, or_pas = tabela_or(m_pas0), tabela_or(m_pas)
+or_pas0
+or_pas
+v = lambda t, termo, col="OR": t.loc[t.Termo == termo, col].item()       # um valor de um quadro de razões de chances
+# o texto (secções 3.4, 3.9 e 5 e o resumo) diz que, com o comércio no modelo, o semáforo tem menos atropelamentos e que o comércio é o que mais pesa
+assert v(or_pas, "TipoCom semáforo", "IC_sup") < 1 and v_carac.idxmax() == "Comercio" and v(or_pas, "Comercio20 ou mais") == or_pas.OR.max()
+# o mesmo modelo como contagem (binomial negativa; D14): razões de taxas
+m_nb0 = binomial_negativa("n_atrop ~ Tipo + Classe + Vias + Paragem + Escola + Ilheu + Concelho", pa)
+m_nb = binomial_negativa("n_atrop ~ Tipo + Classe + Vias + Paragem + Escola + Ilheu + Comercio + Concelho", pa)
+rr_nb = tabela_or(m_nb).rename(columns={"OR": "RR"})
+rr_nb
+# o texto diz que a binomial negativa dá o mesmo padrão no semáforo, nas estradas, nas vias, nas paragens e no comércio
+assert v(rr_nb, "TipoCom semáforo", "IC_sup") < 1 and all(v(rr_nb, t, "IC_inf") > 1 for t in ["ClassePrincipal", "Vias3 ou mais", "ParagemSim", "Comercio20 ou mais"])
+{"theta_sem_comercio": m_nb0.theta, "theta": m_nb.theta}
+```
+
+Nas passadeiras com pelo menos 20 lojas ou serviços a 100 m, `{python} f(tx.Com[tx.Categoria == "20 ou mais"].item(), 1)`% tiveram atropelamentos. Nas passadeiras sem comércio no mesmo raio, foram `{python} f(tx.Com[tx.Categoria == "Nenhum"].item(), 1)`%. A atividade pedonal e o tráfego podem contribuir para esta diferença (Miranda-Moreno et al., 2011). Na área estudada faltavam etiquetas para o número de vias em `{python} f(falta_pa["Vias"], 1)`% das passadeiras, para o ilhéu em `{python} f(falta_pa["Ilheu"], 1)`% e para o tipo de travessia em `{python} f(falta_pa["Tipo"], 1)`%.
+
+Comparámos a probabilidade de uma passadeira ter pelo menos um atropelamento e, separadamente, quantos casos se registaram no local. Se a probabilidade de registar um caso for de 20%, por exemplo, as chances são de 1 para 4 (20% a dividir por 80%). A razão de chances compara esse quociente entre dois tipos de passadeira. No Quadro `{python} quadros.n + 1` fizemos a comparação tendo em conta o concelho e as restantes características observadas.
+
+```{python}
+#| label: q-caracteristicas
+#| anexo: codigo
+rotulo = {"Tipo": "Semáforo", "Classe": "Classe da estrada", "Vias": "N.º de vias", "Paragem": "Paragem a 30 m ou menos", "Escola": "Escola a 100 m ou menos",
+          "Ilheu": "Ilhéu", "Comercio": "Lojas e serviços a 100 m ou menos"}
+or_ic = {t: f"{f(o, 2)} ({f(a, 2)} a {f(b, 2)})" for t, o, a, b in zip(or_pas.Termo, or_pas.OR, or_pas.IC_inf, or_pas.IC_sup)}
+q = tx.copy()
+q["OR"] = [or_ic.get(t + c, "" if c in ("Sem informação", "Sem via de automóveis") else "1") for t, c in zip(q.Variavel, q.Categoria)]
+q = q[~q.Categoria.isin(["Sem informação", "Sem via de automóveis"])]
+q_excel = pd.DataFrame({"Característica": np.where(q.Variavel.duplicated(), "", q.Variavel.map(rotulo)), "Categoria": q.Categoria,
+                        "Passadeiras": [fi(v) for v in q.Passadeiras], "% com atropelamentos": [f(v, 1) for v in q.Com],
+                        "Atropelamentos por 100 passadeiras": [f(v, 1) for v in q.Por100], "Razão de chances (IC 95%)": q.OR})
+linhas_q4 = []
+for v_, g_ in q.groupby("Variavel", sort=False):
+    linhas_q4.append([f"**{rotulo[v_]}**", "", "", "", ""])
+    linhas_q4 += [[{"Sem semáforo": "Não", "Com semáforo": "Sim"}.get(c, c), fi(n), f(a, 1), f(b, 1), o]
+                  for c, n, a, b, o in zip(g_.Categoria, g_.Passadeiras, g_.Com, g_.Por100, g_.OR)]
+q = pd.DataFrame(linhas_q4, columns=["Variável", "Passadeiras", "% com atropelamentos", "Atropelamentos por 100 passadeiras", "Razão de chances (IC 95%)"])
+nq_carac = quadros.quadro(q, 'Frequência observada de atropelamentos e razões de chances ajustadas por característica e concelho. A referência tem valor 1. O modelo tem categorias próprias para atributos em falta e para passadeiras sem via automóvel.', align="lrrrr", dados_excel=q_excel)
+```
+
+Pelo menos um atropelamento foi registado em `{python} f(pct(pa.loc[pa.Tipo.eq("Com semáforo"), "Tem_atrop"]), 1)`% das passadeiras com semáforo, face a `{python} f(pct(pa.loc[pa.Tipo.eq("Sem semáforo"), "Tem_atrop"]), 1)`% das restantes com tipo identificado. As passadeiras semaforizadas podem concentrar mais travessias e tráfego. Miranda-Moreno et al. (2011) mostram por que é importante medir esses volumes ao comparar cruzamentos. Aqui, o comércio é uma aproximação do movimento pedonal.
+
+Ao comparar locais com oferta comercial semelhante, a razão de chances associada ao semáforo passou de `{python} f(v(or_pas0, "TipoCom semáforo"), 2)` para `{python} f(v(or_pas, "TipoCom semáforo"), 2)`. O modelo de contagem mostrou um padrão semelhante. Como os boletins e o mapa deixam por medir quantos peões e carros usam cada cruzamento, para avaliar o efeito de um semáforo seria útil acompanhar locais semelhantes antes e depois de o instalar.
+
+## 3.4 Que passadeiras visitar primeiro?
+
+```{python}
+#| label: p1-lista
+# Bayes empírico (Hauer et al., 2002; D14): a estimativa de cada passadeira junta o que lá aconteceu e o que se espera de uma
+# passadeira com as mesmas características; w = 1 / (1 + esperado / theta) é o peso do esperado
+pa["Esperado"] = m_nb.predict(pa)
+w = 1 / (1 + pa.Esperado / m_nb.theta)
+pa["EB"] = w * pa.Esperado + (1 - w) * pa.n_atrop
+o_eb = np.lexsort((-pa.n_atrop.to_numpy(), -pa.EB.to_numpy()))     # por ordem decrescente do EB e, nos empates, dos atropelamentos
+# a mesma lista com o modelo sem o comércio: quantas das 30 primeiras se mantêm
+esp0 = m_nb0.predict(pa); w0 = 1 / (1 + esp0 / m_nb0.theta)
+o_eb0 = np.lexsort((-pa.n_atrop.to_numpy(), -(w0 * esp0 + (1 - w0) * pa.n_atrop).to_numpy()))
+iguais_30 = np.isin(pa.g.to_numpy()[o_eb[:30]], pa.g.to_numpy()[o_eb0[:30]]).sum()
+iguais_30
+# Validação do nome da rua para a lista histórica.
+rua_ok = {"todos": pct(aj.Mesma_rua), "com_3_ou_mais": pct(aj.Mesma_rua[aj.pas_junto.isin(pa.g[pa.n_atrop >= 3])]),
+          "sem_nome_no_mapa": pct(via_aj == ""), "sem_rua_na_policia": pct([len(p) == 0 for p in palavras_rua(aj.Rua_policia)])}
+rua_ok
+# o lugar de cada passadeira na lista do Bayes empírico e o lugar pela contagem, isto é, quando se ordenam só pelo número de
+# atropelamentos (as empatadas ficam com o mesmo lugar); os atropelamentos de 2023 e 2024, para ver as que continuam ativas
+pa["Lugar_EB"] = np.argsort(o_eb) + 1
+pa["Excesso_EB"] = pa.EB - pa.Esperado
+o_excesso = np.lexsort((-pa.n_atrop.to_numpy(), -pa.Excesso_EB.to_numpy()))
+pa["Lugar_excesso_EB"] = np.argsort(o_excesso) + 1
+listas_EB_comum = len(set(o_eb[:20]) & set(o_excesso[:20]))
+pa["Lugar_contagem"] = pa.n_atrop.rank(ascending=False, method="min").astype(int)
+pa["n_2324"] = pa.g.map(aj.pas_junto[aj.Ano >= 2023].value_counts()).fillna(0).astype(int)
+# passadeiras do mesmo cruzamento (D26): as que estão a 20 m ou menos umas das outras, encadeadas (DBSCAN com minPts = 1, como na D9)
+pa["Cruzamento"] = dbscan(pa[["X", "Y"]].to_numpy(), eps=20, min_pts=1)
+top = pa.iloc[o_eb[:30]][["g", "Municipio", "via_nome", "Tipo", "Classe", "Comercio", "n_atrop", "Lugar_contagem", "n_2324", "n_grave", "Esperado", "EB",
+                          "Mesma_rua", "Cruzamento", "X", "Y"]].reset_index(drop=True)
+top
+# pares das 30 primeiras que são passadeiras do mesmo cruzamento, com a distância entre elas
+mesmo_cruz = [(i + 1, j + 1, round(float(np.hypot(top.X[i] - top.X[j], top.Y[i] - top.Y[j])), 1)) for i in range(len(top)) for j in range(i + 1, len(top))
+              if top.Cruzamento[i] == top.Cruzamento[j]]
+mesmo_cruz
+# passadeiras com 5 ou mais atropelamentos no mesmo ano (como na definição de ponto negro da ANSR, mas num só ponto)
+n_5ano = (pd.crosstab(aj.pas_junto, aj.Ano).max(axis=1) >= 5).sum()
+n_5ano
+# das 20 primeiras pelo Bayes empírico, quantas estão entre as passadeiras com mais atropelamentos (com empates)
+k20 = np.sort(pa.n_atrop.to_numpy())[::-1][19]
+n_raw20 = (pa.n_atrop >= k20).sum()
+{"k20": k20, "n_raw20": n_raw20}
+coincidem_20 = (pa.n_atrop.to_numpy()[o_eb[:20]] >= k20).sum()
+coincidem_20
+# o outro lado: das passadeiras com tantos atropelamentos como a 20.ª ou mais, as que ficam fora das 30 primeiras do Bayes empírico,
+# porque o modelo espera lá poucos atropelamentos; o exemplo do texto é, das que têm mais atropelamentos, a que fica mais abaixo na lista
+fora30 = pa[(pa.n_atrop >= k20) & (pa.Lugar_EB > 30)].sort_values(["n_atrop", "Lugar_EB"], ascending=[False, False], kind="stable")
+fora30[["Municipio", "via_nome", "Tipo", "Classe", "Comercio", "n_atrop", "n_2324", "Esperado", "EB", "Lugar_EB"]]
+f30 = fora30.iloc[0]
+rep_eb = pa[pa.Municipio.eq("Lisboa") & pa.via_nome.eq("Avenida da República")].sort_values(
+    ["n_atrop", "Esperado"], ascending=[False, True]).iloc[0]
+via_f30 = {"Sem via de automóveis": "num caminho sem automóveis", "Local": "numa rua local", "Terciária": "numa estrada terciária", "Secundária": "numa estrada secundária", "Principal": "numa estrada principal"}[f30.Classe]
+com_f30 = {"Nenhum": "sem lojas nem serviços à volta", "1 a 4": "com 1 a 4 lojas e serviços à volta", "5 a 19": "com 5 a 19 lojas e serviços à volta",
+           "20 ou mais": "com 20 ou mais lojas e serviços à volta"}[f30.Comercio]
+# a 1.ª passadeira da lista: anos, rua no registo da polícia e pontos distintos
+d1 = aj[aj.pas_junto == pa.g.iloc[o_eb[0]]]
+d1.Ano.value_counts().sort_index()
+d1.Rua_policia.value_counts(dropna=False)
+n1 = {"atrop": len(d1), "mesma_rua": sum(d1.Mesma_rua), "pontos": len(set(zip(d1.lat.round(6), d1.lon.round(6)))), "ate_2016": int((d1.Ano <= 2016).sum())}
+n1
+# as manobras dos condutores nos atropelamentos dessa passadeira (tabela de condutores)
+man1 = cond[cond["Id.Acidente"].isin(d1["Id.Acidente"])].Accoes.value_counts()
+man1
+assert "esquerda" in man1.index[0]         # o texto diz que a manobra mais frequente é a mudança de direção para a esquerda
+anos_ficheiros = [2013, 2014, 2015, 2016, 2017, 2018, 2019, 2023, 2024]
+anos_depois_1 = [a for a in anos_ficheiros if a > d1.Ano.max()]
+anos_depois_1
+# passadeiras com 3 ou mais atropelamentos por concelho
+p3_conc = (pa.n_atrop >= 3).groupby(pa.Municipio).sum().sort_values(ascending=False, kind="stable")
+p3_conc
+# distrito de Leiria (Parte 1): as passadeiras com mais atropelamentos
+leiria_d = ["Leiria", "Caldas da Rainha", "Marinha Grande", "Alcobaça"]
+pl = pa[pa.Municipio.isin(leiria_d)]
+top_leiria = pl.iloc[np.argsort(-pl.EB.to_numpy(), kind="stable")][["g", "Municipio", "via_nome", "Tipo", "Classe", "n_atrop", "EB"]].head(8)
+top_leiria
+pos_leiria = list(pa.g.to_numpy()[o_eb]).index(top_leiria.g.iloc[0]) + 1     # posição na lista de toda a área
+pos_leiria
+# nas 10 primeiras (as do Quadro da lista): as que têm menos de metade dos atropelamentos com o nome da mesma rua, e as da mesma
+# rua (distância entre elas)
+N_LISTA = 10
+poucas_ruas = [i + 1 for i in range(N_LISTA) if top.Mesma_rua[i] < 50]
+poucas_ruas
+n_rua = poucas_ruas[0]; d_rua = aj[aj.pas_junto == top.g[n_rua - 1]]
+{"n.º": n_rua, "atropelamentos": len(d_rua), "com_a_mesma_rua": d_rua.Mesma_rua.sum()}
+t_lista = top.head(N_LISTA)
+mesma_via = [(i + 1, j + 1, round(float(np.hypot(t_lista.X[i] - t_lista.X[j], t_lista.Y[i] - t_lista.Y[j])), 1)) for i in range(N_LISTA)
+             for j in range(i + 1, N_LISTA) if t_lista.via_nome[i] != "" and t_lista.via_nome[i] == t_lista.via_nome[j] and t_lista.Municipio[i] == t_lista.Municipio[j]]
+mesma_via
+# nas 10 primeiras, as duas com mais atropelamentos em 2023 e 2024 e as que não tiveram nenhum; nas 30, quantas não tiveram nenhum
+a2324 = top.n_2324.head(N_LISTA).to_numpy()
+mais_ativas = sorted(int(i) + 1 for i in np.argsort(-a2324, kind="stable")[:2])
+paradas = [i + 1 for i in range(N_LISTA) if a2324[i] == 0]
+{"mais_ativas": mais_ativas, "sem_atropelamentos_em_2023_e_2024": paradas, "nas_30_sem_nenhum": int((top.n_2324 == 0).sum())}
+```
+
+```{python}
+#| label: p1-teste-lista
+# Teste da lista no tempo (D23): as listas fazem-se só com os atropelamentos de 2013 a 2019 e contam-se os de 2023 e 2024 nas 20,
+# 50 e 100 primeiras passadeiras; quando há empate no último lugar, conta a média das passadeiras empatadas
+conta = lambda d: pa.g.map(d.pas_junto.value_counts()).fillna(0).astype(int)
+pa["n_1319"], pa["n_1719"] = conta(aj[aj.Ano <= 2019]), conta(aj[aj.Ano.between(2017, 2019)])        # os de 2023 e 2024 (pa.n_2324) vêm do bloco p1-lista
+m_nb_1319 = binomial_negativa("n_1319 ~ Tipo + Classe + Vias + Paragem + Escola + Ilheu + Comercio + Concelho", pa)
+esp_1319 = m_nb_1319.predict(pa); w_1319 = 1 / (1 + esp_1319 / m_nb_1319.theta)
+pa["EB_1319"] = w_1319 * esp_1319 + (1 - w_1319) * pa.n_1319
+def apanha(pontuacao, k):
+    """Atropelamentos de 2023 e 2024 nas k passadeiras com maior pontuação (empates no último lugar: a média dos empatados)."""
+    s, d = pontuacao.to_numpy(float), pa.n_2324.to_numpy()
+    corte = np.sort(s)[::-1][k - 1]; acima, empate = s > corte, s == corte
+    return d[acima].sum() + (k - acima.sum()) * d[empate].mean()
+LISTAS = {"Bayes empírico com 2013 a 2019": pa.EB_1319, "Atropelamentos de 2013 a 2019": pa.n_1319, "Atropelamentos de 2017 a 2019": pa.n_1719}
+teste_lista = pd.DataFrame({k: {**{nome: apanha(p, k) for nome, p in LISTAS.items()}, "Passadeiras ao acaso": k * pa.n_2324.mean()} for k in (20, 50, 100)})
+teste_lista.round(1)
+{"atropelamentos_2023_2024": pa.n_2324.sum(), "empatadas_no_20_lugar_2013_2019": (pa.n_1319 == np.sort(pa.n_1319)[::-1][19]).sum()}
+razao_min = (teste_lista.iloc[:2] / teste_lista.loc["Passadeiras ao acaso"]).to_numpy().min()
+razao_min
+# o texto diz que as duas listas apanham mais de 10 vezes o acaso e que o Bayes empírico não é melhor do que a contagem
+assert razao_min > 10 and (teste_lista.loc["Bayes empírico com 2013 a 2019"] < teste_lista.loc["Atropelamentos de 2013 a 2019"]).any()
+```
+
+A primeira ronda deve começar pelos quatro locais do quadro abaixo. Cada um teve três atropelamentos em 2023–2024, incluindo um com morte ou ferimento grave. Agrupámos as travessias vizinhas para poder vistoriar um cruzamento numa só visita. Dos `{python} fi(locais_recentes.Recorrente.sum())` grupos com atropelamentos nos dois anos e pelo menos três no total, `{python} fi(len(prioridades))` passaram as verificações de localização do Anexo A.
+
+```{python}
+#| label: q-visitas
+#| anexo: nao
+def liga_mapa(linha):
+    numero = str(linha.id)
+    if numero.isdecimal():
+        return f"https://www.openstreetmap.org/node/{numero}"
+    lat, lon = coordenadas(linha.X, linha.Y)[0].replace(",", ".").split("; ")
+    return f"https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=19/{lat}/{lon}"
+
+q = pd.DataFrame({"N.º": lista_visita.Ordem, "Via de referência, em Lisboa": lista_visita.via_nome,
+                  "2023": lista_visita.Em_2023, "2024": lista_visita.Em_2024,
+                  "Graves": lista_visita.Graves, "Passadeiras": lista_visita.Passadeiras_grupo})
+q_excel = q.assign(Concelho=lista_visita.Municipio, **{"Mapa": [liga_mapa(r) for r in lista_visita.itertuples()]})
+nq_lista = quadros.quadro(q, "Primeiras visitas propostas. Contagens de acidentes por grupo. A coluna Graves inclui mortes e ferimentos graves de peões.", align="rlrrrr", dados_excel=q_excel)
+```
+
+```{python}
+#| label: fig-visitas
+#| anexo: nao
+vias_visita = gpd.read_file(Path(investigacao.__file__).with_name("vias_locais.geojson")).to_crs(3763)
+fig = figura_locais(lista_visita, mapas_visita, vias_visita, rua_local, AZUL, CORAL)
+nf_locais = figuras.figura(fig, "fig-primeiras-visitas", "Quatro locais prioritários em Lisboa, num raio de 100 m. Os símbolos dos acidentes representam células de 25 m e o seu tamanho aumenta com a contagem. Os símbolos vazios marcam casos a mais de 20 m de qualquer passadeira. Rede: OpenStreetMap (ODbL), 29 de novembro de 2026.")
+```
+
+Na Avenida Dom João II, a vistoria deve procurar os percursos que possam explicar os dois acidentes a mais de 20 m de uma passadeira. Na Estrada de Benfica, junto à Rua Fernanda Botelho, vale a pena seguir o caminho entre a escola e as paragens. Nos dois locais, o nó atual ainda não tinha um registo compatível no mapa no fim de 2023 ou de 2024. Por isso, a equipa deve confirmar com o município onde ficava a travessia na altura dos acidentes.
+
+Se houver margem para uma segunda ronda, a Rua de São Bento, em Lisboa, e a Rua de Júlio Dinis, no Porto, destacam-se pelo número de ocorrências. Tiveram `{python} fi(prioridades.iloc[4].Recentes)` e `{python} fi(prioridades.iloc[5].Recentes)` atropelamentos, respetivamente, sem casos graves registados nesses grupos. Em Odivelas, Viseu e São João da Madeira, é preciso primeiro confirmar nos boletins os locais dos casos graves.
+
+Ao contar os residentes num raio de 500 m, destacam-se por taxa a Alameda Professor Hernâni Monteiro, no Porto, e a Rua da Figueira da Foz, em Coimbra. A lista por população, as moradas com ligação ao mapa e a comparação entre raios estão no Anexo B.
+
+```{python}
+#| label: p1-osm-verificacao
+pasta_auditoria = Path(investigacao.__file__).parent
+nos_osm = pd.read_csv(pasta_auditoria / "nos_osm_verificados.csv", dtype={"id": str})
+versoes_osm = pd.read_csv(pasta_auditoria / "historico_osm_referencias.csv", dtype={"id": str})
+osm_atual, osm_detalhe = audita_nos_osm(locais_taxa, pass_grupos, trav, nos_osm)
+locais_com_historia = locais_taxa.loc[top_grupos.index.union(top_cidades.index).union(lista_visita.index)]
+osm_historia = audita_historico_osm(locais_com_historia, trav, versoes_osm)
+estado_historia = osm_historia.groupby("Data de referência").Compatível.sum()
+lisboa_taxa = top_cidades[top_cidades["Município"].eq("Lisboa")].sort_values("Ordem por taxa").head(3)
+porto_taxa = top_cidades[top_cidades["Município"].eq("Porto")].sort_values("Ordem por taxa").head(3)
+```
+
+## 3.5 O que muda quando se usa um modelo?
+
+Se um município puder fazer apenas 20 visitas, interessa saber quantos acidentes ficariam dentro da lista. Usámos os registos até 2019 para definir os concelhos da avaliação e, depois de comparar os métodos em 2023, reservámos 2024 para o teste.
+
+A referência mais simples ordena os locais pela contagem de 2013 a 2019. O Bayes empírico ajusta essa contagem com a frequência esperada em locais semelhantes, o que dá mais estabilidade onde há poucos casos. O modelo de árvores HGB, escolhido em 2023, usa só características do mapa, como o comércio e o tipo de via. Assim, podemos ver quanto se ganha quando falta um historial local.
+
+Das `{python} fi(loc_teste.Atropelamentos)` ocorrências de 2024, as primeiras 20 visitas teriam abrangido `{python} fn(loc_hist["Top 20"])` com o histórico simples, `{python} fn(loc_ref["Top 20"])` com o Bayes empírico e `{python} fn(loc_teste["Top 20"])` com o HGB. A diferença entre o HGB e o Bayes foi de menos três, com um intervalo de 95% de menos 11 a 5 acidentes. Com qualquer uma das três listas, ficaria de fora quase toda a sinistralidade grave. O HGB apanharia um dos `{python} fi(loc_teste["Atropelamentos graves"])` casos graves e as duas referências ficariam a zero. Este resultado explica por que a lista de visitas da Secção 3.4 começa pelos casos graves recentes.
+
+```{python}
+#| label: diagnosticos-locais
+#| anexo: nao
+ganhos_locais = pd.read_csv(pasta_diagnosticos / "ganhos_locais.csv")
+erros_locais = pd.read_csv(pasta_diagnosticos / "erros_locais.csv")
+imp_locais = pd.read_csv(pasta_diagnosticos / "importancia_locais.csv")
+ganhos_20 = ganhos_locais[ganhos_locais.Visitas.eq(20)].set_index("Modelo")
+assert np.isclose(ganhos_20.loc[sel_local, "Acidentes"], loc_teste["Top 20"])
+assert np.isclose(ganhos_20.loc[ref_local, "Acidentes"], loc_ref["Top 20"])
+fora_locais = erros_locais.groupby("Modelo")["Graves fora do top 20"].sum()
+falhas_mun = erros_locais[erros_locais.Modelo.eq(ref_local)].nlargest(2, "Graves fora do top 20")
+orcamentos = [20, 50, 100]
+ganhos_hist = pd.DataFrame({
+    "Modelo": "Histórico 2013–2019", "Visitas": orcamentos,
+    "Acidentes": [loc_hist[f"Top {k}"] for k in orcamentos],
+})
+fig = figura_ganhos(pd.concat([ganhos_locais, ganhos_hist], ignore_index=True), (CORAL, AZUL, "#656565"))
+figuras.figura(fig, "fig-ganhos", "Acidentes abrangidos em 2024 à medida que cresce o número de visitas. Para a contagem histórica, estão marcados os três orçamentos publicados.")
+```
+
+A avaliação foi retrospetiva, com cartografia consultada em 2026. A comparação por passadeira isolada e os restantes orçamentos podem ser consultados no Excel.
+
+## 3.6 Paragens e escolas
+
+```{python}
+#| label: p1-paragens-escolas
+# Paragens: peões a 30 m ou menos de uma paragem e ações associadas a autocarros
+pa_peoes["Junto_paragem"] = pa_peoes.d_par <= 30
+par_pct = pct(pa_peoes.Junto_paragem)
+par_pct
+obstaculo = pa_peoes.Accao.str.contains("Surgindo inesperadamente", na=False); entrar = pa_peoes.Accao.str.contains("sair ou entrar", na=False)
+jp = pa_peoes.Junto_paragem
+acc_par = pd.DataFrame({"obstaculo": [pct(obstaculo[jp]), pct(obstaculo[~jp])], "entrar": [pct(entrar[jp]), pct(entrar[~jp])]}, index=["junto", "longe"])
+acc_par.round(1)
+# concelho de um ponto em metros (CAOP2025): o primeiro município cujo limite o contém, como nas passadeiras
+def concelho(x, y):
+    pts = gpd.GeoSeries(gpd.points_from_xy(np.asarray(x, float), np.asarray(y, float)), crs=3763).to_crs(caop.crs)
+    i_pt, i_mun = caop.sindex.query(pts, predicate="intersects")
+    return pd.Series(caop.municipio.to_numpy()[i_mun]).groupby(i_pt).first().reindex(range(len(pts))).fillna("").tolist()
+# paragens com mais atropelamentos a 30 m ou menos (acidentes, cada um atribuído ao nó de paragem mais próximo). No mapa, a mesma
+# paragem tem muitas vezes um nó de cada lado da rua, com o mesmo nome: os nós com o mesmo nome a 100 m ou menos uns dos outros
+# contam como uma só paragem (os nós sem nome ficam separados)
+d_p, i_p = vizinho(xy_par, ac[["X", "Y"]].to_numpy())
+perto_par = d_p <= 30
+cont = pd.DataFrame({"no": i_p[perto_par], "grave": ac["Id.Acidente"][perto_par].isin(ids_grave).to_numpy()}).groupby("no").agg(
+    atrop=("grave", "size"), graves=("grave", "sum")).reset_index()
+cont["nome"] = paragens.nome.fillna("").to_numpy()[cont.no]
+cont["X"], cont["Y"] = xy_par[cont.no, 0], xy_par[cont.no, 1]
+cont["grupo"] = [f"n{n}" for n in cont.no]
+for nome, g in cont[cont.nome != ""].groupby("nome"):
+    if len(g) > 1:
+        cont.loc[g.index, "grupo"] = [f"{nome}|{l}" for l in dbscan(g[["X", "Y"]].to_numpy(), eps=100, min_pts=1)]
+par_q = cont.groupby("grupo").agg(nome=("nome", "first"), atrop=("atrop", "sum"), graves=("graves", "sum"), X=("X", "mean"),
+                                  Y=("Y", "mean"), nos=("no", "size")).reset_index()
+par_q["Concelho"] = concelho(par_q.X, par_q.Y)
+par_q = par_q.sort_values(["atrop", "graves", "nome"], ascending=[False, False, True], kind="stable").reset_index(drop=True)
+{"paragens_com_atropelamentos": len(par_q), "com_mais_de_um_no": int((par_q.nos > 1).sum())}
+par_q.head(12)
+# Escolas: crianças até 14 anos a 100 m ou menos do recinto, nos dias úteis às horas de entrada e saída
+pa_peoes["Junto_escola"] = pa_peoes.d_esc <= 100
+crianca = pa_peoes.Idade == "0-14"
+hora_escola = ~pa_peoes.Dia_da_Semana.isin(["Sábado", "Domingo"]) & pa_peoes.Hora.isin([8, 9, 12, 13, 16, 17, 18])
+je = pa_peoes.Junto_escola
+esc_tab = {"criancas_junto": (crianca & je).sum(), "pct_criancas_junto": pct(crianca[je]), "pct_criancas_longe": pct(crianca[~je]),
+           "hora_criancas_junto": pct(hora_escola[crianca & je]), "hora_criancas_longe": pct(hora_escola[crianca & ~je]),
+           "hora_adultos_junto": pct(hora_escola[~crianca & je])}
+esc_tab
+(crianca & je & hora_escola).sum()
+# escolas com mais crianças atropeladas a 100 m ou menos (cada peão atribuído à escola mais próxima), e quantas num dia útil às
+# horas de entrada e saída; o lugar de cada escola é o centro do seu contorno
+id_esc = esc_contorno.id.to_numpy()[vizinho(xy_esc, pa_peoes[["X", "Y"]].to_numpy())[1]]
+ce = (crianca & je).to_numpy()
+esc_q = pd.DataFrame({"id": id_esc[ce], "hora": hora_escola.to_numpy()[ce]}).groupby("id").agg(criancas=("hora", "size"), hora=("hora", "sum")).reset_index()
+esc_q["nome"] = escolas.drop_duplicates("id").set_index("id").nome.reindex(esc_q.id).fillna("").to_numpy()
+centro = esc_contorno.groupby("id")[["lat", "lon"]].mean().reindex(esc_q.id)
+xy_ce = em_metros(centro.lon, centro.lat)
+esc_q["Concelho"] = concelho(xy_ce[:, 0], xy_ce[:, 1])
+esc_q["X"], esc_q["Y"] = xy_ce[:, 0], xy_ce[:, 1]
+esc_q = esc_q.sort_values(["criancas", "hora", "nome"], ascending=[False, False, True], kind="stable").reset_index(drop=True)
+{"escolas_com_criancas_atropeladas": len(esc_q)}
+esc_q.head(12)
+# o primeiro lugar de cada lista, com os empatados (para o texto)
+def topo_txt(d, col, singular, plural, unidade, dist):
+    t = d[d[col] == d[col].iloc[0]]
+    nome = lambda n: "«" + (n or "sem nome no mapa") + "»"
+    if len(t) == 1:
+        return f"A {singular} com mais {unidade} a {dist} ou menos, {nome(t.nome.iloc[0])}, fica em {t.Concelho.iloc[0]} e tem {t[col].iloc[0]} {unidade}"
+    n = {2: "duas", 3: "três"}.get(len(t), str(len(t)))
+    quem = (f"{lista([nome(a) for a in t.nome])}, em {t.Concelho.iloc[0]}" if t.Concelho.nunique() == 1
+            else lista([f"{nome(a)} ({c})" for a, c in zip(t.nome, t.Concelho)]))
+    return f"As {n} {plural} com mais {unidade} a {dist} ou menos, {quem}, têm {t[col].iloc[0]} cada"
+txt_par = topo_txt(par_q, "atrop", "paragem", "paragens", "atropelamentos", "30 m")
+txt_esc = topo_txt(esc_q, "criancas", "escola", "escolas", "crianças atropeladas", "100 m")
+txt_par
+txt_esc
+```
+
+`{python} f(par_pct, 1)`% dos peões atropelados estavam a 30 m ou menos de uma paragem. O Quadro B2 lista os locais após agrupar os nós da mesma paragem.
+
+Entre os peões atropelados até 100 m de uma escola, `{python} f(esc_tab["pct_criancas_junto"], 1)`% tinham até 14 anos, face a `{python} f(esc_tab["pct_criancas_longe"], 1)`% entre os que estavam mais longe. Nos horários de entrada e saída em dias úteis ocorreram `{python} f(esc_tab["hora_criancas_junto"], 1)`% dos casos com crianças perto de escolas e `{python} f(esc_tab["hora_criancas_longe"], 1)`% dos casos afastados. A comparação inclui as férias e o horário indica uma oportunidade para observar os percursos pedonais.
+
+As `{python} fi((crianca & je).sum())` crianças atropeladas perto de escolas repartem-se por `{python} fi(len(esc_q))` recintos. O Quadro B3 permite orientar a observação dos percursos.
+
+## 3.7 Onde os atropelamentos se espalham pela rua
+
+```{python}
+#| label: p1-dbscan
+# DBSCAN dos atropelamentos (acidentes) da área de estudo, em metros (aula 2; D15): minPts = 4 (duas dimensões)
+xy_ac = ac[["X", "Y"]].to_numpy()
+kd = dist_k_vizinho(xy_ac, k=4)
+kd_q = pd.Series(np.quantile(kd, [0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99]), index=["10%", "25%", "50%", "75%", "90%", "95%", "99%"]).round(1)
+kd_q
+# o cotovelo da curva: o ponto mais afastado da reta entre o primeiro e o último ponto (distância e posição na curva, de 0 a 1)
+eps_cotovelo, pos_cotovelo = cotovelo(kd)
+{"eps_cotovelo": eps_cotovelo, "posicao": pos_cotovelo}
+# com o eps no cotovelo, quase tudo ficaria numa só zona
+db_cotovelo = dbscan(xy_ac, eps=eps_cotovelo, min_pts=4)
+tam = pd.Series(db_cotovelo[db_cotovelo > 0]).value_counts()
+zona_cotovelo = {"zonas": db_cotovelo.max(), "maior": tam.max(), "pct_maior": 100 * tam.max() / len(xy_ac)}
+zona_cotovelo
+db = dbscan(xy_ac, eps=30, min_pts=4)
+ac["Zona"] = db
+zonas = {"zonas": db.max(), "ruido": pct(db == 0), "em_zonas": (db > 0).sum()}
+zonas
+maiores = ac.Zona[ac.Zona > 0].value_counts().sort_index().sort_values(ascending=False, kind="stable").head(10)
+maiores
+# para cada uma das 10 maiores: concelho, n.º de atropelamentos, passadeiras com atropelamentos e rua mais frequente das passadeiras
+moda = lambda s: s.value_counts().sort_index().sort_values(ascending=False, kind="stable").index[0]    # empates: a primeira por ordem alfabética
+def zona(z):
+    d = ac[ac.Zona == z]; ps = pa[pa.g.isin(d.pas_junto)]
+    return {"Zona": z, "Concelho": moda(d.Concelho), "Atropelamentos": len(d), "Graves": d["Id.Acidente"].isin(ids_grave).sum(),
+            "Passadeiras": len(ps), "Rua": moda(ps.via_nome) if len(ps) else ""}
+info_zona = pd.DataFrame([zona(z) for z in maiores.index])
+info_zona
+# zonas por concelho
+(100 * (ac.Zona > 0).groupby(ac.Concelho).mean()).round(1).sort_values(ascending=False, kind="stable")
+# as 10 passadeiras de Lisboa com maior estimativa do Bayes empírico: quantas têm atropelamentos dentro de uma zona
+plx = pa[pa.Municipio == "Lisboa"]
+t10 = plx.iloc[np.argsort(-plx.EB.to_numpy(), kind="stable")[:10]]
+t10_em_zona = sum((ac.Zona[ac.pas_junto == g] > 0).any() for g in t10.g)
+t10_em_zona
+# o contrário: das 10 maiores zonas, as que têm alguma passadeira nas 30 primeiras da lista do Bayes empírico (o melhor lugar das
+# passadeiras de cada zona); e, na maior zona, os atropelamentos a 20 m ou menos de uma passadeira
+lugar_g = pa.set_index("g").Lugar_EB
+melhor_lugar = [min([lugar_g[g] for g in ac.pas_junto[ac.Zona == z].dropna().astype(int).unique() if g in lugar_g.index], default=np.inf) for z in maiores.index]
+melhor_lugar
+zonas_na_lista = sum(l <= 30 for l in melhor_lugar)
+z1_junto = int(ac.pas_junto[ac.Zona == maiores.index[0]].notna().sum())
+{"zonas_com_passadeira_nas_30": zonas_na_lista, "na_maior_zona_junto_a_passadeiras": z1_junto, "melhor_lugar_na_maior_zona": melhor_lugar[0]}
+```
+
+O DBSCAN agrupou atropelamentos próximos com um raio de 30 m e um mínimo de quatro ocorrências (Ester et al., 1996). A maior concentração fica na **`{python} info_zona.Rua.iloc[0]`, em `{python} info_zona.Concelho.iloc[0]`**, com `{python} info_zona.Atropelamentos.iloc[0]` acidentes, dos quais `{python} z1_junto` a 20 m ou menos de uma passadeira. A travessia mais bem colocada nessa zona ficou no lugar `{python} int(melhor_lugar[0])` da lista por passadeira. Este é um caso em que a leitura por zona identifica um problema disperso por vários pontos. O Quadro B4 e a Figura B1 mostram os agrupamentos.
+
+A Avenida 24 de Julho é um exemplo em que faz sentido vistoriar um troço inteiro. A contagem por passadeira divide a concentração por vários pontos, ao passo que a equipa pode observar, numa só vistoria, os percursos ao longo da avenida.
+
+## 3.8 Gravidade e sensibilidade das estimativas
+
+```{python}
+#| label: p1-gravidade
+# Regressão logística da lesão grave do peão (morto ou ferido grave), na área de estudo
+lum = pa_peoes.Luminosidade
+dg = pd.DataFrame({"Grave": pa_peoes.Grave.astype(int), "Idade": pa_peoes.Idade, "Sexo": pa_peoes.Sexo, "Accao": pa_peoes.Accao_g,
+                   "Luz": np.select([lum.isna(), lum == "Noite, sem iluminação", lum == "Noite, com iluminação"],
+                                    [None, "Noite sem iluminação", "Noite com iluminação"], "Dia ou crepúsculo"),
+                   "Fora": np.where(pa_peoes["Localizações"] == "Fora das localidades", "Sim", "Não"),
+                   "Limite": np.where(pa_peoes.Velocidade_geral.isna(), None, np.where(pa_peoes.Velocidade_geral > 50, "Mais de 50 km/h", "Até 50 km/h")),
+                   "Entidade": pa_peoes.Entidade, "Periodo": np.where(pa_peoes.Ano >= 2023, "2023-2024", "2013-2019")}).dropna()
+# categorias de referência: 15 a 64 anos, sexo feminino, na passadeira, de dia, dentro das localidades, até 50 km/h, GNR, 2013 a 2019
+ref = {"Idade": "15-64", "Sexo": "Feminino", "Accao": "Na passadeira", "Luz": "Dia ou crepúsculo", "Fora": "Não", "Limite": "Até 50 km/h",
+       "Entidade": "GNR", "Periodo": "2013-2019"}
+for c, r in ref.items():
+    dg[c] = pd.Categorical(dg[c], categories=[r] + sorted(set(dg[c]) - {r}))
+len(dg)
+dg.Grave.value_counts(normalize=True).round(3)
+m_grav = logistica("Grave ~ Idade + Sexo + Accao + Luz + Fora + Limite + Entidade + Periodo", dg)
+or_grav = tabela_or(m_grav)
+or_grav
+grave_luz = 100 * dg.Grave.groupby(dg.Luz, observed=False).mean()
+grave_luz.round(1)
+```
+
+```{python}
+#| label: p1-sensibilidade
+# Sensibilidade 1: área de estudo com 60% em vez de 70% (concelhos com 50 ou mais peões na passadeira)
+area60 = vc[(vc.n >= 50) & (vc.p20 >= 60)].Concelho.tolist()
+k60 = [mun_simples.index(a) for a in simples(area60)]
+pa60 = pas[pas.Municipio.isin(caop.municipio.iloc[k60])].copy()
+ac60 = pp[pp.Concelho.isin(area60)].drop_duplicates("Id.Acidente")
+pa60["n_atrop"] = pa60.g.map(ac60.pas[ac60.d_pas <= 20].value_counts()).fillna(0).astype(int)
+sens60 = {"concelhos": len(area60), "passadeiras": len(pa60), "pct_3_ou_mais": pct(pa60.n_atrop >= 3),
+          "pct_atrop_nas_3": 100 * pa60.n_atrop[pa60.n_atrop >= 3].sum() / pa60.n_atrop.sum()}
+sens60
+# Sensibilidade 2: 15 m e 30 m em vez de 20 m
+sens_dist = {lim: pct(ac.d_pas <= lim) for lim in (15, 20, 30)}
+sens_dist
+# Sensibilidade 3: só 2023 e 2024 (os anos mais próximos do mapa)
+pct(naq.d_pas[naq.Ano >= 2023] <= 20)
+sens_periodo = 100 * (naq.d_pas <= 20).groupby(pd.cut(naq.Ano, [2012, 2016, 2019, 2024], labels=["2013-2016", "2017-2019", "2023-2024"]), observed=False).mean()
+sens_periodo.round(1)
+# Sensibilidade 4: só os atropelamentos em que a polícia escreveu o nome da rua da passadeira (saem as passadeiras sem via de
+# automóveis, que não têm nome de rua no mapa)
+d_mr = pa[pa.Classe != "Sem via de automóveis"].copy()
+for c in d_mr.select_dtypes("category"):
+    d_mr[c] = d_mr[c].cat.remove_unused_categories()
+d_mr["n_mr"] = d_mr.g.map(aj.pas_junto[aj.Mesma_rua].value_counts()).fillna(0).astype(int)
+d_mr["Tem_mr"] = (d_mr.n_mr > 0).astype(int)
+sens_rua = {"acidentes": d_mr.n_mr.sum(), "com_3_ou_mais": (d_mr.n_mr >= 3).sum(), "esperadas_poisson": len(d_mr) * stats.poisson.sf(2, d_mr.n_mr.mean()),
+            "pct_3_ou_mais": pct(d_mr.n_mr >= 3), "pct_atrop_nas_3": 100 * d_mr.n_mr[d_mr.n_mr >= 3].sum() / d_mr.n_mr.sum()}
+sens_rua
+assert sens_rua["acidentes"] == aj.Mesma_rua.sum()
+m_mr = logistica("Tem_mr ~ Tipo + Classe + Vias + Paragem + Escola + Ilheu + Comercio + Concelho", d_mr)
+or_mr = tabela_or(m_mr)
+or_mr
+# o texto diz que o padrão se mantém: semáforo abaixo de 1 e estrada principal, 3 ou mais vias, paragem e comércio acima de 1
+assert v(or_mr, "TipoCom semáforo", "IC_sup") < 1 and all(v(or_mr, t, "IC_inf") > 1 for t in ["ClassePrincipal", "Vias3 ou mais", "ParagemSim", "Comercio20 ou mais"])
+# Sensibilidade 5 (D24): as passadeiras vizinhas partilham peões e trânsito e não são independentes; os mesmos dois modelos da
+# secção 3.4, com os erros-padrão agrupados por quadrículas de 1 km
+pa["Quadricula"] = quadricula(pa.X, pa.Y)
+{"quadriculas": pa.Quadricula.nunique(), "passadeiras_por_quadricula_mediana": pa.Quadricula.value_counts().median()}
+FORMULA_P = "Tipo + Classe + Vias + Paragem + Escola + Ilheu + Comercio + Concelho"
+or_cl = tabela_or(logistica("Tem_atrop ~ " + FORMULA_P, pa, grupos=pa.Quadricula))
+rr_cl = tabela_or(binomial_negativa("n_atrop ~ " + FORMULA_P, pa, grupos=pa.Quadricula)).rename(columns={"OR": "RR"})
+or_cl
+rr_cl
+NOMES_CL = {"TipoCom semáforo": "do semáforo", "ClassePrincipal": "das estradas principais", "Vias3 ou mais": "das 3 ou mais vias",
+            "ParagemSim": "das paragens", "Comercio20 ou mais": "do comércio"}
+inclui_1 = [n for t, n in NOMES_CL.items() if any(v(r, t, "IC_inf") <= 1 <= v(r, t, "IC_sup") for r in (or_cl, rr_cl))]
+inclui_1
+# Sensibilidade 6 (D26): a unidade de análise. No mapa, muitas passadeiras têm outra a poucos metros (as duas faixas de uma avenida, os
+# vários braços de um cruzamento), e os atropelamentos de um cruzamento repartem-se por elas
+d_viz = vizinho(xy_pas, pa[["X", "Y"]].to_numpy(), k=2)[0][:, 1]          # distância à outra passadeira do mapa mais próxima
+pa["Vizinhas30"] = conta_raio(xy_pas, pa[["X", "Y"]].to_numpy(), 30) - 1   # outras passadeiras do mapa a 30 m ou menos
+viz = {"pct_com_outra_a_20m": pct(d_viz <= 20), "vizinhas_com_semaforo": pa.Vizinhas30[pa.Tipo == "Com semáforo"].mean(),
+       "vizinhas_sem_semaforo": pa.Vizinhas30[pa.Tipo == "Sem semáforo"].mean()}
+viz
+# a) o modelo da secção 3.4, por passadeira, com o número de passadeiras vizinhas a 30 m (0, 1, 2, 3, 4 ou mais)
+pa["Viz_cl"] = pd.cut(pa.Vizinhas30, [-1, 0, 1, 2, 3, np.inf], labels=["0", "1", "2", "3", "4 ou mais"])
+or_viz = tabela_or(logistica("Tem_atrop ~ " + FORMULA_P + " + Viz_cl", pa, grupos=pa.Quadricula))
+or_viz
+# b) por cruzamento: as passadeiras a 20 m ou menos umas das outras (pa.Cruzamento, do bloco p1-lista) contam como uma só unidade. O
+# cruzamento tem semáforo, paragem, escola ou ilhéu se alguma das suas passadeiras tiver («não» se alguma disser que não, e «sem
+# informação» no resto) e fica com a classe de estrada, o número de vias e o comércio mais altos
+ORDEM_C = {"Tipo": ["Sem informação", "Sem semáforo", "Com semáforo"], "Classe": ["Sem via de automóveis", "Local", "Terciária", "Secundária", "Principal"],
+           "Vias": ["Sem informação", "1", "2", "3 ou mais"], "Paragem": ["Não", "Sim"], "Escola": ["Não", "Sim"], "Ilheu": ["Sem informação", "Não", "Sim"],
+           "Comercio": ["Nenhum", "1 a 4", "5 a 19", "20 ou mais"]}
+def por_cruzamento(cz):
+    g = pa.groupby(cz)
+    c = pd.DataFrame({"Passadeiras": g.size(), "n_atrop": g.n_atrop.sum(), "X": g.X.mean(), "Y": g.Y.mean(), "Concelho": g.Municipio.first()})
+    for car, ordem_c in ORDEM_C.items():                # a categoria mais alta entre as passadeiras do cruzamento
+        mais_alta = pd.Series(pd.Categorical(pa[car].astype(str), categories=ordem_c, ordered=True).codes, index=pa.index).groupby(cz).max()
+        c[car] = pd.Categorical(np.array(ordem_c)[mais_alta.to_numpy()], categories=list(pa[car].cat.categories)).remove_unused_categories()
+    c["Tem_atrop"] = (c.n_atrop > 0).astype(int); c["Concelho"] = pd.Categorical(c.Concelho); c["Quadricula"] = quadricula(c.X, c.Y)
+    return c
+cruz = por_cruzamento(pa.Cruzamento)
+pas_cruz = {"com": cruz.Passadeiras[cruz.Tipo == "Com semáforo"].mean(), "sem": cruz.Passadeiras[cruz.Tipo == "Sem semáforo"].mean()}    # passadeiras por cruzamento
+{"cruzamentos": len(cruz), "passadeiras_por_cruzamento": pas_cruz, "pct_com_uma_so_passadeira": pct(cruz.Passadeiras == 1)}
+or_cruz = tabela_or(logistica("Tem_atrop ~ " + FORMULA_P, cruz, grupos=cruz.Quadricula))
+or_cruz
+conc_cruz = {"com_3_ou_mais": (cruz.n_atrop >= 3).sum(), "pct_cruzamentos": pct(cruz.n_atrop >= 3),
+             "pct_atropelamentos": 100 * cruz.n_atrop[cruz.n_atrop >= 3].sum() / cruz.n_atrop.sum(), "esperados_poisson": len(cruz) * stats.poisson.sf(2, cruz.n_atrop.mean())}
+conc_cruz
+# c) o mesmo com as passadeiras a 30 m ou menos umas das outras
+cruz30 = por_cruzamento(pd.Series(dbscan(pa[["X", "Y"]].to_numpy(), eps=30, min_pts=1), index=pa.index))
+or_cruz30 = tabela_or(logistica("Tem_atrop ~ " + FORMULA_P, cruz30, grupos=cruz30.Quadricula))
+{"cruzamentos_a_30_m": len(cruz30)}
+or_cruz30
+# o texto diz que o semáforo fica abaixo de 1 nas três contas, e que as estradas principais, as vias, as paragens e o comércio se mantêm
+assert all(v(t_, "TipoCom semáforo") < 1 for t_ in (or_viz, or_cruz, or_cruz30))
+assert all(v(or_cruz, t_, "IC_inf") > 1 for t_ in ["ClassePrincipal", "Vias3 ou mais", "ParagemSim", "Comercio20 ou mais"])
+sig_cruz = v(or_cruz, "TipoCom semáforo", "IC_sup") < 1; sig_cruz30 = v(or_cruz30, "TipoCom semáforo", "IC_sup") < 1
+{"semaforo_significativo_a_20_m": sig_cruz, "a_30_m": sig_cruz30}
+```
+
+A lesão grave foi mais frequente entre os peões mais velhos e nos acidentes à noite em ruas sem iluminação. Também foi mais comum nas vias com limite acima de 50 km/h. Esse valor descreve a via em que ocorreu o acidente. Para relacionar a lesão com o embate, seria preciso saber a velocidade a que o veículo atingiu o peão (Quadro B5).
+
+Quando várias passadeiras partilham o trânsito da mesma avenida, tratá-las como casos independentes dá uma ideia demasiado precisa. Repetimos o cálculo das margens de erro agrupando locais próximos em quadrículas de 1 km. Também repetimos a ligação com outras distâncias e com a exigência de correspondência no nome da rua. O padrão de concentração manteve-se.
+
+Várias passadeiras do mesmo cruzamento podem partilhar a sinalização, o tráfego e os percursos dos peões. Ao agrupá-las até 20 m, a razão de chances associada ao semáforo passou para `{python} f(v(or_cruz, "TipoCom semáforo"), 2)` (IC 95% `{python} f(v(or_cruz, "TipoCom semáforo", "IC_inf"), 2)` a `{python} f(v(or_cruz, "TipoCom semáforo", "IC_sup"), 2)`). A 30 m, foi `{python} f(v(or_cruz30, "TipoCom semáforo"), 2)` (IC 95% `{python} f(v(or_cruz30, "TipoCom semáforo", "IC_inf"), 2)` a `{python} f(v(or_cruz30, "TipoCom semáforo", "IC_sup"), 2)`). O segundo intervalo inclui 1. A associação é sensível à unidade de análise, e a vistoria deve considerar o cruzamento inteiro.
+
+## 3.9 Cartografia histórica, rede viária e condições da envolvente
+
+```{python}
+#| label: p1-cartografia-e-contexto
+#| anexo: nao
+universo_rede = pp.drop_duplicates("Id.Acidente").copy()
+universo_rede["Municipio"] = universo_rede.Concelho.map(nome_caop)
+universo_rede["Momento"] = pd.to_datetime(universo_rede["Id.Acidente"].map(acid.set_index("Id.Acidente").Datahora),
+                                         format="%Y:%m:%d %H:%M:%S")
+universo_rede["Data"] = universo_rede.Momento.dt.normalize()
+universo_rede["Hora_min"] = universo_rede.Momento.dt.hour * 60 + universo_rede.Momento.dt.minute
+universo_rede["d_pas"] = vizinho(trav[["X", "Y"]].to_numpy(), universo_rede[["X", "Y"]].to_numpy())[0]
+hist_anos = rede_historica.testa_anos(universo_rede, pasta_cruzamentos)
+qa = hist_anos.set_index("Ano")
+historico_locais = rede_historica.cruza_locais(lista_visita, universo_rede, pasta_cruzamentos)
+q_rede, mapas_rede = rede_historica.avalia_rede(universo_rede, pasta_cruzamentos)
+q_moran = q_rede.set_index("Concelho")
+q_sol = contexto_urbano.sol(universo_rede, pasta_cruzamentos)
+q_chuva, rr_chuva = contexto_urbano.analisa_chuva(universo_rede, pasta_cruzamentos)
+rr_hora = contexto_urbano.chuva_horaria(universo_rede, pasta_cruzamentos)
+q_idosos, liga_idosos = contexto_urbano.demografia_fina(universo_rede, pasta_cruzamentos)
+por_idosos = q_idosos.set_index("Grupo")
+q_gtfs = pd.read_csv(pasta_cruzamentos / "servico_gtfs.csv")
+q_contadores = pd.read_csv(pasta_cruzamentos / "contadores_lisboa.csv")
+cont_forcas = q_contadores.set_index("Via").loc["Avenida das Forças Armadas"]
+for q, legenda, folha in [
+    (hist_anos, "Concordância a 20 m usando a mesma amostra de pontos com mapas de janeiro de cada ano e mapa atual.", "OSM por ano"),
+    (historico_locais, "Acidentes e travessias em torno dos quatro primeiros locais, a 100 m de cada ponto.", "OSM histórico primeiras visitas"),
+    (q_rede, "Projeção, autocorrelação e troços de maior densidade por largura do núcleo.", "Densidade viária e Moran"),
+    (q_sol, "Sol aparente de 0° a 10° e alinhamento a até 20° do eixo da via em 2024.", "Geometria solar 2024"),
+    (q_chuva, "Dias com pelo menos 1 mm e contagem de acidentes em 2024.", "Chuva por cidade"),
+    (pd.DataFrame([rr_chuva]), "Razão de contagens ajustada para dias com precipitação de pelo menos 1 mm.", "Ajuste chuva"),
+    (pd.DataFrame([rr_hora]), "Contagem por hora e precipitação de pelo menos 0,1 mm. IC agrupado por cidade e dia.", "Ajuste chuva à hora"),
+    (q_idosos, "Acidentes por perfil etário da subsecção estatística de Sintra, Censos 2021 e casos de 2023–2024.", "Subsecções de Sintra"),
+    (q_contadores, "Sensores de Lisboa com pelo menos um dia completo em 2023. Média por dia observado e distância aos locais.", "Tráfego medido Lisboa"),
+    (q_gtfs, "Oferta programada GTFS em dois raios. Cada viagem conta uma vez por raio.", "Serviço GTFS")
+]:
+    quadros.quadro(q, legenda, so_excel=folha, casas=4)
+```
+
+**Estado do mapa.** Repetimos a ligação a 20 m a nós de travessia no Continente com os mesmos filtros de marcação nos extratos de janeiro de `{python} lista(qa.index.astype(str).to_list())`. Nos mesmos pontos de 2024, o mapa anual colocou `{python} fi(qa.loc[2024,"Histórico até 20 m"])` de `{python} fi(qa.loc[2024,"Acidentes"])` acidentes junto a uma travessia. O mapa atual colocou `{python} fi(qa.loc[2024,"Atual até 20 m"])`. Em `{python} fi(qa.loc[2024,"Alteram ligação"])` casos a classificação mudou, contando os dois sentidos. As quatro envolventes de Lisboa tinham travessias cartografadas nos dois extratos recentes. A edição no OSM data o registo cartográfico. A verificação física e as mudanças ocorridas dentro de cada ano exigem outras fontes.
+
+**Concentração ao longo da rede.** Para evitar ligar ruas próximas sem ligação viária, projetámos os pontos de 2024 até 20 m à rede OSM de janeiro, conservando a conectividade dos nós. O núcleo triangular distribui cada acidente por 75, 150 ou 300 m de percurso, em passos de cerca de 35 m (cf. Okabe et al., 2009). Com 150 m, o troço de maior densidade ficou em `{python} q_moran.loc["Lisboa","Pico a 150 m"]` em Lisboa e em `{python} q_moran.loc["Porto","Pico a 150 m"]` no Porto. Num teste de Moran em células de 200 m, com 999 simulações proporcionais ao comprimento de via, I foi `{python} f(q_moran.loc["Lisboa","I de Moran"],3)` em Lisboa e `{python} f(q_moran.loc["Porto","I de Moran"],3)` no Porto (p = `{python} f(q_moran.loc["Lisboa","p"],3)` e `{python} f(q_moran.loc["Porto","p"],3)`). O teste verifica concentração além da extensão da rede. O pico no tabuleiro inferior da Ponte Luís I diz respeito a concentrações em 2024 e depende da largura do núcleo. A lista de vistorias usa dois anos, a gravidade e a associação à passadeira. A intensidade em rede também depende dos volumes e da precisão dos pontos.
+
+```{python}
+#| label: p1-fig-rede
+#| anexo: nao
+from matplotlib.collections import LineCollection
+from matplotlib.colors import Normalize
+from shapely import get_coordinates
+fig, eixos = plt.subplots(1, 2, figsize=(5.8, 2.45), layout="constrained")
+normalizador = Normalize(vmin=0, vmax=max(np.quantile(d[d>0], .97) for _, d in mapas_rede.values()), clip=True)
+for ax, cidade in zip(eixos, ["Lisboa", "Porto"]):
+    tr, den = mapas_rede[cidade]
+    arr = get_coordinates(tr).reshape(-1, 2, 2)
+    ax.add_collection(LineCollection(arr, colors="#CDD2D0", linewidths=.22))
+    ix = den > 0
+    marca = LineCollection(arr[ix], array=den[ix], norm=normalizador, cmap="magma_r", linewidths=.9)
+    ax.add_collection(marca)
+    ax.autoscale()
+    ax.set_aspect("equal")
+    ax.set_title(cidade)
+    ax.set_axis_off()
+fig.colorbar(marca, ax=eixos, shrink=.77, label="Acidentes por km de rede")
+figuras.figura(fig, "fig-rede-viaria", "Densidade de acidentes com peões em 2024 ao longo da rede, com largura de núcleo de 150 m. Mesma escala nos dois mapas.")
+```
+
+**Transportes, chuva e sol.** Num dia útil de 2024, a STCP programou 1.225 viagens distintas com pelo menos uma paragem a 100 m da Rua de Júlio Dinis. Na Avenida Dom João II, a Carris programou 102 a 100 m e 1.944 a 250 m num dia útil de 2026. A Carris Metropolitana acrescentou oferta no raio mais largo. A distância e o ano do horário mudam a leitura. Estes números medem oferta programada. Faltaram embarques e contagens de peões. A oferta de 2026 ficou fora do modelo de acidentes de 2024.
+
+Cruzámos os quatro locais com os contadores públicos de Lisboa em 2023. O mais próximo das Forças Armadas fica a `{python} fi(cont_forcas["Distância (m)"])` m, na mesma avenida, e mediu uma média de `{python} fi(round(cont_forcas["Veículos por dia completo"]))` veículos por dia nos `{python} fi(cont_forcas["Dias completos em 2023"])` dias com 24 horas de observação. Nos outros locais, o contador com dias completos mais próximo ficava noutra via e a mais de 1 km. Mesmo nas Forças Armadas, o volume entre cruzamentos pode mudar. A informação disponível não permite calcular uma taxa por veículo nos quatro locais nem um TMDA representativo do ano inteiro.
+
+Em Lisboa e no Porto, usando a precipitação diária de uma reanálise meteorológica, a razão ajustada de contagens entre dias com pelo menos 1 mm e os restantes foi `{python} f(rr_chuva["rr"],2)` (IC 95% `{python} f(rr_chuva["inferior"],2)`–`{python} f(rr_chuva["superior"],2)`). Ajustámos por cidade, mês e dia da semana. A série pública do IPMA consultada não cobria essas datas. Na análise por hora, juntámos os acidentes à precipitação estimada na mesma janela, com ajuste adicional pela hora do dia. A razão de contagens para pelo menos 0,1 mm foi `{python} f(rr_hora['rr'],2)` (IC 95% `{python} f(rr_hora['inferior'],2)`–`{python} f(rr_hora['superior'],2)`). A grelha meteorológica aproxima a chuva no concelho, com variações possíveis entre ruas. Entre os pontos ligados a um troço e com hora válida, apenas `{python} fi(q_sol.loc[q_sol.Janela.ne("Outras horas"),"Alinhado"].sum())` de `{python} fi(q_sol.loc[q_sol.Janela.ne("Outras horas"),"Acidentes"].sum())` casos das 8 h e das 18 h tinham sol de baixa altura (0°–10°) alinhado com o eixo (±20°). Desconhecemos o sentido efetivo do veículo, as sombras e a nebulosidade no local. O alinhamento descreve uma possibilidade de encandeamento.
+
+**Idade dos residentes.** Em Sintra, cruzámos os pontos de 2023–2024 com as subsecções estatísticas dos Censos. Abrangeram-se `{python} fi(liga_idosos["atribuidos"])` de `{python} fi(liga_idosos["acidentes"])` acidentes com ponto válido. A frequência por 10 mil residentes foi de `{python} f(por_idosos.loc["Até 15%","Por 10 mil residentes"],1)` nas subsecções com até 15% de residentes de 65 ou mais anos e de `{python} f(por_idosos.loc["Mais de 25%","Por 10 mil residentes"],1)` naquelas acima de 25%. A idade dos moradores caracteriza o local. A idade de quem atravessa e os seus percursos continuam por medir.
+
+**Primeiras vistorias.** Comparámos imagens da DGT de 2015, 2018 e 2023. Na Avenida Dom João II, a estrutura elevada cobre parte da área a confirmar. Na Rua Morais Soares, os veículos junto aos braços do cruzamento tornam pertinente medir a distância de visibilidade a partir da travessia. Em Benfica vêem-se marcações nos dois braços da via lateral em 2018 e 2023. Nas Forças Armadas, a marcação da caixa do cruzamento é visível nessas duas datas. As imagens aéreas permitem verificar a configuração da envolvente e orientar as visitas. A iluminação noturna, a legalidade do estacionamento e o estado atual das marcas exigem observação ao nível da rua.
+
+# 4. Idade do automóvel e lesão grave do condutor
+
+
+
+## 4.1 Parque automóvel e acidentes
+
+```{python}
+#| label: p2-parque
+# Ligeiros de passageiros por classe de idade (D22): no parque automóvel (Eurostat), nos acidentes com vítimas e nos condutores com
+# lesão grave (ANSR), nos anos com as duas fontes
+cl_eu = ["Y_LT2", "Y2-5", "Y5-10", "Y10-20", "Y_GT20"]              # as classes do Eurostat
+anos_eu = [a for a in eu.time if a in set(lp.Ano)]
+anos_eu
+lp_eu = lp[lp.Ano.isin(anos_eu)].copy()
+lp_eu["Classe_eu"] = pd.cut(lp_eu.Idade_carro, [-np.inf, 1, 4, 9, 19, np.inf], labels=["Menos de 2", "2 a 4", "5 a 9", "10 a 19", "20 ou mais"])
+lp_eu["Grave"] = lp_eu.Lesao.isin(["Morto", "Ferido grave"])
+eu_anos = eu[eu.time.isin(anos_eu)]
+{"condutores": len(lp_eu), "com_lesao_grave": lp_eu.Grave.sum(), "carros_no_parque": eu_anos[cl_eu].to_numpy().sum()}
+n_cl = lp_eu.groupby("Classe_eu", observed=False).size(); n_gr = lp_eu[lp_eu.Grave].groupby("Classe_eu", observed=False).size()
+car_parque = pd.DataFrame({"Classe": n_cl.index.astype(str), "Parque": 100 * eu_anos[cl_eu].sum().to_numpy() / eu_anos[cl_eu].to_numpy().sum(),
+                           "Acidentes": 100 * n_cl.to_numpy() / n_cl.sum(), "Graves": 100 * n_gr.to_numpy() / n_gr.sum(),
+                           "Por100": 100 * n_gr.to_numpy() / n_cl.to_numpy()})
+car_parque
+# o texto compara as classes extremas: os carros com 20 ou mais anos pesam mais nas lesões graves, os com menos de 2 anos menos
+assert car_parque.Graves[4] > car_parque.Acidentes[4] and car_parque.Graves[0] < car_parque.Acidentes[0] and car_parque.Acidentes[0] < car_parque.Parque[0]
+# sensibilidade (D22): «20 ou mais» só a partir de 21 anos de diferença entre o ano do acidente e o da primeira matrícula
+sens21 = {"acidentes": pct(lp_eu.Idade_carro >= 21), "graves": pct(lp_eu.Idade_carro[lp_eu.Grave] >= 21)}
+sens21
+assert sens21["graves"] > car_parque.Parque[4]       # o texto diz que o peso nas lesões graves continua acima do peso no parque
+# a lesão é ordinal (Quadro das variáveis): idade média do carro em cada nível e correlação de Spearman entre a idade do carro e a lesão,
+# a medida da aula 2 para uma variável ordinal e uma quantitativa (slide 66), nos condutores com a lesão definida
+NIVEL = {"Ileso": 0, "Ferido leve": 1, "Ferido grave": 2, "Morto": 3}
+com_lesao = lp_eu[lp_eu.Lesao.isin(list(NIVEL))]
+idade_lesao = com_lesao.Idade_carro.groupby(com_lesao.Lesao).mean().reindex(list(NIVEL))
+idade_lesao.round(2)
+rho_lesao = stats.spearmanr(com_lesao.Idade_carro, com_lesao.Lesao.map(NIVEL)).statistic
+{"condutores": len(com_lesao), "spearman": rho_lesao}
+assert idade_lesao.is_monotonic_increasing          # o texto diz que a idade média do carro sobe com a gravidade da lesão
+```
+
+Nos anos comuns às duas fontes, os carros de passageiros com 20 ou mais anos representavam `{python} f(car_parque.Parque[4], 1)`% do parque, `{python} f(car_parque.Acidentes[4], 1)`% dos carros envolvidos em acidentes com vítimas e `{python} f(car_parque.Graves[4], 1)`% dos condutores com lesão grave. Os valores medem composição. O Eurostat contabiliza os veículos matriculados no país e os registos da ANSR usados na análise cobrem o Continente. Faltam os quilómetros percorridos por classe etária.
+
+Para dar escala à diferença, compare-se a composição dos acidentes. Por cada 100 condutores com lesão grave, cerca de **33** conduziam um carro com 20 ou mais anos, face a **21** entre os carros envolvidos em acidentes com vítimas. A diferença é de cerca de 13 por 100. É uma comparação observada no universo de condutores e veículos registados, com exposição por idade por medir.
+
+## 4.2 Comparação dos condutores da mesma colisão
+
+```{python}
+#| label: p2-pares
+# Pares (D16): colisões entre exatamente dois condutores, os dois de automóveis ligeiros, sem peões, nenhum parado ou estacionado,
+# com os dois anos de matrícula válidos e as duas lesões definidas
+ids_col = colisao_dois_condutores(acid, cond, pe)
+p2 = lig[lig["Id.Acidente"].isin(ids_col)]
+p2 = p2[p2.groupby("Id.Acidente")["Id.Acidente"].transform("size") == 2].copy()
+n_col_lig = p2["Id.Acidente"].nunique()
+n_col_lig
+p2["Parado"] = p2.Accoes.str.lower() == "parado ou estacionado"
+ok = (p2.Valido & p2.Lesao.notna() & ~p2.Parado).groupby(p2["Id.Acidente"]).all()
+com_parado = p2.Parado.groupby(p2["Id.Acidente"]).any().sum()
+com_parado
+p2 = p2[p2["Id.Acidente"].isin(ok.index[ok])].copy()
+n_pares = p2["Id.Acidente"].nunique()
+n_pares
+p2["Grave"] = p2.Lesao.isin(["Morto", "Ferido grave"])
+p2 = p2.sort_values(["Id.Acidente", "Grave"], ascending=[True, False], kind="stable").reset_index(drop=True)
+n_graves = p2.Grave.groupby(p2["Id.Acidente"]).sum()
+n_graves.value_counts().sort_index()
+dif_idade = p2.Idade_w.groupby(p2["Id.Acidente"]).agg(lambda v: abs(v.iloc[1] - v.iloc[0]))
+disc = n_graves.index[(n_graves == 1) & (dif_idade > 0)]          # pares discordantes, com idades diferentes
+q2 = p2[p2["Id.Acidente"].isin(disc)].copy()
+caso, ctrl = q2[q2.Grave], q2[~q2.Grave]
+assert (caso["Id.Acidente"].to_numpy() == ctrl["Id.Acidente"].to_numpy()).all()
+n_disc = len(caso)
+n_disc
+mais_velho = (caso.Idade_w.to_numpy() > ctrl.Idade_w.to_numpy()).sum()
+mais_velho
+bt_p, bt_ic = teste_binomial(mais_velho, n_disc)                 # se a idade do carro não importasse, seria metade
+{"p": bt_p, "IC_inf": bt_ic[0], "IC_sup": bt_ic[1]}
+# pela diferença de idade entre os dois carros
+dif = pd.cut(np.abs(caso.Idade_w.to_numpy() - ctrl.Idade_w.to_numpy()), [0, 4, 9, 14, np.inf], labels=["1 a 4", "5 a 9", "10 a 14", "15 ou mais"])
+mv = pd.Series(caso.Idade_w.to_numpy() > ctrl.Idade_w.to_numpy())
+por_dif = pd.DataFrame({"Diferenca": dif.categories, "Pares": mv.groupby(dif, observed=False).size().to_numpy(),
+                        "Mais_velho": mv.groupby(dif, observed=False).sum().to_numpy()})
+ic_dif = [teste_binomial(k, n)[1] for k, n in zip(por_dif.Mais_velho, por_dif.Pares)]
+por_dif["Pct"] = 100 * por_dif.Mais_velho / por_dif.Pares
+por_dif["IC_inf"], por_dif["IC_sup"] = [100 * a for a, b in ic_dif], [100 * b for a, b in ic_dif]
+por_dif
+# naturezas dos pares discordantes
+acid.Natureza[acid["Id.Acidente"].isin(disc)].value_counts()
+```
+
+Selecionámos colisões entre dois automóveis ligeiros sem peões envolvidos, com as duas idades de matrícula válidas e os dois desfechos registados. Excluímos veículos parados ou estacionados porque a situação de impacto difere da de dois carros em circulação. Os pares permitem comparar condutores expostos à mesma estrada, hora e circunstâncias gerais. Para estimar a associação com a idade, a logística condicional usa os pares com carros de idades diferentes em que só um condutor teve lesão grave (Cummings et al., 2003).
+
+Das `{python} fi(n_pares)` colisões elegíveis, `{python} fi(n_disc)` tinham carros de idades diferentes e apenas um dos condutores morreu ou ficou gravemente ferido. Nesses acidentes, o condutor com lesão grave ia no carro mais antigo em `{python} fi(mais_velho)` casos, ou `{python} f(100 * mais_velho / n_disc, 1)`% (IC 95% `{python} f(100 * bt_ic[0], 1)`% a `{python} f(100 * bt_ic[1], 1)`%). O teste binomial bilateral comparou o resultado com 50% (p < 0,001).
+
+```{python}
+#| label: p2-riscos-absolutos
+pares_abs = descreve_pares(p2)
+pares_abs = pares_abs[pares_abs["Diferença"] > 0].copy()
+pares_abs["Natureza"] = pares_abs.index.map(acid.set_index("Id.Acidente").Natureza)
+risco_global = risco_em_pares(pares_abs)
+risco_distante = risco_em_pares(pares_abs[pares_abs.Contraste_extremo])
+risco_recente = risco_em_pares(pares_abs[pares_abs.Ano >= 2023])
+risco_estrito = risco_em_pares(pares_abs[pares_abs.Ambos_passageiros & pares_abs.Ambos_cinto])
+risco_morte = risco_em_pares(pares_abs, morte=True)
+classe_dif = pd.cut(pares_abs["Diferença"], [0, 4, 9, 14, np.inf], labels=ESCALOES_DIFERENCA)
+riscos_faixas = pd.DataFrame({nome: risco_em_pares(pares_abs[classe_dif.eq(nome)])
+                             for nome in ESCALOES_DIFERENCA}).T
+```
+
+Para medir a diferença absoluta incluímos também colisões sem lesão grave e aquelas em que ambos os condutores tiveram lesão grave. Das **`{python} fi(risco_global["Pares"])` colisões entre carros de idades diferentes**, `{python} fi(risco_global["Só antigo"])` tiveram lesão grave apenas no carro mais antigo, `{python} fi(risco_global["Só recente"])` apenas no mais recente e `{python} fi(risco_global["Ambos"])` nos dois. A frequência foi **`{python} f(risco_global["Antigo (%)"], 2)`% no carro mais antigo e `{python} f(risco_global["Recente (%)"], 2)`% no mais recente**. A diferença foi de `{python} f(risco_global["Diferença (p.p.)"], 2)` pontos percentuais (IC 95% `{python} f(risco_global["IC inf."], 2)` a `{python} f(risco_global["IC sup."], 2)`, reamostrando colisões).
+
+A diferença foi de `{python} f(risco_distante["Diferença (p.p.)"], 2)` pontos percentuais nas `{python} fi(risco_distante["Pares"])` colisões entre um carro de 20 ou mais anos e outro de até quatro anos. Em 2023–2024, ficou em `{python} f(risco_recente["Diferença (p.p.)"], 2)` pontos. Entre dois ligeiros de passageiros com ambos os condutores a usar cinto, foi de `{python} f(risco_estrito["Diferença (p.p.)"], 2)` pontos. Considerando só mortes, as frequências foram `{python} f(risco_morte["Antigo (%)"], 2)`% e `{python} f(risco_morte["Recente (%)"], 2)`%. O Quadro B10 mostra os denominadores e os intervalos. Nos pares com um único caso grave, contámos `{python} fi(risco_global["Só antigo"] - risco_global["Só recente"])` condutores com lesão grave a mais no carro antigo. A contagem refere-se às colisões estudadas e abrange os anos disponíveis.
+
+```{python}
+#| label: fig-riscos-absolutos
+#| anexo: nao
+fig = figura_diferencas(riscos_faixas, AZUL)
+nf_riscos = figuras.figura(fig, "fig-riscos-em-pares", "Diferença na percentagem de lesões graves observada na mesma colisão, por distância entre os anos da primeira matrícula. Entre parênteses, o número de pares. Barras com IC de 95% por colisão.")
+```
+
+## 4.3 A idade do carro dentro da mesma colisão
+
+```{python}
+#| label: p2-modelos
+# Quem conduz os carros velhos (todos os condutores de ligeiros com ano válido): % de idosos, de jovens e de mulheres por idade do carro
+CLASSES = ["0-4", "5-9", "10-14", "15-19", "20 ou mais"]
+lig["Classe_idade"] = pd.cut(lig.Idade_carro, [-1, 4, 9, 14, 19, np.inf], labels=CLASSES)
+ge = lig.Grupo_etario
+lig["Cond_idade"] = np.select([ge.isin(["15-17", "18-20", "21-24"]), ge.isin(["65-69", "70-74", ">=75"]), ge.isin(["sem grupo", "vários", "<=5", "6-9", "10-14"])],
+                              ["Até 24", "65 ou mais", None], "25 a 64")
+por_classe = lambda x: 100 * x.groupby(lig.Classe_idade, observed=False).mean()        # média sem os omissos, por classe de idade do carro
+quem = pd.DataFrame({"Idosos": por_classe((lig.Cond_idade == "65 ou mais").where(lig.Cond_idade.notna())),
+                     "Jovens": por_classe((lig.Cond_idade == "Até 24").where(lig.Cond_idade.notna())),
+                     "Mulheres": por_classe((lig.Sexo == "Feminino").where(lig.Sexo.notna()))}).T
+quem.round(1)
+# Regressão logística condicional (D18): um estrato por acidente; a idade do carro em décadas (com o limite de Tukey; D17)
+q2["Idade10"] = q2.Idade_w / 10
+q2["Mulher"] = q2.Sexo == "Feminino"; q2["Jovem"] = q2.Grupo_etario.isin(["15-17", "18-20", "21-24"])
+q2["Idoso"] = q2.Grupo_etario.isin(["65-69", "70-74", ">=75"]); q2["Sem_cinto"] = q2.Acessorios == "Sem uso de cinto/capacete"
+q2["Passageiros"] = q2.Tipo_veiculo == "Passageiros"
+pct_merc = pct(q2.Tipo_veiculo[~q2.Passageiros & q2.Tipo_veiculo.notna()] == "Mercadorias")   # os outros ligeiros dos pares: quase todos de mercadorias
+pct_merc
+SEM_INFRACAO = ["Não identificada", "Obstáculo imprevisto na faixa de rodagem", "Encandeamento", "Falha mecânica do veiculo",
+                "Rebentamento de pneumático", "Queda de carga ou objecto"]
+q2["Infraccao"] = ~(q2.Inf_comp.isin(SEM_INFRACAO) | q2.Inf_comp.isna())
+q2["Mudanca"] = q2.Accoes.str.lower().str.contains("mudança de direc", na=False)
+# o sexo, o escalão de idade, o cinto e o tipo de ligeiro desconhecidos entram como categorias próprias (não ficam juntos com os
+# homens, os 25 a 64 anos, os condutores com cinto e os outros ligeiros)
+q2["Sexo_desc"] = q2.Sexo.isna(); q2["Idade_desc"] = q2.Grupo_etario.isin(["sem grupo", "vários"])
+q2["Cinto_desc"] = ~q2.Acessorios.isin(["Cinto de segurança", "Sem uso de cinto/capacete"]); q2["Tipo_desc"] = q2.Tipo_veiculo.isna()
+q2[["Sexo_desc", "Idade_desc", "Cinto_desc", "Tipo_desc"]].sum()
+CONDUTOR = ["Mulher", "Jovem", "Idoso", "Sem_cinto", "Passageiros", "Sexo_desc", "Idade_desc", "Cinto_desc", "Tipo_desc"]
+cl = lambda d, x, y="Grave": tabela_clogit(clogit(d[y], d[x], d["Id.Acidente"]))      # logística condicional: razões de chances e IC 95%
+r1 = cl(q2, ["Idade10"])
+r2 = cl(q2, ["Idade10"] + CONDUTOR)
+r3 = cl(q2, ["Idade10"] + CONDUTOR + ["Infraccao", "Mudanca"])
+r1
+r2
+r3
+pd.crosstab(q2.Sem_cinto, q2.Grave)            # poucos condutores sem cinto: IC largo
+# equivalência: com pares 1:1, a logística condicional é uma regressão logística sem constante nas diferenças (caso menos controlo)
+dif_x = pd.DataFrame({"Idade10": caso.Idade_w.to_numpy() / 10 - ctrl.Idade_w.to_numpy() / 10, "y": 1})
+np.exp(logistica("y ~ 0 + Idade10", dif_x).params)
+# idade do carro em classes (face a 0-4 anos)
+q2["Classe"] = pd.cut(q2.Idade_w, [-1, 4, 9, 14, 19, np.inf], labels=CLASSES)
+classes_x = pd.get_dummies(q2.Classe, drop_first=True).astype(float)
+s = cl(pd.concat([q2, classes_x], axis=1), list(classes_x.columns) + CONDUTOR).iloc[:4]
+or_classe = pd.DataFrame({"Classe": CLASSES, "OR": [1] + list(s.OR), "IC_inf": [1] + list(s.IC_inf), "IC_sup": [1] + list(s.IC_sup)})
+or_classe
+# a gravidade da lesão: qualquer lesão (ferido ou morto contra ileso), lesão grave e morte
+def pares_por(desfecho):
+    y = desfecho(p2); n1 = y.groupby(p2["Id.Acidente"]).sum()
+    ids = n1.index[(n1 == 1) & (dif_idade.reindex(n1.index) > 0)]
+    d = p2[p2["Id.Acidente"].isin(ids)].assign(y=y, Idade10=p2.Idade_w / 10)
+    r = cl(d, ["Idade10"], "y")
+    return {"pares": len(ids), "OR": r.OR[0], "IC_inf": r.IC_inf[0], "IC_sup": r.IC_sup[0]}
+gradiente = pd.DataFrame({"Qualquer lesão": pares_por(lambda d: d.Lesao != "Ileso"), "Lesão grave": pares_por(lambda d: d.Grave),
+                          "Morte": pares_por(lambda d: d.Lesao == "Morto")}).T
+gradiente
+valid_pares, modelo_pares, dif_pares = avalia_pares(q2, CONDUTOR)
+afere_pares = valid_pares[valid_pares.Ano == 2024].set_index("Modelo")
+par_modelo = afere_pares.loc[modelo_pares]
+par_ref = afere_pares.loc["Ajuste sem idade"]
+```
+
+Os condutores de carros de idades diferentes também têm perfis diferentes. Nos automóveis com 20 ou mais anos, `{python} f(quem.loc["Idosos", "20 ou mais"], 1)`% dos condutores tinham pelo menos 65 anos. Nos carros com menos de cinco anos, a proporção era `{python} f(quem.loc["Idosos", "0-4"], 1)`%. Usámos regressão logística condicional, com um estrato por acidente, para ajustar as diferenças observadas entre os dois condutores.
+
+Por mais dez anos de idade do carro, o OR passou de `{python} f(r1.OR[0], 2)` sem ajuste para `{python} f(r2.OR[0], 2)` após ajuste (IC 95% `{python} f(r2.IC_inf[0], 2)` a `{python} f(r2.IC_sup[0], 2)`). No modelo com a infração e a manobra, foi `{python} f(r3.OR[0], 2)`. Nesse modelo, o OR das condutoras face aos condutores foi `{python} f(v(r3, "Mulher"), 2)` (IC 95% `{python} f(v(r3, "Mulher", "IC_inf"), 2)` a `{python} f(v(r3, "Mulher", "IC_sup"), 2)`, Quadro `{python} quadros.n + 1`).
+
+```{python}
+#| label: q-pares
+#| anexo: codigo
+nomes_p = {"Idade10": "Idade do carro (por cada 10 anos)", "Mulher": "Condutora (sexo feminino)", "Jovem": "Condutor com menos de 25 anos",
+           "Idoso": "Condutor com 65 ou mais anos", "Sem_cinto": "Sem cinto de segurança", "Passageiros": "Ligeiro de passageiros (e não de mercadorias ou outro)",
+           "Infraccao": "Infração registada pela polícia", "Mudanca": "Estava a mudar de direção"}
+fmt = lambda r, t: f"{f(v(r, t), 2)} ({f(v(r, t, 'IC_inf'), 2)} a {f(v(r, t, 'IC_sup'), 2)})" if t in set(r.Termo) else ""
+termos = [t for t in r3.Termo if t in nomes_p]            # os desconhecidos estão nos modelos 2 e 3, mas não no quadro
+q = pd.DataFrame({"Variável": [nomes_p[t] for t in termos], "Modelo 1: só a idade do carro": [fmt(r1, t) for t in termos],
+                  "Modelo 2: com o condutor": [fmt(r2, t) for t in termos], "Modelo 3: com o papel no acidente": [fmt(r3, t) for t in termos]})
+nq_pares = quadros.quadro(q, 'Razões de chances de lesão grave em regressões logísticas condicionais sobre pares de condutores da mesma colisão. Os modelos 2 e 3 incluem categorias próprias para os atributos desconhecidos.', align="lccc")
+```
+
+A lesão grave foi cerca de duas vezes mais frequente no carro mais antigo do que no mais recente (`{python} f(risco_global["Antigo (%)"], 2)`% contra `{python} f(risco_global["Recente (%)"], 2)`%). A razão de riscos de `{python} f((risco_global["Só antigo"] + risco_global["Ambos"]) / (risco_global["Só recente"] + risco_global["Ambos"]), 2)` inclui as `{python} fi(risco_global["Ambos"])` colisões em que ambos sofreram lesão grave. O modelo usa as colisões com um só caso grave e tem em conta as diferenças de perfil entre condutores. Nesse ajuste, as chances aumentaram por um fator de `{python} f(r2.OR[0], 2)` a cada dez anos de idade do carro. A figura compara também os escalões, incluindo o valor de `{python} f(or_classe.OR[4], 2)` para carros com 20 ou mais anos, face aos de até quatro. A frequência divide os casos pelo total de condutores. As chances dividem os casos pelos condutores que escaparam à lesão grave (Cummings, McKnight e Greenland, 2003).
+
+```{python}
+#| label: fig-pares
+#| anexo: codigo
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(5.8, 2.35))
+x = np.arange(len(por_dif))
+a1.bar(x, por_dif.Pct, color=AZUL, width=0.7)
+a1.errorbar(x, por_dif.Pct, yerr=[por_dif.Pct - por_dif.IC_inf, por_dif.IC_sup - por_dif.Pct], fmt="none", ecolor="#4D4D4D", capsize=2, linewidth=0.8)
+a1.axhline(50, linestyle="--", color=CORAL, linewidth=1)
+for xi, p, s in zip(x, por_dif.Pct, por_dif.IC_sup):
+    a1.text(xi, s + 1.5, f(p, 0), ha="center", va="bottom")
+a1.set_xticks(x, ["1-4", "5-9", "10-14", "15+"]); a1.set_ylim(0, 100); eixo(a1, "y", range(0, 101, 20))
+a1.set_xlabel("Diferença de idade (anos)"); a1.set_ylabel("% no carro mais velho")
+x = np.arange(len(or_classe))
+a2.errorbar(x[1:], or_classe.OR[1:], yerr=[or_classe.OR[1:] - or_classe.IC_inf[1:], or_classe.IC_sup[1:] - or_classe.OR[1:]], fmt="none",
+            ecolor="#4D4D4D", capsize=2, linewidth=0.8)
+a2.plot(x, or_classe.OR, "o", color=AZUL, ms=4)
+a2.axhline(1, linestyle="--", color="#7F7F7F", linewidth=0.8)
+a2.set_yscale("log"); a2.minorticks_off(); a2.set_ylim(min(0.8, or_classe.IC_inf.min()), or_classe.IC_sup.max() * 1.1)
+eixo(a2, "y", [1, 2, 4, 8, 16]); a2.set_xticks(x, ["0-4", "5-9", "10-14", "15-19", "20+"]); a2.set_xlim(-0.5, len(or_classe) - 0.5)
+a2.set_xlabel("Idade do carro (anos)"); a2.set_ylabel("Razão de chances")
+fig.tight_layout()
+nf_pares = figuras.figura(fig, "fig-pares", 'Comparação dentro da mesma colisão. À esquerda, percentagem de casos no carro mais antigo entre colisões com um único condutor com lesão grave. À direita, razões de chances ajustadas, tomando como referência os carros de 0 a 4 anos. Intervalos de confiança de 95%.')
+```
+
+Nos `{python} fi(par_modelo.Pares)` pares de 2024 com um único caso grave, o modelo com idade identificou o condutor mais atingido em `{python} f(100*par_modelo["Proporção correta"],1)`% dos casos. Sem a idade, acertou em `{python} f(100*par_ref["Proporção correta"],1)`%. O Excel guarda os testes usados para decidir como representar a idade no modelo.
+
+## 4.4 Sensibilidade e limites da comparação
+
+```{python}
+#| label: p2-robustez
+def rob(ids, nome, x=("Idade10",)):
+    d = q2[q2["Id.Acidente"].isin(ids)]; r = cl(d, list(x))
+    return {"Teste": nome, "Pares": d["Id.Acidente"].nunique(), "OR": r.OR[0], "IC_inf": r.IC_inf[0], "IC_sup": r.IC_sup[0]}
+nat = acid.set_index("Id.Acidente").Natureza.reindex(disc)
+grupo_c = np.select([q2.Grupo_etario.isin(["sem grupo", "vários"]), q2.Jovem, q2.Idoso], ["NA", "J", "I"], "A")
+chave = q2.Sexo.fillna("NA") + " " + grupo_c
+igual = chave.groupby(q2["Id.Acidente"]).agg(lambda c: c.nunique() == 1 and not c.str.contains("NA").any())
+# o mesmo com o escalão etário dos ficheiros (15-17, 18-20, 21-24, 25-29, ..., 70-74, 75 ou mais)
+chave_esc = q2.Sexo.fillna("NA") + " " + q2.Grupo_etario
+igual_esc = chave_esc.groupby(q2["Id.Acidente"]).agg(lambda c: c.nunique() == 1 and not c.str.contains("NA|sem grupo|vários").any())
+sorted(q2.Grupo_etario.unique())
+so_pass = q2.Passageiros.groupby(q2["Id.Acidente"]).all()
+ano_par = q2.Ano.groupby(q2["Id.Acidente"]).first()
+robustez = pd.DataFrame([
+    rob(disc, "Todos os pares (modelo 1)"),
+    rob(ano_par.index[ano_par <= 2019], "Só 2010 a 2019"),
+    rob(ano_par.index[ano_par >= 2023], "Só 2023 e 2024"),
+    rob(nat.index[nat == "Colisão frontal"], "Só colisões frontais"),
+    rob(nat.index[nat.str.contains("lateral", na=False)], "Só colisões laterais"),
+    rob(nat.index[nat.str.contains("traseira", na=False)], "Só colisões traseiras"),
+    rob(so_pass.index[so_pass], "Só ligeiros de passageiros dos dois lados"),
+    rob(igual.index[igual], "Condutores do mesmo sexo e do mesmo grupo de idade (até 24, 25 a 64, 65 ou mais)"),
+    rob(igual_esc.index[igual_esc], "Condutores do mesmo sexo e do mesmo escalão etário da ANSR")])
+# os dois condutores com cinto de segurança
+cinto = (q2.Acessorios == "Cinto de segurança").groupby(q2["Id.Acidente"]).all()
+robustez = pd.concat([robustez, pd.DataFrame([rob(cinto.index[cinto], "Os dois condutores com cinto de segurança")])], ignore_index=True)
+robustez
+rb = robustez.set_index("Teste")
+# o efeito mudou de 2010-2019 para 2023-2024? O período é igual para os dois condutores do par, por isso só entra na interação
+q2["Idade10_recente"] = q2.Idade10 * (q2.Ano >= 2023)
+m1 = clogit(q2.Grave, q2[["Idade10"]], q2["Id.Acidente"]); m_per = clogit(q2.Grave, q2[["Idade10", "Idade10_recente"]], q2["Id.Acidente"])
+p_periodo = stats.chi2.sf(2 * (m_per.llf - m1.llf), df=1)       # teste da razão de verosimilhanças entre os dois modelos
+p_periodo
+mat_mediana = q2.Ano_matricula.groupby(np.where(q2.Ano >= 2023, "2023-2024", "2010-2019")).median()
+mat_mediana
+# com a idade do carro sem a substituição dos outliers pelo limite de Tukey
+r_sem_limite = cl(q2.assign(Idade10=q2.Idade_carro / 10), ["Idade10"])
+r_sem_limite
+```
+
+Nos pares com condutores do mesmo sexo e escalão etário, a razão de chances por dez anos foi de `{python} f(rb.loc["Condutores do mesmo sexo e do mesmo escalão etário da ANSR", "OR"], 2)`, com um intervalo de confiança mais largo. O teste de interação entre a idade e o período deu p = `{python} f(p_periodo, 2)`. O Quadro B6 apresenta as análises de sensibilidade.
+
+Se os dois condutores saírem ilesos de uma colisão sem outras vítimas, o acidente fica fora destes ficheiros. Como a idade dos carros e a força do embate podem influenciar quem se magoa, comparar só os acidentes com vítimas pode alterar a diferença que observamos. Mesmo dentro da mesma colisão, precisamos da massa de cada carro para distinguir a proteção que oferece ao seu condutor da força que transmite ao outro veículo.
+
+## 4.5 Colisões sem vítimas e coortes de primeira matrícula
+
+```{python}
+#| label: p2-selecao-e-coortes
+#| anexo: nao
+selecao_pares = atropelante.sensibilidade_sem_vitimas(risco_global)
+q = selecao_pares[["Pares acrescentados", "Antigo (%)", "Recente (%)", "Diferença (p.p.)"]].copy()
+q["Pares acrescentados"] = q["Pares acrescentados"].map(fi)
+quadros.quadro(q, "Análise de sensibilidade. Colisões hipotéticas adicionais com ambos os condutores ilesos.",
+               align="rrrr", casas=2, dados_excel=selecao_pares)
+qc = q2.assign(Transicao=q2.Ano_matricula.between(2011, 2014), Depois=q2.Ano_matricula.ge(2015))
+base_coortes = clogit(qc.Grave, qc[["Idade10"] + CONDUTOR], qc["Id.Acidente"])
+mod_coortes = clogit(qc.Grave, qc[["Idade10"] + CONDUTOR + ["Transicao", "Depois"]], qc["Id.Acidente"])
+p_coortes = stats.chi2.sf(2 * (mod_coortes.llf - base_coortes.llf), 2)
+coortes = tabela_clogit(mod_coortes)
+q2_coortes = qc.assign(Coorte=np.select([qc.Transicao, qc.Depois], ["2011–2014", "2015 ou depois"], "Até 2010"))
+quadros.quadro(q2_coortes.groupby("Coorte").Grave.agg(Condutores="size", Graves="sum").reset_index(),
+               "Distribuição por primeira matrícula na amostra discordante usada na comparação.", so_excel="Amostra por coorte")
+quadros.quadro(coortes.reset_index(), "Logística condicional com idade contínua e duas categorias de matrícula.",
+               so_excel="Associação por coorte")
+massa_eea = pd.read_csv(pasta_cruzamentos / "massa_novos_eea.csv")
+massa_matricula = massa_eea.set_index("Ano")["Massa média (kg)"]
+qm = q2.assign(Massa100=(q2.Ano_matricula.map(massa_matricula)-1300)/100)
+par_com_massa = (qm.Passageiros & qm.Massa100.notna()).groupby(qm["Id.Acidente"]).transform("all")
+qm = qm[par_com_massa].copy()
+termos = ["Idade10", "Mulher", "Jovem", "Idoso"]
+m_idade_amostra = cl(qm, termos).assign(Especificação="Idade e perfil")
+m_massa_media = cl(qm, [*termos, "Massa100"]).assign(Especificação="Com massa média da coorte")
+m_alvo = pd.concat([m_idade_amostra, m_massa_media], ignore_index=True)
+m_pares = qm["Id.Acidente"].nunique()
+or_idade_massa = m_massa_media.set_index("Termo").loc["Idade10"]
+or_idade_restrita = m_idade_amostra.set_index("Termo").loc["Idade10", "OR"]
+quadros.quadro(massa_eea, "Massa média dos ligeiros novos matriculados em Portugal, em kg.", so_excel="Massa por matrícula EEA")
+quadros.quadro(m_alvo, "Idade e massa média por coorte nos mesmos pares, ajustadas por sexo e escalão etário do condutor.", so_excel="Sensibilidade massa média")
+poder = pd.read_csv(pasta_cruzamentos / "poder_compra_ine.csv")
+poder = poder[~poder.Concelho.duplicated(keep=False)].set_index("Concelho")["Índice"]
+indice_local = acid.set_index("Id.Acidente").Concelho.map(nome_caop).map(poder)
+poder_q2 = q2.assign(Indice=q2["Id.Acidente"].map(indice_local)).dropna(subset=["Indice"]).copy()
+poder_q2["Idade x índice"] = poder_q2.Idade10 * ((poder_q2.Indice - 100) / 25)
+m_pc = cl(poder_q2, ["Idade10", "Idade x índice"] + CONDUTOR)
+p_pc = m_pc.set_index("Termo").loc["Idade x índice", "p"]
+quadros.quadro(m_pc.reset_index(), "Associação com a idade em função do poder de compra no concelho da colisão, por 25 pontos do índice INE.",
+               so_excel="Concelho e idade do carro")
+```
+
+Os cenários acrescentam acidentes que a base deixaria de fora. Se um número igual ao de pares observados tivesse ambos os condutores ilesos, as frequências baixariam de 1,55% e 0,76% para 0,78% e 0,38%. A razão de riscos ficaria nos 2,04 e a comparação condicional manter-se-ia, porque os pares acrescentados têm o mesmo desfecho nos dois carros. As frequências simuladas dependem do denominador escolhido. O exercício deixa em aberto outros mecanismos de seleção, como diferenças na comunicação de acidentes leves.
+
+O Regulamento (CE) n.º 661/2009 introduziu o controlo eletrónico de estabilidade em novembro de 2011 para novos tipos de ligeiros e em novembro de 2014 para as novas matrículas abrangidas. Testámos se duas categorias de primeira matrícula (2011–2014 e desde 2015) acrescentavam informação à idade contínua, com o mesmo ajuste e os mesmos pares (teste conjunto, p = `{python} f(p_coortes, 3)`). O contraste é inconclusivo para um degrau no período de adoção. O ano da matrícula indica a época do veículo de forma aproximada. A base não identifica o equipamento instalado nem a data de homologação. Para `{python} fi(m_pares)` pares discordantes de ligeiros de passageiros, ambos com matrículas entre 2002 e 2018, juntámos a massa média da frota nova em Portugal no ano da primeira matrícula. No mesmo subconjunto, a razão de chances da idade passou de `{python} f(or_idade_restrita,2)` para `{python} f(or_idade_massa["OR"],2)` (IC 95% `{python} f(or_idade_massa["IC_inf"],2)`–`{python} f(or_idade_massa["IC_sup"],2)`) com essa variável. A média nacional distingue coortes de matrícula. Para separar a proteção oferecida ao condutor da força transmitida ao outro carro, seriam necessárias as massas individuais.
+
+O índice de poder de compra do INE de 2021 ficou disponível para `{python} fi(poder_q2["Id.Acidente"].nunique())` pares discordantes. Como o concelho é o mesmo para os dois condutores, testámos se a associação com a idade variava com o índice (p = `{python} f(p_pc, 3)`). O local do acidente caracteriza o contexto, com alcance limitado para estudar rendimento, manutenção ou local de residência de cada condutor.
+
+## 4.6 A idade do automóvel e a gravidade da lesão do peão
+
+```{python}
+#| label: p2-peao-veiculo
+#| anexo: nao
+contagem_24 = pd.read_excel(Path(os.environ.get("PACD_ANSR", "dados")) / "acidentes-2024.xlsx",
+                            sheet_name="30dias_acV", usecols=["Id. Acidente", "Num veículos envolvidos"])
+contagem_24.columns = ["Id.Acidente", "Veículos"]
+contagem_24["Id.Acidente"] = contagem_24["Id.Acidente"].map(preparacao.texto)
+contagem_24["Veículos"] = pd.to_numeric(contagem_24["Veículos"], errors="coerce")
+base_pe, fluxo_pe, verifica_pe = atropelante.liga_veiculo(acid, cond, pe, contagem_24.set_index("Id.Acidente").Veículos)
+idade_pe, modelos_pe, marg_pe = atropelante.testa_idade(base_pe)
+idade_pe = idade_pe.rename(columns={"Faixa_carro": "Idade do carro (anos)"})
+m_pe = modelos_pe.set_index("Análise")
+pe_aj = m_pe.loc["Ajustado, ligeiros de passageiros"]
+pe_rec = m_pe.loc["Apenas 2023–2024"]
+pe_24 = m_pe.loc["Apenas 2024"]
+qt = idade_pe.copy()
+for c in ["Peões", "Graves"]:
+    qt[c] = qt[c].map(fi)
+quadros.quadro(qt, "Lesão grave ou morte do peão por idade do ligeiro de passageiros registado.", align="lrrr",
+               casas=2, dados_excel=idade_pe)
+quadros.quadro(fluxo_pe, "Seleção dos atropelamentos para a ligação entre peão e veículo.", so_excel="Seleção peão e veículo")
+quadros.quadro(modelos_pe, "Razão de chances de lesão grave do peão e sensibilidades, por década do automóvel.",
+               so_excel="Gravidade peão e idade")
+quadros.quadro(pd.DataFrame([marg_pe]), "Frequências padronizadas na amostra, para 5 e 15 anos de idade do carro.",
+               so_excel="Gravidade pedonal absoluta")
+```
+
+Ligámos os peões aos boletins de atropelamento de peões pelo identificador do acidente e conservámos aqueles com um único registo de veículo. Nos boletins de 2024, o campo independente de número de veículos confirmou um único veículo em `{python} fi(verifica_pe[2])` de `{python} fi(verifica_pe[0])` acidentes candidatos. Excluímos os casos discordantes. Nos outros anos, a ligação apoia-se na existência de um único registo. O modelo principal abrange `{python} fi(pe_aj.Peões)` peões, em atropelamentos com ligeiros de passageiros de matrícula válida.
+
+A regressão logística ajusta por idade e sexo do peão, indicação de travessia na passadeira, limite da via, luz, chuva registada, meio, distrito e ano. O intervalo de confiança agrupa os peões do mesmo acidente. Por década adicional do automóvel, a razão de chances foi `{python} f(pe_aj["OR por 10 anos"],2)` (IC 95% `{python} f(pe_aj["IC inf."],2)`–`{python} f(pe_aj["IC sup."],2)`). Na mesma composição de casos, o modelo estima mais `{python} f(marg_pe["diferenca"],2)` pontos percentuais de lesões graves entre um carro de 5 e um de 15 anos (IC 95% `{python} f(marg_pe["inferior"],2)`–`{python} f(marg_pe["superior"],2)`). Em 2023–2024, o intervalo alargou-se (`{python} f(pe_rec["IC inf."],2)`–`{python} f(pe_rec["IC sup."],2)`). Limitando aos boletins de 2024, o intervalo foi de `{python} f(pe_24["IC inf."],2)` a `{python} f(pe_24["IC sup."],2)`. O resultado mede a gravidade entre peões registados, condicionada à ocorrência do atropelamento. O boletim não mede a altura da frente do veículo, a velocidade de impacto ou a atuação de travagem autónoma.
+
+# 5. Conclusões
+
+## 5.1 Onde se concentram os atropelamentos e que passadeiras corrigir primeiro?
+
+Os distritos de Lisboa e Porto tiveram mais acidentes com peões. Em relação à população, a Madeira e Braga também se destacaram. Nos 21 concelhos em que foi possível ligar acidentes a passadeiras, Lisboa teve mais casos do que o Porto em 2023–2024, embora o Porto tenha registado mais casos por residente. São João da Madeira, com 21 casos, passou do 17.º lugar por contagem para o terceiro por residente.
+
+A primeira ronda deve incluir a Avenida Dom João II, a Rua Morais Soares, a Estrada de Benfica e a Avenida das Forças Armadas. Os quatro locais têm ocorrências nos dois anos recentes e um caso grave cada. Se houver recursos para voltar ao terreno, a Rua de São Bento e a Rua de Júlio Dinis vêm a seguir pela frequência. Nos locais com um caso grave e coordenadas incertas, o trabalho começa por confirmar o boletim.
+
+Antes de decidir obras, as equipas podem observar quem atravessa e em que horários. Na Avenida Dom João II, interessa perceber onde as pessoas atravessam fora da marcação. Na Estrada de Benfica, importa seguir o trajeto entre a escola e as paragens. Na Rua Morais Soares, medir a visibilidade com veículos estacionados. Nas Forças Armadas, registar a distância e os tempos de atravessamento. Em cada local, contar peões e veículos por sentido, incluindo os períodos das 8 h e das 18 h, e repetir em condições de luz distintas. Atualizar a lista com os registos mais recentes antes de cada ronda.
+
+## 5.2 Um carro mais velho protege pior o condutor?
+
+Entre as `{python} fi(risco_global["Pares"])` colisões com carros de idades diferentes, a lesão grave atingiu `{python} f(risco_global["Antigo (%)"], 2)`% dos condutores no carro mais antigo e `{python} f(risco_global["Recente (%)"], 2)`% no mais recente. Essa diferença é relevante para avaliar a segurança da frota. Os dados juntam, contudo, carros de épocas diferentes e impactos de força desigual, por isso não permitem dizer quanto se deve ao desgaste ao longo dos anos.
+
+O valor por década na logística condicional representa a comparação dos dois condutores dado um único caso grave. Para avaliar o tamanho da diferença, interessam também as frequências absolutas e os 225 pares com dois casos graves. A simulação mostra quanto as frequências descem se houver mais colisões sem vítimas.
+
+Entre os peões, a associação ajustada foi pequena e ficou imprecisa em 2023–2024. Evitar atropelamentos e reduzir a gravidade quando ocorrem são efeitos diferentes. Para separar idade, construção e equipamento dos automóveis, o próximo estudo precisaria de registar modelo, massa e altura da frente do veículo, direção e força do impacto e velocidade. A comparação de condutores beneficiaria ainda de dados sobre colisões sem vítimas e de um identificador do veículo no registo do peão.
+
+```{=openxml}
+<w:p><w:r><w:br w:type="page"/></w:r></w:p>
+```
+
+# Referências
+
+Geofabrik (s.d.). *Arquivos históricos OpenStreetMap de Portugal*, extrações de janeiro. [Dados](https://download.geofabrik.de/europe/portugal.html)
+
+Direção-Geral do Território (s.d.). *Ortofotos digitais de Portugal Continental*. [Coleções](https://www.dgterritorio.gov.pt/atividades/cartografia/cartografia-topografica/ortofotos/ortofotos-digitais) e [OrtoSat 2023](https://gisimage.cm-lisboa.pt/arcgis/rest/services/OrtoSat_2023_DGT/MapServer)
+
+Høye, A. (2019). Vehicle registration year, age, and weight – Untangling the effects on crash risk. *Accident Analysis & Prevention*, 123, 1–11. [DOI](https://doi.org/10.1016/j.aap.2018.11.002)
+
+Monfort, S. S., e Mueller, B. C. (2025). A modern injury risk curve for pedestrian injury in the United States: The combined effects of impact speed and vehicle front-end height. [Estudo do IIHS](https://www.iihs.org/topics/bibliography/ref/2322)
+
+Knoblauch, R. L., Pietrucha, M. T., e Nitzburg, M. (1996). Field studies of pedestrian walking speed and start-up time. *Transportation Research Record*, 1538, 27–38. [DOI](https://doi.org/10.1177/0361198196153800104)
+
+Okabe, A., Satoh, T., e Sugihara, K. (2009). A kernel density estimation method for networks, its computational method and a GIS-based tool. *International Journal of Geographical Information Science*, 23(1), 7–32. [DOI](https://doi.org/10.1080/13658810802475491)
+
+Agência Europeia do Ambiente (2018, 2020). *Monitoring CO₂ emissions from passenger cars and vans*, relatórios sobre 2016 e 2018. [Quadro A1.2](https://www.eea.europa.eu/en/analysis/publications/co2-emissions-new-cars-and-vans-2016) e [Quadro A3.2](https://www.eea.europa.eu/en/analysis/publications/co2-emissions-from-cars-and-vans-2018/)
+
+União Europeia (2009). *Regulamento (CE) n.º 661/2009*, artigo 13.º. [EUR-Lex](https://eur-lex.europa.eu/legal-content/PT/TXT/?uri=CELEX%3A32009R0661)
+
+Instituto Nacional de Estatística (dados de 2021). *Poder de compra per capita*, indicador 0008614. [Série](https://www.ine.pt/xurl/indx/0008614/PT)
+
+Instituto Nacional de Estatística (2021). *Base Geográfica de Referenciação da Informação dos Censos 2021*. [Dados INE](https://mapas.ine.pt/download/index2021.phtml) e [subsecções de Sintra](https://sig.cm-sintra.pt/arcgis/rest/services/PortalInternet/Censos2021/MapServer/0)
+
+Open-Meteo (s.d.). *Historical Weather API*, precipitação diária de 2024. [Método e fontes](https://open-meteo.com/en/docs/historical-weather-api)
+
+Município do Porto (2024). *Horários, paragens e rotas STCP*, ficheiro de agosto de 2024. [Dados](https://dadosabertos.cm-porto.pt/dataset/horarios-paragens-e-rotas-stcp)
+
+Município de Lisboa (2024). *Monitorização de parâmetros ambientais, arquivo de tráfego de julho de 2021 a janeiro de 2024*. [Dados e método](https://dados.cm-lisboa.pt/dataset/monitorizacao-de-parametros-ambientais-da-cidade-de-lisboa-historico-15-07-2021-a-15-01-2024)
+
+Carris (s.d.). *Dados abertos e GTFS*. [Dados](https://www.carris.pt/viaje/horarios-e-carreiras/)
+
+Carris Metropolitana (s.d.). *Dados de horários e paragens*. [Dados](https://www.carrismetropolitana.pt/open-data)
+
+ANSR, Autoridade Nacional de Segurança Rodoviária (2026). *Relatório anual de sinistralidade a 30 dias, fiscalização e contraordenações rodoviárias 2024*. ANSR. [Consultar fonte](https://observatorioansr.pt/wp-content/uploads/2026/04/Relatorio-Anual-de-Sinistralidade-a-30-dias-fiscalizacao-e-contraordenacoes-rodoviarias-2024.pdf)
+
+ANSR, Autoridade Nacional de Segurança Rodoviária (s.d.). *Manual de preenchimento: Boletim Estatístico de Acidentes de Viação*. ANSR.
+
+Chen, T., e Guestrin, C. (2016). XGBoost: A scalable tree boosting system. *Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*, 785-794. [Artigo](https://www.kdd.org/kdd2016/papers/files/rfp0697-chenAemb.pdf)
+
+Cummings, P., McKnight, B., e Greenland, S. (2003). Matched cohort methods for injury research. *Epidemiologic Reviews*, 25(1), 43-50. [DOI](https://doi.org/10.1093/epirev/mxg002)
+
+Cummings, P., McKnight, B., e Weiss, N. S. (2003). Matched-pair cohort methods in traffic crash research. *Accident Analysis & Prevention*, 35(1), 131-141.
+
+DGT, Direção-Geral do Território (2025). *CAOP2025 Municípios: Carta Administrativa Oficial de Portugal, Continente, 2025*. Consultado a 22 de novembro de 2026 em [Consultar fonte](https://ogcapi.dgterritorio.gov.pt/collections/municipios)
+
+Ester, M., Kriegel, H.-P., Sander, J., e Xu, X. (1996). A density-based algorithm for discovering clusters in large spatial databases with noise. Em *Proceedings of the Second International Conference on Knowledge Discovery and Data Mining (KDD-96)* (pp. 226-231). AAAI Press.
+
+Eurostat (2026). *Passenger cars by age* (road_eqs_carage), dados atualizados a 6 de outubro de 2026. [Consultar fonte](https://ec.europa.eu/eurostat/databrowser/view/road_eqs_carage/default/table)
+
+Governo de Portugal (2026, 5 de junho). *Governo aprova Estratégia Nacional de Segurança Rodoviária*. [Consultar fonte](https://portugal.gov.pt/pt/gc25/comunicacao/noticias/governo-aprova-estrategia-nacional-de-seguranca-rodoviaria)
+
+
+
+Hauer, E., Harwood, D. W., Council, F. M., e Griffith, M. S. (2002). Estimating safety by the empirical Bayes method: a tutorial. *Transportation Research Record*, 1784, 126-131.
+
+Instituto Nacional de Estatística (2026). *Estimativas anuais da população residente por local de residência, sexo e grupo etário*. [Série NUTS 2013, 0008273](https://www.ine.pt/xurl/indx/0008273/PT) e [série NUTS 2024, 0012918](https://www.ine.pt/xurl/indx/0012918/PT). Extração de 29 de novembro de 2026.
+
+
+
+Miranda-Moreno, L., Morency, P., e El-Geneidy, A. (2011). The link between built environment, pedestrian activity and pedestrian-vehicle collision occurrence at signalized intersections. *Accident Analysis & Prevention*, 43(5), 1624-1634.
+
+OpenStreetMap contributors (2026). *Extrato de Portugal do OpenStreetMap*, de 21 de novembro de 2026, distribuído pelo OpenStreetMap France. Licença ODbL. [Consultar fonte](https://download.openstreetmap.fr/extracts/europe/portugal.osm.pbf)
+
+OpenStreetMap contributors (2026). *Consulta de nós de travessia e do respetivo histórico*, 30 de novembro de 2026. Licença ODbL. [Documentação da API](https://wiki.openstreetmap.org/wiki/API_v0.6)
+
+Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., Blondel, M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J., Passos, A., Cournapeau, D., Brucher, M., Perrot, M., e Duchesnay, É. (2011). Scikit-learn: machine learning in Python. *Journal of Machine Learning Research*, 12, 2825-2830.
+
+Pigaiani, C., Freire, S., e Batista, F. (2024, rev. 2026). *JRC-ESTAT Census Population Grid 2021*, revisão de julho de 2026, grelha de 100 m. Comissão Europeia, Joint Research Centre e Eurostat. [Dados e método](https://doi.org/10.2905/98336641-fd1c-4992-8c7b-c470dd5eb81e).
+
+Prokhorenkova, L., Gusev, G., Vorobev, A., Dorogush, A. V., e Gulin, A. (2018). CatBoost: Unbiased boosting with categorical features. *Advances in Neural Information Processing Systems*, 31. [Versão dos autores](https://arxiv.org/abs/1706.09516)
+
+```{=openxml}
+<w:p><w:r><w:br w:type="page"/></w:r></w:p>
+```
+
+# Anexo A. Critérios de análise
+
+```{python}
+#| label: q-decisoes
+#| anexo: nao
+criterios = [
+    ("Correção de coordenadas", "Leituras em graus decimais e em graus e minutos. A leitura selecionada é a mais "
+     "compatível com o concelho e, em caso de dúvida, com a freguesia. A referência usa coordenadas de 2023 e 2024."),
+    ("Atribuição a passadeiras", "Acidente contado uma vez e atribuído à passadeira mais próxima até 20 m. "
+     "Testes a 10, 20, 50 e 100 m e 1 km. No controlo, deslocámos o ponto 150 m. A concordância compara o nome da rua do mapa com o do boletim."),
+    ("Área de estudo e avaliação", "Pelo menos 50 casos registados na passadeira e concordância de 70% dentro dos "
+     "20 m. Repetição descritiva com 60%. A avaliação anual fixa a área apenas com registos até 2019."),
+    ("Comparação territorial", "Acidentes com peões por concelho registado, mesmo sem coordenadas. As taxas dividem "
+     "as contagens pela soma das populações médias anuais. Os distritos e as regiões usam os totais dos seus concelhos."),
+    ("População na envolvente", "Células censitárias de 100 m, ponderadas pela área dentro do raio e do mesmo "
+     "concelho. Testes a 10, 20, 50, 100, 500 e 1.000 m. A ordenação usa os dois últimos."),
+    ("Dependência espacial", "Erros-padrão agrupados por quadrícula de 1 km. Cruzamentos formados por "
+     "encadeamento de passadeiras a 20 m e, na análise de sensibilidade, a 30 m."),
+    ("Idade do carro", "Aceitámos matrículas entre 1900 e o ano do acidente. Aplicámos o limite de Tukey às idades altas e recalculámos o limite em cada treino."),
+    ("Pares de condutores", "Dois ligeiros, com as duas idades e os dois desfechos registados. O ajuste condicional compara os pares com um caso grave."),
+    ("Avaliação anual", "Escolha pelos resultados de 2023 e teste em 2024, com reajuste nos anos disponíveis "
+     "até 2023. O acidente é a unidade de separação e de reamostragem na tarefa de lesão grave."),
+    ("Primeiras visitas", "Pelo menos três casos, com ocorrências nos dois anos e três coordenadas distintas ao metro. Dois casos até 15 m e metade das ruas concordantes, com um mínimo de duas."),
+    ("Critérios de seleção", "Por grupo, cobertura das 20 primeiras visitas, depois top 50 e AP. Por passadeira, "
+     "cobertura das primeiras 100 e AP. Na classificação de condutores, AP e orçamento de alerta de 5%."),
+    ("Forma da idade nos pares", "Seleção em 2023 pela perda logarítmica. As três formas e as respetivas métricas constam da folha Idade nos pares."),
+]
+q = pd.DataFrame(criterios, columns=["Etapa", "Regra aplicada"])
+quadros.quadro(q, "Critérios de preparação e avaliação.", numero="A1", align="ll")
+```
+
+## Configurações dos modelos
+
+No Bayes empírico, a contagem média esperada, μ (mu), vem de uma regressão binomial negativa com as características do local e o concelho. A estimativa é **w × μ + (1 − w) × y**, em que y é a contagem observada e w = 1/(1 + μ/θ), com dispersão θ (teta). A variância é μ + μ²/θ. O excesso subtrai μ à estimativa. O peso da referência aumenta quando a contagem esperada diminui.
+
+Na logística condicional, o termo comum à colisão cancela-se. η (eta) é a soma dos produtos de cada coeficiente pela diferença correspondente entre os condutores ou os veículos. Dado um único caso grave, a probabilidade de ocorrer no primeiro condutor é **1/(1 + exp(−η))**. A idade entra em décadas. Se b é o coeficiente da idade, exp(b) é a razão de chances por dez anos.
+
+```{python}
+#| label: q-configuracoes
+#| anexo: nao
+cfg = [
+    ("Binomial negativa e Bayes empírico", "Contagem e ordenação", "Ligação log. Dispersão θ ajustada aos dados. Preditores da travessia e concelho. As referências por contagem usam o acumulado ou a média dos três últimos anos observados."),
+    ("Poisson regularizada", "Contagem", "α = 0,01 e até 300 iterações. Preditores numéricos sujeitos a log(1 + x) e padronizados."),
+    ("HGB Poisson", "Contagem", "200 iterações, taxa 0,05, até 15 folhas, mínimo de 100 amostras por folha, L2 = 10. Variante sem histórico usa apenas atributos cartográficos."),
+    ("CatBoost Poisson", "Contagem", "360 iterações, taxa 0,06, profundidade 5 e penalização L2 das folhas igual a 10."),
+    ("XGBoost Poisson", "Contagem", "300 árvores, taxa 0,06, profundidade 4, peso mínimo do filho = 12, λ = 10 e subamostra de 0,85. Método hist."),
+    ("Logística condicional", "Associação emparelhada", "Um estrato por colisão. Ajuste principal sem penalização, com até 100 iterações de Newton."),
+    ("Logística sobre diferenças", "Classificação emparelhada", "L2 com C = 10, sem constante, até 500 iterações. Idade linear, por classes ou spline cúbica com quatro nós uniformes."),
+    ("Logística regularizada e variantes", "Classificação", "L2 com C = 1 e até 400 iterações. Spline cúbica com cinco nós uniformes nas variantes flexíveis. A referência por subamostragem corrige as odds pela prevalência do treino."),
+    ("Logística para a lesão do peão", "Associação e risco absoluto", "Sem penalização, com IC agrupado pelo acidente. Idade contínua por década."),
+    ("Poisson para dias com chuva", "Contagem diária", "Ajuste por cidade, mês e dia da semana. Erro-padrão robusto."),
+    ("CatBoost", "Classificação", "400 iterações, taxa 0,05, profundidade 5 e penalização L2 das folhas igual a 10."),
+    ("HGB", "Classificação", "160 iterações, taxa 0,05, até 15 folhas, mínimo de 100 amostras por folha e L2 = 10."),
+    ("XGBoost", "Classificação", "360 árvores, taxa 0,05, profundidade 4, peso mínimo do filho = 12, λ = 10 e subamostra de 0,85. Método hist."),
+]
+q = pd.DataFrame(cfg, columns=["Modelo", "Tarefa", "Configuração"])
+selecionados = ["Binomial negativa e Bayes empírico", "HGB Poisson", "Logística condicional", "Logística para a lesão do peão", "Poisson para dias com chuva"]
+principal = q[q.Modelo.isin(selecionados)].copy()
+quadros.quadro(principal, "Configuração dos modelos discutidos no corpo. Os restantes ajustes constam do Excel.", numero="A2", align="lll", dados_excel=q)
+```
+
+
+```{python}
+#| label: q-variaveis
+#| anexo: codigo
+variaveis = pd.DataFrame({
+    "Variável": ["Lesões a 30 dias (condutor, peão)", "Grupo etário", "Ano da matrícula; idade do carro", "Ação do peão", "Sexo; luminosidade; localização",
+                 "Limite geral de velocidade", "Latitude e longitude; distâncias", "Atropelamentos por passadeira", "Classe da via (OpenStreetMap)",
+                 "Lojas e serviços a 100 m (OpenStreetMap)"],
+    "Tipo e escala": ["Qualitativa ordinal (ileso < ferido leve < ferido grave < morto)",
+                      f"Qualitativa ordinal ({len(set(pe.Grupo_etario) - {'sem grupo', 'vários'})} escalões)",
+                      "Quantitativa discreta: intervalo (ano); razão (idade em anos)", f"Qualitativa nominal ({pe.Accao.dropna().nunique()} categorias)",
+                      "Qualitativa nominal", "Quantitativa discreta, razão (km/h)", "Quantitativa contínua: intervalo (graus); razão (metros)",
+                      "Quantitativa discreta, razão (contagem)", "Qualitativa ordinal (principal > secundária > terciária > local)",
+                      "Quantitativa discreta, razão (contagem; nos modelos, 4 classes)"],
+    "Pergunta": ["1 e 2", "1 e 2", "2", "1", "1 e 2", "1 e 2", "1", "1", "1", "1"]})
+nq_variaveis = quadros.quadro(variaveis, 'Variáveis principais e escalas de medida.', numero='A3')
+```
+
+```{=openxml}
+<w:p><w:r><w:br w:type="page"/></w:r></w:p>
+```
+
+# Anexo B. Quadros e figuras complementares
+
+```{python}
+#| label: q-omissos
+#| anexo: codigo
+NQ_GRAV, NQ_ROB = NQB["gravidade"], NQB["robustez"]          # os quadros da gravidade dos peões e da robustez, mais abaixo neste anexo
+om_desc = f"Categoria própria nos pares (Quadro {nq_pares})."
+linhas_om = [("Ponto do acidente (acidentes de 2013 a 2024)", "ponto", "O acidente fica fora da pergunta 1"),
+             ("Luminosidade (acidentes)", "luz", f"Excluído dos modelos que usam a luminosidade"),
+             ("Limite geral de velocidade (acidentes)", "limite", f"Excluído dos modelos que usam o limite"),
+             ("Sexo (peões)", "sexo_peao", f"Fora do modelo da gravidade (Quadro {NQ_GRAV})"),
+             ("Grupo etário (peões)", "idade_peao", f"Fora do modelo da gravidade (Quadro {NQ_GRAV})"),
+             ("Ação (peões)", "accao", f"Fora do modelo da gravidade (Quadro {NQ_GRAV})"),
+             ("Ano da primeira matrícula, em falta ou impossível (condutores de ligeiros)", "matricula", "O condutor fica fora da pergunta 2"),
+             ("Lesão (condutores de ligeiros)", "lesao_cond", "Fora da comparação emparelhada"),
+             ("Sexo (condutores de ligeiros)", "sexo_cond", om_desc), ("Grupo etário (condutores de ligeiros)", "idade_cond", om_desc),
+             ("Uso do cinto (condutores de ligeiros)", "cinto", om_desc), ("Tipo de ligeiro (condutores de ligeiros)", "tipo_cond", om_desc)]
+q = pd.DataFrame({"Variável": [l[0] for l in linhas_om], "Casos": [fi(omissos[l[1]][0]) for l in linhas_om],
+                  "Omissos (%)": [f(omissos[l[1]][1], 2) for l in linhas_om], "Tratamento": [l[2] for l in linhas_om]})
+q.loc[len(q)] = ["Nome da rua no registo da polícia (atropelamentos junto a passadeiras da área de estudo)", fi(len(aj)),
+                 f(rua_ok["sem_rua_na_policia"], 2), "Conta como nome diferente na confirmação da lista (secção 3.4)"]
+# etiquetas em falta no mapa, nas passadeiras da área de estudo (secção 3.4)
+om_mapa = f"Categoria de informação em falta nos modelos (Quadro {nq_carac})"
+for rotulo, col, feito in [("N.º de vias da estrada (passadeiras da área de estudo, etiqueta do mapa)", "Vias", om_mapa + ". Atributo excluído do agrupamento"),
+                           ("Ilhéu (passadeiras da área de estudo, etiqueta do mapa)", "Ilheu", om_mapa + ". Atributo excluído do agrupamento"),
+                           ("Tipo de travessia, que diz se há semáforo (passadeiras da área de estudo, etiqueta do mapa)", "Tipo", om_mapa)]:
+    q.loc[len(q)] = [rotulo, fi(len(pa)), f(falta_pa[col], 2), feito]
+quadros.quadro(q, 'Proporção de valores omissos nos registos da ANSR e nas etiquetas do OpenStreetMap.', numero=NQB["omissos"], align="lrrl")
+```
+
+```{python}
+#| label: q-area
+#| anexo: codigo
+q = vc[vc.Concelho.isin(area)].sort_values("n", ascending=False, kind="stable")
+q = pd.DataFrame({"Concelho": q.Concelho, "Peões na passadeira": [fi(v) for v in q.n], "% a 20 m ou menos": [f(v, 1) for v in q.p20],
+                  "% com o ponto deslocado": [f(v, 1) for v in q.pdesl]}).reset_index(drop=True)
+quadros.quadro(q, 'Concordância entre os registos de atropelamentos na passadeira e o mapa nos concelhos da análise descritiva, com pontos originais e deslocados.', so_excel="Validação por concelho", align="lrrr")
+```
+
+```{python}
+#| label: q-filtro
+#| anexo: codigo
+rot_p1 = {"Tipo": "Semáforo", "Classe": "Classe da estrada", "Vias": "N.º de vias", "Paragem": "Paragem a 30 m ou menos", "Escola": "Escola a 100 m ou menos",
+          "Ilheu": "Ilhéu", "Comercio": "Lojas e serviços a 100 m ou menos (4 classes)"}
+rot_eta1 = {"n_com": "Lojas e serviços a 100 m ou menos (n.º)", "d_par": "Distância à paragem mais próxima (m)", "d_esc": "Distância à escola mais próxima (m)"}
+rot_p2 = {"Idade_carro": "Idade do carro (anos)", "Mulher": "Sexo do condutor", "Idade_cond": "Grupo etário do condutor", "Cinto": "Uso do cinto",
+          "Passageiros": "Tipo de ligeiro", "Outro": "Tipo do outro veículo", "Natureza": "Tipo de colisão", "Fora": "Dentro ou fora das localidades",
+          "Noite": "Luminosidade (noite ou dia)", "Limite": "Limite geral de velocidade"}
+lin = ([("Pergunta 1: ter atropelamentos (passadeiras)", rot_p1[k], "V de Cramér", v) for k, v in v_carac.sort_values(ascending=False).items()]
+       + [("Pergunta 1: ter atropelamentos (passadeiras)", rot_eta1[k], "Eta", v) for k, v in eta_carac.sort_values(ascending=False).items()]
+       + [("Pergunta 1: n.º de atropelamentos (passadeiras)", rot_eta1["n_com"], "Spearman", cor_com["spearman"]),
+          ("Pergunta 1: n.º de atropelamentos (passadeiras)", rot_eta1["n_com"], "Pearson", cor_com["pearson"])]
+       + [("Pergunta 2: lesão em 4 níveis (condutores)", rot_p2["Idade_carro"], "Spearman", rho_lesao)])
+q = pd.DataFrame({"Alvo": [l[0] for l in lin], "Variável": [l[1] for l in lin], "Medida": [l[2] for l in lin], "Valor": [f(l[3], 3) for l in lin]})
+q["Alvo"] = np.where(q.Alvo.duplicated(), "", q.Alvo)
+quadros.quadro(q, 'Medidas descritivas de associação entre as variáveis e os desfechos. V de Cramér para atributos categóricos, eta para atributos quantitativos e coeficientes de Pearson e Spearman para correlações.', so_excel="Associação descritiva", align="lllr")
+```
+
+```{python}
+#| label: q-lista30
+#| anexo: codigo
+q = pd.DataFrame({"N.º": range(1, len(top) + 1), "Concelho": top.Municipio, "Rua": top.via_nome.replace("", "(sem nome no mapa)"), "Total": top.n_atrop,
+                  "Lugar pela contagem": top.Lugar_contagem, "Em 2023 e 2024": top.n_2324, "Com lesão grave": top.n_grave, "Esperado": [f(v, 1) for v in top.Esperado],
+                  "Bayes empírico": [f(v, 1) for v in top.EB]})
+quadros.quadro(q, 'Trinta primeiras passadeiras pela estimativa histórica de Bayes empírico. Apresentam-se a ordem por contagem, os atropelamentos recentes e o número esperado pelo modelo.', so_excel="Lista histórica", align="rllrrrrrr")
+```
+
+```{python}
+#| label: q-onde30
+#| anexo: codigo
+semaf = {"Com semáforo": "Sim", "Sem semáforo": "Não"}
+# o cruzamento de cada passadeira (D26): quantas passadeiras do mapa tem, quantos atropelamentos somam e que outra passadeira da lista lá está
+cz = pa.groupby("Cruzamento").agg(passadeiras=("g", "size"), atrop=("n_atrop", "sum"))
+outra = {}
+for i, j, _ in mesmo_cruz:
+    outra.setdefault(i, []).append(j); outra.setdefault(j, []).append(i)
+q = pd.DataFrame({"N.º": range(1, len(top) + 1), "Coordenadas": coordenadas(top.X, top.Y), "Semáforo": [semaf.get(t, "s.i.") for t in top.Tipo],
+                  "Passadeiras no cruzamento": cz.passadeiras.reindex(top.Cruzamento).to_numpy(), "Total no cruzamento": cz.atrop.reindex(top.Cruzamento).to_numpy(),
+                  "Outra da lista": [lista([f"n.º {j}" for j in outra[i]]) if i in outra else "" for i in range(1, len(top) + 1)],
+                  "Mesma rua na polícia (%)": [f(v, 0) for v in top.Mesma_rua]})
+quadros.quadro(q, 'Localização das passadeiras na folha Lista histórica. As colunas de cruzamento agregam passadeiras encadeadas a 20 m ou menos. A última coluna indica a concordância do nome de rua entre a polícia e o mapa.', so_excel="Localização histórica", align="rllrrlr")
+```
+
+```{python}
+#| label: q-teste-lista
+#| anexo: codigo
+q = teste_lista.rename(columns={20: "Nas 20 primeiras", 50: "Nas 50 primeiras", 100: "Nas 100 primeiras"})
+q.insert(0, "Lista feita com", q.index)
+quadros.quadro(q, 'Avaliação histórica das listas construídas com dados até 2019, na área descritiva. Contagem de atropelamentos de 2023 e 2024 nas primeiras 20, 50 e 100 posições.', so_excel="Teste histórico", align="lrrr")
+```
+
+```{python}
+#| label: q-paragens
+#| anexo: codigo
+q = par_q.head(10)
+q = pd.DataFrame({"N.º": range(1, len(q) + 1), "Concelho": q.Concelho, "Paragem": q.nome.replace("", "(sem nome no mapa)"),
+                  "Coordenadas": coordenadas(q.X, q.Y), "Pontos de paragem": q.nos, "Atropelamentos": q.atrop, "Com lesão grave": q.graves})
+empate_par = int((par_q.atrop.iloc[10:] == par_q.atrop.iloc[9]).sum())    # paragens fora do quadro com tantos atropelamentos como a 10.ª
+quadros.quadro(q.head(6), 'Paragens com mais atropelamentos até 30 m na área descritiva. Os nós com o mesmo nome e a 100 m ou menos foram associados à mesma paragem.', numero=NQB["paragens"], align="rlllrrr", dados_excel=q)
+```
+
+```{python}
+#| label: q-escolas
+#| anexo: codigo
+q = esc_q.head(10)
+q = pd.DataFrame({"N.º": range(1, len(q) + 1), "Concelho": q.Concelho, "Escola (OpenStreetMap)": q.nome.replace("", "(sem nome no mapa)"),
+                  "Coordenadas": coordenadas(q.X, q.Y), "Crianças atropeladas": q.criancas, "Num dia útil, às horas de entrada e saída": q.hora})
+empate_esc = int((esc_q.criancas.iloc[10:] == esc_q.criancas.iloc[9]).sum())   # escolas fora do quadro com tantas crianças como a 10.ª
+visual_escolas = q.head(6).copy()
+visual_escolas["Coordenadas"] = visual_escolas.Coordenadas.str.replace("; ", " / ", regex=False)
+quadros.quadro(visual_escolas, 'Escolas com mais crianças atropeladas até 100 m do recinto. A última coluna conta os casos em dias úteis nas horas usuais de entrada e saída.', numero=NQB["escolas"], align="rlllrr", dados_excel=q)
+```
+
+```{python}
+#| label: q-zonas
+#| anexo: codigo
+q = pd.DataFrame({"Zona": range(1, len(info_zona) + 1), "Concelho": info_zona.Concelho, "Total": info_zona.Atropelamentos,
+                  "Com lesão grave": info_zona.Graves, "Passadeiras": info_zona.Passadeiras,
+                  "Melhor lugar": [fi(l) if np.isfinite(l) else "" for l in melhor_lugar],
+                  "Rua mais frequente": info_zona.Rua.replace("", "(sem nome no mapa)")})
+quadros.quadro(q, 'Dez maiores zonas de atropelamentos, agrupadas pelo DBSCAN com raio de 30 m e um mínimo de quatro pontos.', numero=NQB["zonas"], align="rlrrrrl")
+```
+
+```{python}
+#| label: q-gravidade
+#| anexo: codigo
+nomes_g = {"Idade0-14": "Peão com 0 a 14 anos", "Idade65-74": "Peão com 65 a 74 anos", "Idade75 ou mais": "Peão com 75 ou mais anos",
+           "SexoMasculino": "Peão do sexo masculino", "AccaoFora da passadeira, a menos de 50 m": "Fora da passadeira, a menos de 50 m",
+           "AccaoFora da passadeira, a mais de 50 m": "Fora da passadeira, a mais de 50 m", "AccaoOutras ações": "Outras ações (no passeio, na berma, etc.)",
+           "LuzNoite com iluminação": "Noite, com iluminação", "LuzNoite sem iluminação": "Noite, sem iluminação", "ForaSim": "Fora das localidades",
+           "LimiteMais de 50 km/h": "Limite geral acima de 50 km/h", "EntidadePSP": "Registado pela PSP", "Periodo2023-2024": "Anos de 2023 e 2024"}
+q = pd.DataFrame({"Variável": or_grav.Termo.map(nomes_g),
+                  "Razão de chances (IC 95%)": [f"{f(o, 2)} ({f(a, 2)} a {f(b, 2)})" for o, a, b in zip(or_grav.OR, or_grav.IC_inf, or_grav.IC_sup)],
+                  "Valor-p": ["< 0,001" if p < 0.001 else f(p, 3) for p in or_grav.p]})
+nq_grav = quadros.quadro(q, 'Razões de chances de lesão grave dos peões atropelados. Referências do modelo: idade de 15 a 64 anos, sexo feminino, peão na passadeira, dia ou crepúsculo, dentro das localidades, limite até 50 km/h, GNR e 2013 a 2019.', numero=NQ_GRAV, align="lrr")
+```
+
+```{python}
+#| label: q-robustez
+#| anexo: codigo
+q = pd.DataFrame({"Pares usados": robustez.Teste, "Pares": [fi(p) for p in robustez.Pares],
+                  "Razão de chances por 10 anos (IC 95%)": [f"{f(o, 2)} ({f(a, 2)} a {f(b, 2)})" for o, a, b in zip(robustez.OR, robustez.IC_inf, robustez.IC_sup)]})
+nq_rob = quadros.quadro(q, 'Associação entre a idade do carro e a lesão grave em subconjuntos de pares de condutores da mesma colisão.', numero=NQ_ROB, align="lrc")
+```
+
+## Comparações anuais dos modelos
+
+O ano de 2023 serviu para selecionar as listas de passadeiras e 2024 para as testar. O Excel preserva o exercício anterior de classificação de condutores para documentar as alternativas avaliadas. A análise principal da gravidade usa agora as comparações da Secção 4.
+
+```{python}
+#| label: q-avaliacao-temporal
+#| anexo: nao
+p1_vis = p1_tempo[["Ano", "Modelo", "Top 20", "Top 50", "Top 100", "AP"]].copy()
+p2_vis = p2_tempo[["Ano", "Modelo", "AP", "ROC AUC", "Brier", "Precisão top 5%"]].copy()
+p1_vis["Modelo"] = p1_vis["Modelo"].str.replace("–", "-", regex=False)
+for original, visual in [(p1_tempo, p1_vis), (p2_tempo, p2_vis)]:
+    marcado = original["Escolhido em 2023"]
+    visual.loc[marcado, "Modelo"] = visual.loc[marcado, "Modelo"] + " *"
+    visual["Ano"] = visual.Ano.astype(str)
+for coluna in ["Top 20", "Top 50", "Top 100"]:
+    p1_vis[coluna] = p1_vis[coluna].map(fn)
+p2_vis["Precisão nos 5% (%)"] = p2_vis.pop("Precisão top 5%").map(lambda x: f(100 * x, 2))
+quadros.quadro(p1_vis, "Passadeiras. Cobertura das listas anuais e precisão média.",
+               so_excel="Modelos por passadeira", casas=3, align="rlrrrr", dados_excel=p1_tempo)
+quadros.quadro(p2_vis, "Condutores. Discriminação, erro das probabilidades e precisão com orçamento fixo.",
+               so_excel="Modelos de condutores", casas=4, align="rlrrrr", dados_excel=p2_tempo)
+q = ic_tempo[["Modelo", "Referência", "Métrica", "Diferença"]].copy()
+q["IC 95%"] = [f"{f(a, 4)} a {f(b, 4)}" for a, b in zip(ic_tempo["IC 2,5%"], ic_tempo["IC 97,5%"])]
+quadros.quadro(q, "Diferenças entre modelos em 2024 e intervalos de confiança de 95% por acidente.",
+               so_excel="IC dos modelos de condutores", casas=4, align="lllrr", dados_excel=ic_tempo)
+```
+
+## Concelhos, primeiras visitas e verificação cartográfica
+
+```{python}
+#| label: q-municipios
+#| anexo: nao
+q = municipios_p1[["Municipio", "Passadeiras", "Atribuidos", "Graves", "Em_2023", "Em_2024", "Por_100_passadeiras"]].copy()
+q.columns = ["Concelho", "Passadeiras", "Atribuídos", "Graves", "2023", "2024", "Por 100 pass."]
+quadros.quadro(q, "Atropelamentos atribuídos a passadeiras do mesmo concelho. Acumulado e dois anos mais recentes.",
+               so_excel="Passadeiras por concelho", align="lrrrrrr", dados_excel=q.assign(Georreferenciados=municipios_p1.Georreferenciados))
+```
+
+```{python}
+#| label: q-auditoria-locais
+#| anexo: nao
+locais_verificados = prioridades.head(8).copy()
+coord_local = coordenadas(locais_verificados.X, locais_verificados.Y)
+mapa_link = [liga_mapa(r) for r in locais_verificados.itertuples()]
+q_num = pd.DataFrame({"N.º": range(1, 1 + len(locais_verificados)), "Local": [rua_local(r.via_nome, r.Municipio) for r in locais_verificados.itertuples()],
+                      "Coordenadas": coord_local, "2023": locais_verificados.Em_2023, "2024": locais_verificados.Em_2024,
+                      "Graves": locais_verificados.Graves, "Até 15 m": locais_verificados.Ate_15m,
+                      "Rua certa": [f"{m}/{n}" for m, n in zip(locais_verificados.Rua_concordante, locais_verificados.Recentes)]})
+quadros.quadro(q_num, "Pontos públicos de referência para as primeiras oito visitas. «Rua certa» conta registos compatíveis com um arruamento do grupo.",
+               numero="B7", align="rllrrrrr",
+               dados_excel=q_num.assign(OpenStreetMap=mapa_link, Outras_ruas=locais_verificados.Outras_ruas,
+                                        Pontos_distintos=locais_verificados.Pontos, Historicos=locais_verificados.Historicos))
+
+q = envolvente.loc[locais_verificados.head(6).index].copy()
+q.insert(0, "N.º", range(1, 1 + len(q)))
+visual = q[["N.º", "Outras_passadeiras_100m", "Nós_paragem_100m", "Escola_dist_m", "Atividade_100m", "Acidentes_100m",
+            "Acidentes_sem_passadeira_100m"]].copy()
+visual.columns = ["N.º", "Outras pass.", "Nós de paragem", "Dist. escola (m)", "Comércio", "Acidentes", "A mais de 20 m"]
+quadros.quadro(visual, "Envolvente das primeiras seis visitas no raio de 100 m, com os mesmos números do Quadro B7. Um nó é uma posição cartografada. O último campo conta acidentes desse raio a mais de 20 m de qualquer passadeira.",
+               so_excel="Envolvente das visitas", align="rrrrrrr", casas=0, dados_excel=q)
+
+grave_incerto = locais_recentes[locais_recentes.Recorrente & ~locais_recentes.Evidencia_local & locais_recentes.Graves.gt(0)].copy()
+q = pd.DataFrame({"Local possível": [rua_local(r.via_nome, r.Municipio) for r in grave_incerto.itertuples()],
+                  "Graves": grave_incerto.Graves, "Pontos": grave_incerto.Pontos, "Rua concordante":
+                  [f"{m}/{n}" for m, n in zip(grave_incerto.Rua_concordante, grave_incerto.Recentes)]})
+quadros.quadro(q, "Locais com caso grave e recorrência cuja localização exige confirmação junto dos registos originais.",
+               numero="B8", align="lrrr")
+```
+
+```{python}
+#| label: q-modelos-locais
+#| anexo: nao
+q = local_tempo[["Ano", "Modelo", "Top 20", "Top 50", "Top 100", "Graves top 20", "AP"]].copy()
+marcado = local_tempo["Escolhido em 2023"]
+q.loc[marcado, "Modelo"] += " *"
+q["Ano"] = q.Ano.astype(str)
+for coluna in q.columns[2:-1]:
+    q[coluna] = q[coluna].map(fn)
+quadros.quadro(q, "Modelos por grupo de passadeiras. O asterisco indica a escolha de 2023. Os valores fracionários representam empates no corte.",
+               so_excel="Modelos por grupo", align="rlrrrrr", casas=3, dados_excel=local_tempo)
+q = local_ic[["Diferença", "IC 2,5%", "IC 97,5%"]].reset_index()
+quadros.quadro(q, f"Diferença na cobertura em 2024 entre {reg_local} e {ref_local}, selecionados dentro de cada família em 2023. "
+                  "IC de 95% por reamostragem de quadrículas de 1 km, com as listas fixas.",
+               numero="B9", align="rrrr", casas=0, dados_excel=local_ic.reset_index())
+```
+
+Mapas das primeiras quatro visitas. `{python} ", ".join(f"[{i}]({link})" for i, link in enumerate(mapa_link[:4], 1))`
+
+## Comparações emparelhadas
+
+```{python}
+#| label: q-riscos-em-pares
+#| anexo: nao
+nat_p = pares_abs.Natureza
+linhas = {"Idades diferentes": risco_global, "Apenas 2023–2024": risco_recente,
+          "Dois ligeiros de passageiros, ambos com cinto": risco_estrito,
+          "Carro de 20+ anos e carro de 0–4 anos": risco_distante,
+          "Apenas mortes": risco_morte}
+for nome, mascara in [("Colisões frontais", nat_p.eq("Colisão frontal")), ("Colisões laterais", nat_p.str.contains("lateral", na=False)),
+                       ("Colisões traseiras", nat_p.str.contains("traseira", na=False))]:
+    linhas[nome] = risco_em_pares(pares_abs[mascara])
+linhas.update({f"Diferença de {nome} anos": faixa.to_dict() for nome, faixa in riscos_faixas.iterrows()})
+q = pd.DataFrame(linhas).T.rename_axis("Subconjunto").reset_index()
+q["Pares"] = q.Pares.astype(int)
+visual = q[["Subconjunto", "Pares", "Antigo (%)", "Recente (%)", "Diferença (p.p.)"]].copy()
+visual["IC 95%"] = [f"{f(a, 2)} a {f(b, 2)}" for a, b in zip(q["IC inf."], q["IC sup."])]
+quadros.quadro(visual, "Diferenças absolutas de lesão grave dentro da mesma colisão. A linha de mortes exclui feridos graves do desfecho.",
+               numero="B10", align="lrrrrr", casas=2, dados_excel=q)
+
+q = valid_pares.pivot(index="Modelo", columns="Ano", values="Perda logarítmica").reindex(valid_pares.Modelo.unique())
+q.columns = [f"Perda {ano}" for ano in q.columns]
+q["Acertos 2024 (%)"] = 100 * afere_pares["Proporção correta"]
+q = q.reset_index()
+q.loc[q.Modelo.eq(modelo_pares), "Modelo"] += " *"
+quadros.quadro(q, "Previsão do condutor com lesão grave, dado um único caso grave no par e idades diferentes. "
+                  "O asterisco indica a escolha em 2023. Menor perda logarítmica representa melhor desempenho.",
+               so_excel="Idade nos pares", align="lrrr", casas=3, dados_excel=valid_pares)
+```
+
+## Quadros e figuras de apoio
+
+```{python}
+#| label: fig-lisboa
+#| anexo: codigo
+cont_lx = caop[caop.municipio == "Lisboa"].to_crs(3763)
+lx = ac[ac.Concelho == "Lisboa"]
+lx = lx[gpd.GeoSeries(gpd.points_from_xy(lx.X, lx.Y), crs=3763).intersects(cont_lx.geometry.iloc[0]).to_numpy()]   # só os pontos dentro do concelho
+fig, ax = plt.subplots(figsize=(5.8, 3.5))
+cont_lx.boundary.plot(ax=ax, color="#7F7F7F", linewidth=0.8)
+ax.scatter(plx.X, plx.Y, s=0.4, color="#B3B3B3", linewidths=0)
+centros_lx = lx[lx.Zona.gt(0)].groupby("Zona").agg(X=("X", "mean"), Y=("Y", "mean"), N=("X", "size"))
+centros_lx = centros_lx[centros_lx.N.ge(4)]
+ax.scatter(centros_lx.X, centros_lx.Y, s=3 * centros_lx.N, color=AZUL, alpha=0.65, linewidths=0)
+ax.scatter(t10.X, t10.Y, marker="^", s=45, color="#CD0000", edgecolors="white", linewidths=0.6, zorder=4)
+xmin, ymin, xmax, ymax = cont_lx.total_bounds; x0, y0 = xmin + 300, ymin + 300      # escala de 1 km
+ax.plot([x0, x0 + 1000], [y0, y0], color="black", linewidth=2); ax.text(x0 + 500, y0 + 60, "1 km", ha="center", va="bottom")
+ax.set_aspect("equal"); ax.axis("off")
+fig.subplots_adjust(0.01, 0.01, 0.99, 0.99)
+# cada triângulo leva o número da passadeira na lista (o «N.º» dos quadros), numa etiqueta branca ligada ao triângulo por um traço; a
+# etiqueta fica no sítio mais próximo do triângulo que não tapa outro triângulo nem outra etiqueta (posições no papel, em pontos)
+fig.canvas.draw()
+no_papel = ax.transData.transform(np.column_stack([t10.X, t10.Y])) * 72 / fig.dpi
+ocupado = [(x - 5.5, y - 5.5, x + 5.5, y + 5.5) for x, y in no_papel]
+toca = lambda a, b: a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+direcoes = [(np.cos(a), np.sin(a)) for a in np.deg2rad([0, 180, 90, 270, 45, 135, 315, 225, 22.5, 157.5, 337.5, 202.5, 67.5, 112.5, 292.5, 247.5])]
+for n, xd, yd, (x, y) in zip(t10.Lugar_EB, t10.X, t10.Y, no_papel):
+    meia = (2.9 * len(str(n)) + 3.2, 6.2)                      # metade da largura e da altura da etiqueta, com a margem
+    livres = [(r * dx, r * dy) for r in (14, 19, 25, 32, 40, 50) for dx, dy in direcoes
+              if not any(toca((x + r * dx - meia[0], y + r * dy - meia[1], x + r * dx + meia[0], y + r * dy + meia[1]), o_) for o_ in ocupado)]
+    dx, dy = livres[0] if livres else (14, 0)
+    ocupado.append((x + dx - meia[0], y + dy - meia[1], x + dx + meia[0], y + dy + meia[1]))
+    ax.annotate(str(n), (xd, yd), xytext=(dx, dy), textcoords="offset points", fontsize=8.5, color="#8B0000", fontweight="bold", ha="center", va="center", zorder=5,
+                bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor="#8B0000", linewidth=0.5),
+                arrowprops=dict(arrowstyle="-", color="#8B0000", linewidth=0.6, shrinkA=0, shrinkB=2.5))
+nf_lisboa = figuras.figura(fig, "fig-lisboa", 'Zonas de atropelamentos em Lisboa. Os círculos assinalam o centro aproximado dos agrupamentos, com tamanho proporcional à contagem. Os triângulos são as dez passadeiras de Lisboa mais bem classificadas na lista histórica.', numero="B1")
+```
+
+```{python}
+#| label: fig-validacao
+#| anexo: codigo
+ordem = ["Na passadeira", "Fora da passadeira, a menos de 50 m", "Fora da passadeira, a mais de 50 m", "Outras ações"]
+rot_a = ["Na passadeira", "Fora, a menos\nde 50 m", "Fora, a mais\nde 50 m", "Outras ações"]
+barras = [("PSP", "p20", AZUL, "PSP, ponto real"), ("PSP", "pdesl", AZUL_CLARO, "PSP, deslocado"),
+          ("GNR", "p20", CORAL, "GNR, ponto real"), ("GNR", "pdesl", ROSA, "GNR, deslocado")]
+fig, ax = plt.subplots(figsize=(5.8, 2.45))
+for j, (ent, col, cor, rot) in enumerate(barras):
+    x = np.arange(len(ordem)) * 5 + j
+    alt = [val.loc[(a, ent), col] for a in ordem]
+    ax.bar(x, alt, width=1, color=cor, label=rot)
+    for xi, a in zip(x, alt):
+        ax.text(xi, a + 1, f(a, 0), ha="center", va="bottom")
+ax.set_xticks(np.arange(len(ordem)) * 5 + 1.5, rot_a); ax.set_ylim(0, 100); eixo(ax, "y", range(0, 101, 20))
+ax.set_ylabel("% a 20 m ou menos"); ax.legend(loc="upper right")
+fig.tight_layout()
+nf_val = figuras.figura(fig, "fig-validacao", 'Proximidade do registo do atropelamento a uma passadeira, antes e depois de deslocar o ponto 150 m.', numero="B2")
+```
+
+```{python}
+#| label: fig-caracterizacao
+#| anexo: codigo
+fig = plt.figure(figsize=(5.8, 3.5))
+grelha = fig.add_gridspec(2, 2)
+axs = {(0, 0): fig.add_subplot(grelha[0, 0]),
+       (0, 1): fig.add_subplot(grelha[0, 1]),
+       (1, 0): fig.add_subplot(grelha[1, :])}
+# A. carros com 20 ou mais anos, no parque e nos acidentes
+ax = axs[0, 0]
+ax.plot(eu.time, eu.Mais20, "o-", color=AZUL, ms=3, label="Parque")
+antes, depois = acid_mais20[acid_mais20.index <= 2019], acid_mais20[acid_mais20.index >= 2023]
+ax.plot(antes.index, antes, "^-", color=CORAL, ms=3, label="Acidentes")
+ax.plot(depois.index, depois, "^-", color=CORAL, ms=3)
+ax.set_xlim(2009.5, 2025.5); ax.set_ylim(0, 35); ax.set_xticks(range(2010, 2026, 5)); eixo(ax, "y", range(0, 36, 10))
+ax.set_ylabel("%"); ax.legend(loc="lower right")
+ax.set_title("A. Ligeiros com 20+ anos", loc="left")
+# B. idade dos automóveis ligeiros nos acidentes (boxplot, aula 2), com o limite de Tukey da secção 2.3
+ax = axs[0, 1]
+idades = lig.Idade_carro.dropna()
+ax.boxplot(idades[idades <= 60], orientation="horizontal", widths=0.5, patch_artist=True, boxprops=dict(facecolor=AZUL_CLARO, color=AZUL),
+           medianprops=dict(color=AZUL, lw=1.5), whiskerprops=dict(color=AZUL), capprops=dict(color=AZUL),
+           flierprops=dict(marker="|", markersize=6, markeredgecolor="grey", alpha=0.4))
+ax.axvline(sup_tukey, ls="--", color=CORAL, lw=1)
+ax.text(sup_tukey + 1, 1.32, "limite de Tukey", color=CORAL, va="bottom")
+ax.set_ylim(0.6, 1.6); ax.set_yticks([]); ax.spines["left"].set_visible(False)
+ax.set_xlim(0, 60); eixo(ax, "x", range(0, 61, 10)); ax.set_xlabel("Idade do carro (anos)")
+ax.set_title("B. Idade dos carros", loc="left")
+# C. % de peões com lesão grave, por idade
+ax = axs[1, 0]
+ordem = ["0-14", "15-64", "65-74", "75 ou mais"]
+ax.bar(range(4), [grave_idade_nacional[k] for k in ordem], color=AZUL, width=0.6)
+for i, k in enumerate(ordem):
+    ax.text(i, grave_idade_nacional[k] + 0.4, f(grave_idade_nacional[k], 1), ha="center", va="bottom")
+ax.set_xticks(range(4)); ax.set_xticklabels(["0-14", "15-64", "65-74", "75+"])
+ax.set_ylim(0, 1.25 * grave_idade_nacional.max()); ax.set_ylabel("%"); ax.set_xlabel("Idade do peão (anos)")
+ax.set_title("C. Peões com lesão grave", loc="left")
+fig.tight_layout(h_pad=1.2, w_pad=1.5)
+nf_carac = figuras.figura(fig, "fig-caracterizacao", "Parque automóvel e atropelamentos. A. Carros de 20 ou mais anos no parque e nos acidentes. B. Idade dos carros envolvidos em acidentes. C. Lesão grave por idade entre os peões atropelados em Portugal nos anos disponíveis.", numero="B3")
+```
+
+```{python}
+#| label: q-parque
+#| anexo: codigo
+q = pd.DataFrame({"Idade do carro (anos)": car_parque.Classe, "% no parque (Eurostat)": [f(v, 1) for v in car_parque.Parque],
+                  "% dos carros em acidentes": [f(v, 1) for v in car_parque.Acidentes], "% dos condutores com lesão grave": [f(v, 1) for v in car_parque.Graves],
+                  "Lesões graves por 100 condutores": [f(v, 1) for v in car_parque.Por100]})
+nq_parque = quadros.quadro(q, 'Distribuição dos automóveis ligeiros de passageiros por idade nos anos comuns às duas fontes. Parque registado em Portugal (Eurostat) e acidentes com vítimas no Continente (ANSR).', numero='B11', align="lrrrr")
+```
+
+## Contagens e taxas por população residente
+
+```{python}
+#| label: q-taxas-passadeiras
+#| anexo: nao
+q = taxas_recentes.sort_values("Taxa", ascending=False).copy()
+visual = pd.DataFrame({"Concelho": q.Municipio, "Casos 2023–24": q.Atropelamentos,
+                       "Residentes médios": q["Residentes médios"].round().astype(int),
+                       "Taxa 2023–24": q.Taxa, "Taxa 2013–19": taxas_historicas.Taxa,
+                       "Obs./esp.": q["Observado / esperado"]}).reindex(q.index)
+quadros.quadro(visual, "Contagens e taxas dos atropelamentos atribuídos a passadeiras do mesmo concelho. "
+               "Taxas por 100 mil pessoa-anos. A última coluna compara a contagem de 2023–2024 com o esperado à taxa dos 21 concelhos.",
+               so_excel="Taxas junto a passadeiras", align="lrrrrr", casas=2, dados_excel=taxas_mun)
+```
+
+```{python}
+#| label: q-taxas-zonas
+#| anexo: nao
+referencias_locais = locais_taxa.drop_duplicates("Municipio").index
+q = zonas_500.loc[referencias_locais].sort_values("Município")
+visual = pd.DataFrame({"Concelho": q["Município"], "Via de referência": q.Via, "Tipo": q.Evidência,
+                       "Casos": q["Casos na envolvente"], "Residentes": q["Residentes em 2021"].round().astype(int),
+                       "Taxa 500 m": q.Taxa, "Taxa 1 km": zonas_1000.Taxa.reindex(q.index)})
+quadros.quadro(visual, "Envolvente de um ponto de referência por concelho. Taxas anuais por 100 mil residentes de 2021. "
+               "O Excel inclui todos os grupos verificados e os dois raios, com os respetivos denominadores.",
+               numero="B12", align="lllrrrr", casas=1,
+               dados_excel=taxas_zonas[taxas_zonas["Raio (m)"].isin([500, 1000])].drop(columns="Local"))
+```
+
+```{python}
+#| label: fig-area-anexo
+#| anexo: nao
+fig = figura_municipios(municipios_p1, caop, AZUL)
+figuras.figura(fig, "fig-area-absoluto", "Área de ligação a passadeiras e concelhos com maior contagem atribuída em 2023–2024.", numero="B4")
+```
+
+## Acidentes com peões em todos os distritos e regiões
+
+```{python}
+#| label: q-taxas-distritos-concelhos
+#| anexo: nao
+d = taxas_distr.sort_values("Território")
+q = d[["Território", "Concelhos", "Em 2023", "Em 2024", "Atropelamentos", "Graves", "Taxa"]].rename(
+    columns={"Território": "Distrito ou região", "Atropelamentos": "Total"})
+quadros.quadro(q, "Todos os distritos do Continente e as regiões autónomas, 2023–2024. Taxa anual por 100 mil residentes. "
+               "A coluna Graves conta acidentes com pelo menos um peão morto ou ferido com gravidade.",
+               numero="B13", align="lrrrrrr", casas=1, dados_excel=d)
+
+m = taxas_pais.sort_values(["Território", "Municipio", "DTMN"]).copy()
+m["Amostra de passadeiras"] = np.where(m.Municipio.isin(area_caop), "Incluído", "Fora da amostra")
+q = m[["Território", "Municipio", "Em 2023", "Em 2024", "Atropelamentos", "Taxa"]].rename(
+    columns={"Território": "Distrito ou região", "Municipio": "Concelho", "Atropelamentos": "Total"})
+q.insert(5, "Residentes médios", (m["Pessoa-anos"] / 2).round().astype(int))
+quadros.quadro(q, "Todos os concelhos portugueses, 2023–2024. Contam-se os acidentes com pelo menos um peão, "
+               "também quando faltam coordenadas. Taxa anual por 100 mil residentes.",
+               so_excel="Concelhos", casas=1, dados_excel=m)
+```
+
+## Distâncias, classificações e verificação no mapa
+
+Os raios respondem a duas perguntas. Primeiro, testámos até que distância faz sentido ligar um acidente à passadeira mais próxima. Depois, contámos os residentes à volta de `{python} len(locais_taxa)` pontos de referência. Os raios pequenos são úteis para a primeira tarefa, mas ficam abaixo da resolução de 100 m da grelha populacional. Para comparar taxas, usámos 500 m e 1 km. Para contar os casos da envolvente, incluímos todas as passadeiras desse raio no concelho. Na lista abaixo, contámos só os acidentes ligados ao grupo identificado.
+
+```{python}
+#| label: q-top-passagens-residentes
+#| anexo: nao
+q = top_grupos[["Via", "Município", "Casos no grupo", "Taxa do grupo", "Taxa do grupo a 1 km"]].copy()
+q.columns = ["Grupo de passadeiras", "Concelho", "Acidentes", "Taxa a 500 m", "Taxa a 1 km"]
+quadros.quadro(q, "Cinco maiores taxas a 500 m entre os grupos verificados. Taxas anuais por 100 mil residentes e acidentes do próprio grupo em 2023–2024.",
+               numero="B14", align="llrrr", dados_excel=top_grupos.reset_index(drop=True))
+```
+
+Consultámos `{python} len(osm_detalhe)` nós na API do OpenStreetMap em 30 de novembro de 2026. Dos `{python} fi(osm_atual.Examinadas.sum())` pontos de travessia do inventário, `{python} fi(osm_atual.Compatíveis.sum())` mantinham nós compatíveis até 5 m do ponto original. A marcação explícita estava registada em `{python} fi(osm_atual.Com_marcação.sum())` desses pontos. A verificação mede o que está cartografado. O estado da pintura, a visibilidade e os tempos semafóricos exigem vistoria.
+
+No histórico dos `{python} len(locais_com_historia)` nós de referência das listas, `{python} int(estado_historia.loc["2023-12-31"])` tinham uma versão compatível no fim de 2023 e `{python} int(estado_historia.loc["2024-12-31"])` no fim de 2024. Esta consulta reconstitui os registos desses nós. Uma data de primeira edição indica quando o elemento entrou no mapa. A data de instalação e a configuração da rede inteira à data dos acidentes continuam por confirmar (Quadro B18).
+
+
+```{python}
+#| label: q-limiares-detalhe
+#| anexo: nao
+q = comparacao_limiares.reset_index()
+visual = q[["Limiar (m)", "Mesmo concelho", "Com duas ruas identificáveis", "Deslocados mín. (%)",
+            "Deslocados máx. (%)", "Rua concordante (%)"]].copy()
+visual.columns = ["Limiar (m)", "No concelho", "Ruas comparáveis", "Deslocados mín. (%)",
+                  "Deslocados máx. (%)", "Rua certa (%)"]
+quadros.quadro(visual, "Teste dos limiares de atribuição e variação da proximidade dos pontos deslocados entre oito direções.",
+               numero="B15", align="rrrrrr", dados_excel=q)
+
+q = resumo_raios.reset_index()
+visual = q[["Raio (m)", "Sem residentes estimados", "Com menos de 10 residentes", "Residentes (mediana)",
+            "Casos do grupo dentro do raio"]].copy()
+visual.columns = ["Raio (m)", "Sem residentes", "Menos de 10", "Mediana de residentes", "Casos no raio"]
+quadros.quadro(visual, "Denominadores nos 48 locais. A última coluna conta acidentes dos grupos verificados dentro de cada raio. "
+               f"Houve {int(resumo_raios.loc[500, 'Casos de todos os grupos verificados'])} acidentes nesses grupos. "
+               "O Excel contém os 48 locais nos seis raios.",
+               numero="B16", align="rrrrr", dados_excel=taxas_zonas.drop(columns="Local"))
+```
+
+```{python}
+#| label: q-top-cidades-e-osm
+#| anexo: nao
+d = top_cidades.join(locais_taxa[["X", "Y", "id"]])
+d["Coordenadas"] = coordenadas(d.X, d.Y)
+d["Mapa OSM"] = d.id.map(lambda i: f"https://www.openstreetmap.org/node/{i}")
+q = d[["Município", "Via", "Coordenadas", "Casos no grupo", "Taxa do grupo", "Taxa do grupo a 1 km"]].copy()
+q.columns = ["Concelho", "Via", "Coordenadas", "Casos", "Taxa 500 m", "Taxa 1 km"]
+d = d.join(contagem_por_limiar[[10, 20, 50, 100]].rename(columns=lambda i: f"Casos até {i} m"))
+quadros.quadro(q, "Lisboa e Porto. Grupos nas três primeiras posições por contagem ou taxa a 500 m, incluindo os empates. "
+               "Os casos usam o limiar de ligação de 20 m. As taxas anuais são por 100 mil residentes.",
+               numero="B17", align="lllrrr", dados_excel=d.drop(columns=["X", "Y", "id"]).reset_index(drop=True))
+
+```
+
+```{python}
+#| label: q-historico-osm
+#| anexo: nao
+hist = osm_historia.pivot(index="Local", columns="Data de referência", values="Compatível")
+q_osm = locais_com_historia[["Municipio", "via_nome", "id"]].join(osm_atual).join(hist)
+ids = q_osm.id.astype(str)
+q_osm["Mapa OSM"] = ids.map(lambda i: f"https://www.openstreetmap.org/node/{i}")
+q_osm["Nó de referência"] = ids
+visita = lista_visita.Ordem.reindex(q_osm.index)
+q_osm["Visita"] = visita.map(lambda n: int(n) if pd.notna(n) else np.nan)
+posicao = nos_osm.set_index("id").reindex(ids)
+q_osm["Coordenadas atuais"] = [
+    f"{f(lat, 5)} / {f(lon, 5)}" if pd.notna(lat) and pd.notna(lon) else ""
+    for lat, lon in zip(posicao.lat_atual, posicao.lon_atual)
+]
+q = q_osm[["Municipio", "via_nome", "Compatíveis", "Examinadas", "2023-12-31", "2024-12-31"]].copy()
+q.columns = ["Concelho", "Via", "Pontos válidos", "Pontos vistos", "Fim de 2023", "Fim de 2024"]
+q["Via"] = [f"{via} (visita {int(n)})" if pd.notna(n) else via for via, n in zip(q.Via, visita)]
+for coluna in ["Fim de 2023", "Fim de 2024"]:
+    q[coluna] = np.where(q[coluna], "Sim", "Não")
+quadros.quadro(q, "Histórico dos nós de referência no OpenStreetMap. O número entre parênteses remete para a primeira ronda de vistorias.",
+               numero="B18", align="llrrrr", dados_excel=q_osm.drop(columns="id").reset_index(drop=True))
+
+```
+
+Na Estrada de Benfica, a **visita 3** corresponde ao nó OSM 12825657064 (38,75027° N e 9,19625° O), com duas passadeiras no grupo. A outra linha corresponde ao nó 6203457154 (38,75058° N e 9,19761° O), com quatro.
+
+```{python}
+#| label: q-osm-atual
+#| anexo: nao
+q_osm = locais_taxa[["Municipio", "via_nome", "Evidência"]].join(osm_atual)
+q = q_osm.groupby("Evidência").agg(Grupos=("via_nome", "size"), Examinadas=("Examinadas", "sum"),
+    Compatíveis=("Compatíveis", "sum"), Marcadas=("Com_marcação", "sum"), Semaforizadas=("Com_semáforo", "sum")).reset_index()
+quadros.quadro(q, "Resultado da consulta atual nos 48 grupos. O Excel discrimina todos os pontos e a sua sinalização cartografada.",
+               so_excel="Consulta atual OSM", align="lrrrrr", dados_excel=q_osm.reset_index(drop=True))
+```
+
+```{python}
+#| label: q-ordenacoes-eb
+#| anexo: nao
+selecao = sorted(set(o_eb[:20]) | set(o_excesso[:20]) | {int(rep_eb.name)})
+d = pa.iloc[selecao][["Municipio", "via_nome", "n_atrop", "Esperado", "EB", "Excesso_EB", "Lugar_EB", "Lugar_excesso_EB"]]
+d = d.sort_values("Lugar_EB")
+q = d[d.Lugar_EB.le(5) | d.Lugar_excesso_EB.le(5) | (d.index == rep_eb.name)]
+q = q[["via_nome", "n_atrop", "Esperado", "EB", "Excesso_EB", "Lugar_EB", "Lugar_excesso_EB"]].copy()
+q.columns = ["Via", "Observados", "Esperados", "Carga EB", "Excesso EB", "Lugar carga", "Lugar excesso"]
+quadros.quadro(q, "Bayes empírico. Primeiras cinco passadeiras em cada ordenação e o exemplo da Avenida da República. "
+               "O Excel inclui as primeiras 20 posições de ambas as listas.",
+               numero="B19", align="lrrrrrr", casas=2, dados_excel=d.reset_index(drop=True))
+```
+
+Na lista de Bayes empírico baseada em 2013–2019, **`{python} int((top.n_2324 == 0).sum())` das 30 primeiras passadeiras** ficaram sem ocorrências em 2023–2024. A lacuna de 2020 a 2022 atravessa a pandemia. A série oficial a 30 dias mostra uma queda da sinistralidade em 2020 e uma recuperação nos anos seguintes. Alterações na circulação, na rede e no próprio mapa são explicações possíveis para a mudança na lista. A lacuna impede seguir a mudança ano a ano. A triagem dá, por isso, peso à recorrência recente.
+
+Ordenámos também pelo **excesso ajustado**, a diferença entre a estimativa de Bayes empírico e a contagem esperada para passadeiras semelhantes. A primeira ordenação procura maior carga estimada de acidentes. A segunda procura desvios da referência. As primeiras 20 posições têm `{python} listas_EB_comum` passadeiras em comum. Na Avenida da República, em Lisboa, a passadeira com `{python} int(rep_eb.n_atrop)` casos e `{python} f(rep_eb.Esperado, 2)` esperados ficou na posição `{python} int(rep_eb.Lugar_EB)` por carga e na posição `{python} int(rep_eb.Lugar_excesso_EB)` por excesso. Um valor esperado muito baixo pode refletir características incompletas no mapa. O Quadro B19 mostra as duas ordenações.
+
+## Imagens aéreas dos locais prioritários
+
+```{python}
+#| label: q-ortofotos
+#| anexo: nao
+fig, ax = plt.subplots(figsize=(5.8, 7.4), layout="constrained")
+ax.imshow(plt.imread(pasta_cruzamentos / "ortos_contacto.jpg"))
+ax.set_axis_off()
+figuras.figura(fig, "fig-ortos-dgt", "Primeiros locais a visitar em Lisboa, em imagens de 2015, 2018 e 2023. O círculo indica o ponto aproximado de referência. Fonte: DGT e serviço OrtoSat 2023 do Município de Lisboa.", numero="B5")
+```
+
+```{python}
+#| label: q-diagnosticos-agregados
+#| anexo: nao
+q = erros_locais[erros_locais["Graves fora do top 20"].gt(0)].sort_values(["Modelo", "Graves fora do top 20"], ascending=[True, False])
+q = q.groupby("Modelo", sort=False).head(5).copy()
+q["Graves fora do top 20"] = q["Graves fora do top 20"].map(fn)
+quadros.quadro(q, "Concelhos com mais casos graves de 2024 fora das primeiras 20 visitas de cada modelo.", so_excel="Graves fora por concelho", align="llr", dados_excel=erros_locais)
+quadros.quadro(ganhos_locais, "Cobertura acumulada por número de visitas, em 2024.", so_excel="Ganhos por visita")
+quadros.quadro(imp_locais, "Redução da precisão média por permutação de atributos, em 2024.", so_excel="Importância por local", casas=4)
+q = pa.loc[pa.n_atrop.ge(3), ["Tipo", "Paragem", "Escola"]].value_counts(sort=True).rename("Passadeiras").reset_index()
+quadros.quadro(q, "Passadeiras com pelo menos três atropelamentos segundo o tipo de sinalização e a proximidade de uma paragem e de uma escola.", so_excel="Contexto das travessias")
+```
+
+```{python}
+#| label: grava-quadros
+#| anexo: tudo
+quadros.grava_excel("Parte2_PeoesCarros_quadros.json",
+    titulo="Quadros do relatório de sinistralidade rodoviária do Grupo 20",
+    notas=["Cada quadro está numa folha. Os resultados da avaliação anual incluem 2023 e 2024.",
+           "Os intervalos de confiança são apresentados como texto nas colunas em que aparecem junto da estimativa.",
+           "O ficheiro contém resultados agregados."],
+    fonte="Fonte: relatório do Grupo 20, com dados da ANSR, INE, OpenStreetMap, CAOP2025, JRC, Eurostat, DGT, GTFS dos operadores e Open-Meteo.")
+```
+
+<!-- resumo-inicio -->
+
+# Resumo executivo
+
+| `{python} fi(num_pais)` | `{python} f(conc_3["pct_passadeiras"],1)`% / `{python} f(conc_3["pct_atropelamentos"],1)`% | +`{python} f(risco_global["Diferença (p.p.)"],2)` p.p. |
+|:---:|:---:|:---:|
+| Acidentes com peões em 2023–2024 | Passadeiras e casos atribuídos nos nove anos disponíveis | Diferença de lesão grave no carro mais antigo |
+
+Em 2024, a ANSR contou 595 mortos e 2.455 feridos graves a 30 dias em Portugal Continental. Usámos os registos de 2010 a 2019 e de 2023 a 2024 para estudar onde concentrar as vistorias a passadeiras e o que acontece a quem conduz o carro mais antigo numa colisão.
+
+Na análise junto a passadeiras nos 21 concelhos com maior concordância cartográfica, Lisboa contou mais atropelamentos do que o Porto, embora o Porto ficasse à frente por residente. Para escolher as primeiras visitas, demos prioridade à gravidade e à repetição dos acidentes. A Avenida Dom João II, a Rua Morais Soares, a Estrada de Benfica e a Avenida das Forças Armadas tiveram, cada uma, três casos em dois anos e um caso grave. As contagens de peões e do trânsito são necessárias para distinguir maior movimento de maior risco por travessia. A comparação com mapas históricos mostrou que a versão do mapa altera parte das ligações.
+
+Quando comparamos os dois condutores da mesma colisão, a lesão grave atingiu 1,55% dos condutores no carro mais antigo e 0,76% no mais recente. A massa dos veículos e a força do impacto ajudariam a explicar essa diferença. Nos atropelamentos com um ligeiro de passageiros registado, dez anos adicionais de idade do carro estiveram associados a uma diferença ajustada de `{python} f(marg_pe['diferenca'],2)` pontos percentuais na gravidade da lesão do peão. O intervalo para os dois anos recentes inclui ausência de associação.
+
+<!-- resumo-fim -->

@@ -1,0 +1,2 @@
+Eurostat road_eqs_carage: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/road_eqs_carage?format=JSON&geo=PT&unit=NR&lang=EN | descarregado a 2026-11-22
+CAOP2025 municípios (DGT): https://ogcapi.dgterritorio.gov.pt/collections/municipios/items?f=json&limit=100 (três páginas) | descarregado a 2026-11-22

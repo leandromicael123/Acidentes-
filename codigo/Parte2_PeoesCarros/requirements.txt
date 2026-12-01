@@ -1,0 +1,26 @@
+# Versões usadas na avaliação temporal (Python 3.12).
+numpy==2.2.3
+pandas==2.2.3
+python-calamine==0.10.0
+scipy==1.15.2
+statsmodels==0.14.6
+scikit-learn==1.6.1
+geopandas==1.1.1
+pyogrio==0.11.1
+pyproj==3.7.2
+shapely==2.1.2
+matplotlib==3.10.1
+networkx==3.4.2
+pyarrow==20.0.0
+pvlib==0.16.1
+tzdata>=2024.1
+threadpoolctl==3.5.0
+catboost==1.2.10
+xgboost==3.4.1
+# Paginação, PDF e quadros Excel.
+python-docx==1.1.2
+pypdf==7.2.0
+lxml==5.3.1
+openpyxl==3.1.5
+# Extração opcional de um novo mapa.
+osmium==4.3.2
