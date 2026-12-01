@@ -40,10 +40,10 @@ from diagnosticos_modelos import figura_ganhos
 import atropelante
 import contexto_urbano
 import rede_historica
-pasta_cruzamentos = Path(os.environ.get("PACD_CRUZAMENTOS", "../../dados_publicos_novos"))
+pasta_cruzamentos = Path(os.environ.get("PACD_CRUZAMENTOS", "../../dados"))
 from auditoria_espacial import (RAIOS_POPULACAO, audita_historico_osm, audita_nos_osm,
                                classifica_grupos, compara_distancias, resume_raios)
-pasta_publicos = Path(os.environ.get("PACD_PUBLICOS", "dados_externos"))
+pasta_publicos = Path(os.environ.get("PACD_PUBLICOS", "../../dados/cartografia_base"))
 pasta_resultados = Path(os.environ.get("PACD_RESULTADOS", "../../resultados_temporais"))
 pasta_diagnosticos = Path(os.environ.get("PACD_DIAGNOSTICOS", pasta_resultados))
 # números dos quadros do anexo B, para o texto os poder referir antes de eles aparecerem, e número de decisões do anexo A
@@ -1149,18 +1149,18 @@ universo_rede["Momento"] = pd.to_datetime(universo_rede["Id.Acidente"].map(acid.
 universo_rede["Data"] = universo_rede.Momento.dt.normalize()
 universo_rede["Hora_min"] = universo_rede.Momento.dt.hour * 60 + universo_rede.Momento.dt.minute
 universo_rede["d_pas"] = vizinho(trav[["X", "Y"]].to_numpy(), universo_rede[["X", "Y"]].to_numpy())[0]
-hist_anos = rede_historica.testa_anos(universo_rede, pasta_cruzamentos)
+hist_anos = rede_historica.testa_anos(universo_rede, pasta_cruzamentos / "osm")
 qa = hist_anos.set_index("Ano")
-historico_locais = rede_historica.cruza_locais(lista_visita, universo_rede, pasta_cruzamentos)
-q_rede, mapas_rede = rede_historica.avalia_rede(universo_rede, pasta_cruzamentos)
+historico_locais = rede_historica.cruza_locais(lista_visita, universo_rede, pasta_cruzamentos / "osm")
+q_rede, mapas_rede = rede_historica.avalia_rede(universo_rede, pasta_cruzamentos / "osm")
 q_moran = q_rede.set_index("Concelho")
-q_sol = contexto_urbano.sol(universo_rede, pasta_cruzamentos)
-q_chuva, rr_chuva = contexto_urbano.analisa_chuva(universo_rede, pasta_cruzamentos)
-rr_hora = contexto_urbano.chuva_horaria(universo_rede, pasta_cruzamentos)
-q_idosos, liga_idosos = contexto_urbano.demografia_fina(universo_rede, pasta_cruzamentos)
+q_sol = contexto_urbano.sol(universo_rede, pasta_cruzamentos / "osm")
+q_chuva, rr_chuva = contexto_urbano.analisa_chuva(universo_rede, pasta_cruzamentos / "meteorologia")
+rr_hora = contexto_urbano.chuva_horaria(universo_rede, pasta_cruzamentos / "meteorologia")
+q_idosos, liga_idosos = contexto_urbano.demografia_fina(universo_rede, pasta_cruzamentos / "ine")
 por_idosos = q_idosos.set_index("Grupo")
-q_gtfs = pd.read_csv(pasta_cruzamentos / "servico_gtfs.csv")
-q_contadores = pd.read_csv(pasta_cruzamentos / "contadores_lisboa.csv")
+q_gtfs = pd.read_csv(pasta_cruzamentos / "transportes" / "servico_gtfs.csv")
+q_contadores = pd.read_csv(pasta_cruzamentos / "trafego" / "contadores_lisboa.csv")
 cont_forcas = q_contadores.set_index("Via").loc["Avenida das Forças Armadas"]
 for q, legenda, folha in [
     (hist_anos, "Concordância a 20 m usando a mesma amostra de pontos com mapas de janeiro de cada ano e mapa atual.", "OSM por ano"),
@@ -1512,7 +1512,7 @@ quadros.quadro(q2_coortes.groupby("Coorte").Grave.agg(Condutores="size", Graves=
                "Distribuição por primeira matrícula na amostra discordante usada na comparação.", so_excel="Amostra por coorte")
 quadros.quadro(coortes.reset_index(), "Logística condicional com idade contínua e duas categorias de matrícula.",
                so_excel="Associação por coorte")
-massa_eea = pd.read_csv(pasta_cruzamentos / "massa_novos_eea.csv")
+massa_eea = pd.read_csv(pasta_cruzamentos / "veiculos" / "massa_novos_eea.csv")
 massa_matricula = massa_eea.set_index("Ano")["Massa média (kg)"]
 qm = q2.assign(Massa100=(q2.Ano_matricula.map(massa_matricula)-1300)/100)
 par_com_massa = (qm.Passageiros & qm.Massa100.notna()).groupby(qm["Id.Acidente"]).transform("all")
@@ -1526,7 +1526,7 @@ or_idade_massa = m_massa_media.set_index("Termo").loc["Idade10"]
 or_idade_restrita = m_idade_amostra.set_index("Termo").loc["Idade10", "OR"]
 quadros.quadro(massa_eea, "Massa média dos ligeiros novos matriculados em Portugal, em kg.", so_excel="Massa por matrícula EEA")
 quadros.quadro(m_alvo, "Idade e massa média por coorte nos mesmos pares, ajustadas por sexo e escalão etário do condutor.", so_excel="Sensibilidade massa média")
-poder = pd.read_csv(pasta_cruzamentos / "poder_compra_ine.csv")
+poder = pd.read_csv(pasta_cruzamentos / "ine" / "poder_compra_ine.csv")
 poder = poder[~poder.Concelho.duplicated(keep=False)].set_index("Concelho")["Índice"]
 indice_local = acid.set_index("Id.Acidente").Concelho.map(nome_caop).map(poder)
 poder_q2 = q2.assign(Indice=q2["Id.Acidente"].map(indice_local)).dropna(subset=["Indice"]).copy()
@@ -2300,7 +2300,7 @@ Ordenámos também pelo **excesso ajustado**, a diferença entre a estimativa de
 #| label: q-ortofotos
 #| anexo: nao
 fig, ax = plt.subplots(figsize=(5.8, 7.4), layout="constrained")
-ax.imshow(plt.imread(pasta_cruzamentos / "ortos_contacto.jpg"))
+ax.imshow(plt.imread(pasta_cruzamentos / "imagens" / "ortos_contacto.jpg"))
 ax.set_axis_off()
 figuras.figura(fig, "fig-ortos-dgt", "Primeiros locais a visitar em Lisboa, em imagens de 2015, 2018 e 2023. O círculo indica o ponto aproximado de referência. Fonte: DGT e serviço OrtoSat 2023 do Município de Lisboa.", numero="B5")
 ```

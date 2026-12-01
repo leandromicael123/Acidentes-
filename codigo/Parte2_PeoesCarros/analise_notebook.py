@@ -21,7 +21,16 @@ class AnaliseSinistralidade:
 
     def fonte_publica(self, nome):
         """Lê um dos cruzamentos públicos preparados para o relatório."""
-        return pd.read_csv(self.revisao / "dados_publicos_novos" / nome)
+        return pd.read_csv(
+            self.revisao
+            / "dados"
+            / {
+                "servico_gtfs.csv": "transportes",
+                "contadores_lisboa.csv": "trafego",
+                "massa_novos_eea.csv": "veiculos",
+            }[nome]
+            / nome
+        )
 
     def preparar_ansr(self, pasta_dados):
         """Prepara os boletins sem gravar uma cópia em cache."""

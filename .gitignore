@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+*.pkl
+codigo/Parte2_PeoesCarros/dados/
+codigo/Parte2_PeoesCarros/figuras/
+codigo/ferramentas/

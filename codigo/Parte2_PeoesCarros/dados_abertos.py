@@ -1,5 +1,5 @@
 """dados_abertos.py: descarrega os dados públicos usados no relatório (além do OpenStreetMap, que vem do osm_extrai.py)
-e grava-os em dados_externos/. Corre-se uma vez, antes do relatório; os resultados podem mudar se as entidades
+e grava-os em dados/cartografia_base/. Corre-se uma vez, antes do relatório; os resultados podem mudar se as entidades
 atualizarem os dados.
   1. Eurostat, road_eqs_carage: automóveis ligeiros de passageiros por idade, Portugal (pergunta 2)
   2. CAOP2025 (Direção-Geral do Território): limites dos 278 municípios do Continente, para saber em que concelho fica
@@ -18,7 +18,7 @@ import urllib.request
 import geopandas as gpd
 import pandas as pd
 
-PASTA = sys.argv[1] if len(sys.argv) > 1 else "dados_externos"
+PASTA = sys.argv[1] if len(sys.argv) > 1 else "../../dados/cartografia_base"
 URL_EU = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/road_eqs_carage?format=JSON&geo=PT&unit=NR&lang=EN"
 URL_CAOP = "https://ogcapi.dgterritorio.gov.pt/collections/municipios/items?f=json&limit=100&offset="
 
