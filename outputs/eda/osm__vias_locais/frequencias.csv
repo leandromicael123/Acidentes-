@@ -1,0 +1,36 @@
+﻿dataset,variavel,categoria,contagem,pct_validos
+osm__vias_locais,local,24726,75,38.46153846153846
+osm__vias_locais,local,34542,57,29.23076923076923
+osm__vias_locais,local,24424,51,26.153846153846153
+osm__vias_locais,local,100120,12,6.153846153846154
+osm__vias_locais,tipo,footway,104,53.333333333333336
+osm__vias_locais,tipo,secondary,37,18.974358974358974
+osm__vias_locais,tipo,residential,29,14.871794871794872
+osm__vias_locais,tipo,primary,14,7.17948717948718
+osm__vias_locais,tipo,steps,5,2.5641025641025643
+osm__vias_locais,tipo,service,4,2.051282051282051
+osm__vias_locais,tipo,tertiary,1,0.5128205128205128
+osm__vias_locais,tipo,living_street,1,0.5128205128205128
+osm__vias_locais,rua,,126,64.61538461538461
+osm__vias_locais,rua,Avenida Dom João II,17,8.717948717948717
+osm__vias_locais,rua,Rua Morais Soares,9,4.615384615384615
+osm__vias_locais,rua,Avenida Almirante Reis,8,4.102564102564102
+osm__vias_locais,rua,Avenida das Forças Armadas,6,3.076923076923077
+osm__vias_locais,rua,Avenida 5 de Outubro,6,3.076923076923077
+osm__vias_locais,rua,Rua Actor António Cardoso,3,1.5384615384615385
+osm__vias_locais,rua,Praça do Chile,3,1.5384615384615385
+osm__vias_locais,rua,Rua Francisco Sanches,2,1.0256410256410255
+osm__vias_locais,rua,Rua António Pereira Carrilho,2,1.0256410256410255
+osm__vias_locais,rua,Avenida Aquilino Ribeiro Machado,1,0.5128205128205128
+osm__vias_locais,rua,Avenida do Pacífico,1,0.5128205128205128
+osm__vias_locais,rua,Avenida de Berlim,1,0.5128205128205128
+osm__vias_locais,rua,Avenida do Índico,1,0.5128205128205128
+osm__vias_locais,rua,Rua Carlos Mardel,1,0.5128205128205128
+osm__vias_locais,rua,Rua Fernanda Botelho,1,0.5128205128205128
+osm__vias_locais,rua,Rua José Falcão,1,0.5128205128205128
+osm__vias_locais,rua,Rua Doutor José Baptista de Sousa,1,0.5128205128205128
+osm__vias_locais,rua,Rua Professor Santos Lucas,1,0.5128205128205128
+osm__vias_locais,rua,Rua José Simões,1,0.5128205128205128
+osm__vias_locais,rua,Estrada de Benfica,1,0.5128205128205128
+osm__vias_locais,rua,Rua Helena Félix,1,0.5128205128205128
+osm__vias_locais,rua,Campo Grande,1,0.5128205128205128

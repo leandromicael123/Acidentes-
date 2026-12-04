@@ -273,7 +273,7 @@ def main():
         "--mapa-2024", type=Path, default=raiz / "dados/osm_2024_atributos"
     )
     parser.add_argument(
-        "--saida", type=Path, default=raiz / "resultados_temporais/validacao"
+        "--saida", type=Path, default=raiz / "outputs/validacao"
     )
     parser.add_argument(
         "--etapa", choices=("ajustes", "cartografia", "todas"), default="todas"

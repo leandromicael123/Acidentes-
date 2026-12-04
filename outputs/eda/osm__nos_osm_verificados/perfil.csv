@@ -1,0 +1,13 @@
+﻿dataset,variavel,tipo,registos,validos,omissos,omissos_pct,distintos,media,desvio_padrao,minimo,p25,mediana,p75,maximo
+osm__nos_osm_verificados,id,int64,148,148,0,0.0,148,5074271334.601352,3803258763.9649334,33213894.0,2485736715.75,3946347432.5,7697132616.5,14313402476.0
+osm__nos_osm_verificados,Consulta,object,148,148,0,0.0,1,,,,,,,
+osm__nos_osm_verificados,Resposta,object,148,148,0,0.0,1,,,,,,,
+osm__nos_osm_verificados,lat_atual,float64,148,148,0,0.0,148,39.25488919256757,0.9896943058906091,37.0263174,38.725895025,38.74785525,39.603639724999994,41.5397674
+osm__nos_osm_verificados,lon_atual,float64,148,148,0,0.0,148,-8.94764301216216,0.3576450949645799,-9.3516822,-9.14975995,-9.13516105,-8.720704475,-7.5021276
+osm__nos_osm_verificados,versao,int64,148,148,0,0.0,16,6.668918918918919,3.816164177206576,1.0,4.0,6.0,9.0,21.0
+osm__nos_osm_verificados,data_versao,object,148,148,0,0.0,87,,,,,,,
+osm__nos_osm_verificados,highway,object,148,148,0,0.0,3,,,,,,,
+osm__nos_osm_verificados,railway,float64,148,0,148,100.0,0,,,,,,,
+osm__nos_osm_verificados,crossing,object,148,138,10,6.756756756756757,4,,,,,,,
+osm__nos_osm_verificados,crossing_markings,object,148,69,79,53.37837837837838,3,,,,,,,
+osm__nos_osm_verificados,crossing_signals,object,148,6,142,95.94594594594595,1,,,,,,,

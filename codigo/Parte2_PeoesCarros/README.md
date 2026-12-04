@@ -10,7 +10,7 @@ Abra `Analise_Peoes_Carros.ipynb` nesta pasta para percorrer a análise. Instale
 
 - `eda_csv.py` exporta um perfil e uma tabela de frequências por fonte. `exportacao_analise.py` regista os ajustes e testes numa execução do relatório. `resultados_csv.py` junta as saídas da avaliação temporal e da validação de sensibilidade.
 - `estilo_graficos.py` define a identidade das figuras. `atlas_graficos.py` reúne os PNG e as legendas do documento renderizado num PDF com marcadores.
-- Ao executar `relatorio.py`, o relatório publica automaticamente os PNG em `resultados_temporais/graficos/png/` e mantém as cópias de trabalho necessárias para compor o documento.
+- Ao executar `relatorio.py`, os PNG ficam em `outputs/graficos/png/` e o Word, o Markdown renderizado e o JSON dos quadros em `outputs/relatorios/`.
 
 ## Reproduzir as exportações
 
@@ -18,11 +18,11 @@ Na raiz do repositório, com as dependências instaladas e os ficheiros ANSR na 
 
 ```powershell
 $codigo = 'codigo/Parte2_PeoesCarros'
-$env:PACD_EXPORTACAO = Join-Path (Get-Location) 'resultados_temporais/analise'
+$env:PACD_EXPORTACAO = Join-Path (Get-Location) 'outputs/analise'
 python "$codigo/eda_csv.py" --ansr "$codigo/dados"
 python "$codigo/relatorio.py" "$codigo/Parte2_PeoesCarros.qmd"
-python "$codigo/resultados_csv.py" --resultados resultados_temporais --saida $env:PACD_EXPORTACAO
-python "$codigo/atlas_graficos.py" "$codigo/Parte2_PeoesCarros.md" 'resultados_temporais/graficos/figuras.pdf'
+python "$codigo/resultados_csv.py" --resultados outputs --saida $env:PACD_EXPORTACAO
+python "$codigo/atlas_graficos.py" 'outputs/relatorios/Parte2_PeoesCarros.md' 'outputs/graficos/figuras.pdf'
 ```
 
-Consulte o [índice de resultados](../../resultados_temporais/README.md) e a [descrição dos CSV de validação](../../resultados_temporais/validacao/README.md).
+Consulte o [índice de resultados](../../outputs/README.md) e a [descrição dos CSV de validação](../../outputs/validacao/README.md).

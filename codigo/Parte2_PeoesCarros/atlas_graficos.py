@@ -12,7 +12,7 @@ from reportlab.pdfgen.canvas import Canvas
 
 from estilo_graficos import AZUL_ISCTE, GRELHA, TEXTO
 
-IMAGEM = re.compile(r"!\[(Figura (?:B)?\d+\. [^\]\n]+)\]\((figuras/[^)]+\.png)\)")
+IMAGEM = re.compile(r"!\[(Figura (?:B)?\d+\. [^\]\n]+)\]\(([^)]+\.png)\)")
 
 
 def cria_atlas(documento, saida):

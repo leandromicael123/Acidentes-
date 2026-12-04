@@ -27,7 +27,7 @@ FOLHAS_2023 = {
     "passageiros": "30dias_psg",
     "peoes": "30dias_peao",
 }
-FICHEIRO = "dados_preparados.pkl"
+FICHEIRO = Path(__file__).resolve().parents[2] / "outputs/cache/dados_preparados.pkl"
 
 # 2010-2014: Relatório anual 2018, quadro «1. Acidentes e vítimas: 2010-2018», p. 5; 2015-2024: Relatório anual 2024,
 # Quadro III.2, p. 64. Acid_graves = acidentes com mortos + acidentes com feridos graves.
@@ -633,6 +633,7 @@ def carrega(pasta_dados="dados", ficheiro=FICHEIRO):
         if cache.get("fontes") == chave:
             return cache["dados"]
     dados = prepara(pasta_dados)
+    ficheiro.parent.mkdir(parents=True, exist_ok=True)
     temporario = NamedTemporaryFile(dir=ficheiro.parent, delete=False)
     try:
         with temporario:

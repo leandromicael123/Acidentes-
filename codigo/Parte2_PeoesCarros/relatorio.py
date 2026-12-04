@@ -1,7 +1,7 @@
 """relatorio.py: gera o relatório em Word a partir do Parte2_PeoesCarros.qmd (texto com blocos de código em Python).
 
 Uso, na pasta do relatório:   python relatorio.py Parte2_PeoesCarros.qmd
-Saídas: Parte2_PeoesCarros.docx, as figuras (pasta figuras/) e Parte2_PeoesCarros_quadros.json (quadros para o Excel).
+Saídas em outputs/relatorios: Word, Markdown e JSON dos quadros. Figuras em outputs/graficos/png.
 
 Faz o que o knitr faz num R Markdown. Corre os blocos ```{python} pela ordem em que aparecem, todos no mesmo ambiente,
 e troca cada `{python} expressão` do texto pelo seu valor, calculado depois dos blocos que estão antes dela.
@@ -25,6 +25,7 @@ import shutil
 import subprocess
 import sys
 import warnings
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -115,12 +116,17 @@ def corre_todos(qmd, ns):
 
 def gera(qmd):
     pasta, ficheiro = os.path.split(os.path.abspath(qmd))
-    os.chdir(pasta)
+    fonte = Path(qmd).resolve().read_text(encoding="utf-8")
+    raiz = Path(__file__).resolve().parents[2]
+    saida = Path(os.environ.get("PACD_RESULTADOS", raiz / "outputs")).resolve()
+    os.environ["PACD_RESULTADOS"] = str(saida)
+    documentos = saida / "relatorios"
+    documentos.mkdir(parents=True, exist_ok=True)
+    os.chdir(documentos)
     sys.path.insert(
         0, pasta
     )  # o metodos.py e o preparacao.py estão na pasta do relatório
     base = os.path.splitext(ficheiro)[0]
-    fonte = open(ficheiro, encoding="utf-8").read()
     inclui_anexo = "<!-- anexo-c -->" in fonte
     pd.set_option(
         "display.width",
@@ -171,7 +177,7 @@ def gera(qmd):
         md = md.replace("<!-- resumo-aqui -->", resumo, 1)
     if inclui_anexo:
         fontes = "".join(
-            f"\n\n**{p}**\n\n```python\n{open(p, encoding='utf-8').read().rstrip()}\n```\n"
+            f"\n\n**{p}**\n\n```python\n{Path(pasta, p).read_text(encoding='utf-8').rstrip()}\n```\n"
             for p in FONTES_NO_FIM
         )
         md = md.replace("<!-- anexo-c -->", "".join(anexo) + fontes, 1)
@@ -203,7 +209,7 @@ def gera(qmd):
         ],
         check=True,
     )
-    print("saída:", os.path.join(pasta, base + ".docx"))
+    print("saída:", str(documentos / (base + ".docx")))
     print("N.º de avisos:", len(avisos))
     for a in sorted(set(avisos)):
         print("  ", a[:200])

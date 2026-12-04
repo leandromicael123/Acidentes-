@@ -141,7 +141,9 @@ def main():
         required=True,
         help="Códigos DTMN dos concelhos da análise espacial.",
     )
-    ag.add_argument("--saida", type=Path, default=Path(__file__).parent)
+    ag.add_argument(
+        "--saida", type=Path, default=Path(__file__).resolve().parents[2] / "dados/ine"
+    )
     ag.add_argument(
         "--series-json",
         type=Path,

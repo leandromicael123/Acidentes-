@@ -25,6 +25,7 @@ import matplotlib.pyplot as plt      # figuras
 import geopandas as gpd              # limites dos concelhos (CAOP2025) e concelho de cada passadeira
 from scipy import stats              # distribuição de Poisson, teste do qui-quadrado e correlações de Pearson e de Spearman
 from metodos import *
+import metodos
 from estilo_graficos import (
     aplica_estilo, AZUL_ISCTE as AZUL, TURQUESA,
     AZUL_CLARO, TURQUESA_CLARO as ROSA, CINZA, DENSIDADE, RISCO,
@@ -32,9 +33,11 @@ from estilo_graficos import (
 from exportacao_analise import ExportacaoAnalise, regista_teste
 
 aplica_estilo()
-pasta_exportacao = os.environ.get("PACD_EXPORTACAO")
+raiz_projeto = Path(metodos.__file__).resolve().parents[2]
+pasta_resultados = Path(os.environ.get("PACD_RESULTADOS", raiz_projeto / "outputs"))
+pasta_exportacao = os.environ.get("PACD_EXPORTACAO", pasta_resultados / "analise")
 auditoria = ExportacaoAnalise() if pasta_exportacao else None
-quadros, figuras = Quadros(), Figuras("figuras")
+quadros, figuras = Quadros(), Figuras(os.path.relpath(pasta_resultados / "graficos/png", Path.cwd()))
 from dados_modelos import (NA_PASSADEIRA, CARAC_PASSADEIRAS, nomes_municipios,
                           mapa_passadeiras, caracteristicas_passadeiras, sim_nao,
                           colisao_dois_condutores)
@@ -52,11 +55,10 @@ from sensibilidade import (
     ligeiros_com_idade, pares_elegiveis,
 )
 from validacao_metodologica import figura_dag
-pasta_cruzamentos = Path(os.environ.get("PACD_CRUZAMENTOS", "../../dados"))
+pasta_cruzamentos = Path(os.environ.get("PACD_CRUZAMENTOS", raiz_projeto / "dados"))
 from auditoria_espacial import (RAIOS_POPULACAO, audita_historico_osm, audita_nos_osm,
                                classifica_grupos, compara_distancias, resume_raios)
-pasta_publicos = Path(os.environ.get("PACD_PUBLICOS", "../../dados/cartografia_base"))
-pasta_resultados = Path(os.environ.get("PACD_RESULTADOS", "../../resultados_temporais"))
+pasta_publicos = Path(os.environ.get("PACD_PUBLICOS", raiz_projeto / "dados/cartografia_base"))
 pasta_validacao = pasta_resultados / "validacao"
 pasta_diagnosticos = Path(os.environ.get("PACD_DIAGNOSTICOS", pasta_resultados))
 # números dos quadros do anexo B, para o texto os poder referir antes de eles aparecerem, e número de decisões do anexo A
@@ -68,7 +70,7 @@ NQB = {"omissos": "B1", "paragens": "B2", "escolas": "B3", "zonas": "B4", "gravi
 # Leitura dos 12 ficheiros, validação, limpeza e integração (preparacao.py). Os objetos ficam em
 # dados_preparados.pkl, que se refaz sozinho quando os ficheiros Excel ou o preparacao.py mudam
 import preparacao
-globals().update(preparacao.carrega(os.environ.get("PACD_ANSR", "dados"),
+globals().update(preparacao.carrega(os.environ.get("PACD_ANSR", raiz_projeto / "codigo/Parte2_PeoesCarros/dados"),
                                      os.environ.get("PACD_CACHE", preparacao.FICHEIRO)))
 dimensoes
 {"acidentes_continente": len(acid), "condutores": len(cond), "peoes": len(pe), "acidentes_das_ilhas": n_ilhas}
@@ -508,7 +510,7 @@ locais_sensiveis_15 = lista_visita.loc[~lista_visita["Confirmado a 15 m"], "via_
 
 ```{python}
 #| label: p1-populacao
-pasta_populacao = Path(populacao.__file__).parent
+pasta_populacao = pasta_cruzamentos / "ine"
 pop_municipal = pd.read_csv(pasta_populacao / "populacao_municipal_ine.csv", dtype={"DTMN": str, "Indicador": str})
 grelha_residentes = pd.read_csv(pasta_populacao / "populacao_100m_jrc.csv")
 taxas_pais, taxas_distr, sem_concelho_pais = populacao.taxas_nacionais(atropelamentos_nacionais, pop_municipal, caop)
@@ -840,7 +842,7 @@ nq_lista = quadros.quadro(q, "Primeiras visitas propostas. Contagens de acidente
 ```{python}
 #| label: fig-visitas
 #| anexo: nao
-vias_visita = gpd.read_file(Path(investigacao.__file__).with_name("vias_locais.geojson")).to_crs(3763)
+vias_visita = gpd.read_file(pasta_cruzamentos / "osm/vias_locais.geojson").to_crs(3763)
 fig = figura_locais(lista_visita, mapas_visita, vias_visita, rua_local, AZUL, TURQUESA)
 nf_locais = figuras.figura(fig, "fig-primeiras-visitas", "Quatro locais prioritários em Lisboa, num raio de 100 m. Os símbolos dos acidentes representam células de 25 m e o seu tamanho aumenta com a contagem. Os símbolos vazios marcam casos a mais de 20 m de qualquer passadeira. Rede: OpenStreetMap (ODbL), 29 de novembro de 2026.")
 ```
@@ -853,7 +855,7 @@ Ao contar os residentes num raio de 500 m, destacam-se por taxa a Alameda Profes
 
 ```{python}
 #| label: p1-osm-verificacao
-pasta_auditoria = Path(investigacao.__file__).parent
+pasta_auditoria = pasta_cruzamentos / "osm"
 nos_osm = pd.read_csv(pasta_auditoria / "nos_osm_verificados.csv", dtype={"id": str})
 versoes_osm = pd.read_csv(pasta_auditoria / "historico_osm_referencias.csv", dtype={"id": str})
 osm_atual, osm_detalhe = audita_nos_osm(locais_taxa, pass_grupos, trav, nos_osm)
@@ -1577,7 +1579,7 @@ O índice de poder de compra do INE de 2021 ficou disponível para `{python} fi(
 ```{python}
 #| label: p2-peao-veiculo
 #| anexo: nao
-contagem_24 = pd.read_excel(Path(os.environ.get("PACD_ANSR", "dados")) / "acidentes-2024.xlsx",
+contagem_24 = pd.read_excel(Path(os.environ.get("PACD_ANSR", raiz_projeto / "codigo/Parte2_PeoesCarros/dados")) / "acidentes-2024.xlsx",
                             sheet_name="30dias_acV", usecols=["Id. Acidente", "Num veículos envolvidos"])
 contagem_24.columns = ["Id.Acidente", "Veículos"]
 contagem_24["Id.Acidente"] = contagem_24["Id.Acidente"].map(preparacao.texto)
@@ -2388,7 +2390,6 @@ calibracao = pd.read_csv(pasta_diagnosticos / "calibracao_condutores.csv")
 prevalencia = p2_tempo.loc[p2_tempo.Ano.eq(2024), "Prevalência"].unique().item()
 fig = figura_classificacao(curvas, calibracao, prevalencia, (AZUL, TURQUESA))
 figuras.figura(fig, "suplemento-classificacao-condutores", "Avaliação histórica dos classificadores em 2024.", numero="S3")
-figuras.publica(pasta_resultados / "graficos" / "png")
 ```
 
 <!-- resumo-inicio -->

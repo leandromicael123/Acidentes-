@@ -97,8 +97,6 @@ def perfil(nome, base, reservado):
 def datasets_publicos(raiz):
     """Identifica fontes de dados e mapas no repositório, com as subpastas."""
     caminhos = list((raiz / "dados").rglob("*"))
-    codigo = raiz / "codigo/Parte2_PeoesCarros"
-    caminhos.extend(p for p in codigo.iterdir() if p.suffix in {".csv", ".geojson"})
     return sorted(p for p in caminhos if p.is_file() and p.suffix.lower() in EXTENSOES)
 
 
@@ -183,7 +181,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ansr", type=Path, required=True)
     parser.add_argument("--cache", type=Path)
-    parser.add_argument("--saida", type=Path, default=raiz / "resultados_temporais/eda")
+    parser.add_argument("--saida", type=Path, default=raiz / "outputs/eda")
     args = parser.parse_args()
     exporta(args.saida, raiz, args.ansr, args.cache)
 

@@ -15,9 +15,9 @@ class AnaliseSinistralidade:
         self.pasta = Path(pasta_projeto).resolve()
         self.revisao = self.pasta.parents[1]
 
-    def resultados_temporais(self, nome):
+    def outputs(self, nome):
         """Devolve os resultados agregados guardados na revisão."""
-        return pd.read_csv(self.revisao / "resultados_temporais" / nome)
+        return pd.read_csv(self.revisao / "outputs" / nome)
 
     def fonte_publica(self, nome):
         """Lê um dos cruzamentos públicos preparados para o relatório."""

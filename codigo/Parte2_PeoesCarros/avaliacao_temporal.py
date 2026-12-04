@@ -542,14 +542,16 @@ def avalia_condutores(dados, *, diagnosticos=None, intervalos=True):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--ansr", type=Path, default=Path("dados"))
+    codigo = Path(__file__).resolve().parent
+    raiz = codigo.parents[1]
+    parser.add_argument("--ansr", type=Path, default=codigo / "dados")
     parser.add_argument(
-        "--publicos", type=Path, default=Path("../../dados/cartografia_base")
+        "--publicos", type=Path, default=raiz / "dados/cartografia_base"
     )
     parser.add_argument(
         "--cache", type=Path, help="Caminho opcional do cache local da ANSR."
     )
-    parser.add_argument("--saida", type=Path, default=Path("resultados_temporais"))
+    parser.add_argument("--saida", type=Path, default=raiz / "outputs")
     parser.add_argument("--pergunta", choices=("1", "2", "ambas"), default="ambas")
     parser.add_argument(
         "--por-local",
