@@ -83,13 +83,16 @@ def diagnosticos_agregados(dados, pesos_top):
 def figura_ganhos(dados, cores):
     import matplotlib.pyplot as plt
 
-    fig, ax = plt.subplots(figsize=(5.8, 2.05), layout="constrained")
+    fig, ax = plt.subplots(figsize=(5.8, 2.3), layout="constrained")
     curto = {"HGB Poisson sem histórico": "HGB sem histórico"}
-    for (nome, linha), cor in zip(dados.groupby("Modelo", sort=False), cores):
+    estilos = ("o-", "s--", "^:")
+    for (nome, linha), cor, estilo in zip(
+        dados.groupby("Modelo", sort=False), cores, estilos, strict=True
+    ):
         ax.plot(
             linha.Visitas,
             linha.Acidentes,
-            "o-",
+            estilo,
             color=cor,
             ms=3,
             label=curto.get(nome, nome),

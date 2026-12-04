@@ -128,9 +128,12 @@ def base_modelo(dados):
 AJUSTE = "C(Ano) + C(Distrito) + C(Idade_peao) + C(Sexo_peao) + C(Na_passadeira) + C(Luz) + C(Tempo) + C(Limite) + C(Meio)"
 
 
-def ajusta(formula, d):
+def ajusta(formula, d, nome):
+    from exportacao_analise import regista_modelo
+
     modelo = smf.glm(formula, data=d, family=sm.families.Binomial())
-    return modelo.fit(cov_type="cluster", cov_kwds={"groups": d[ID]})
+    res = modelo.fit(cov_type="cluster", cov_kwds={"groups": d[ID]})
+    return regista_modelo(res, "Logística por peão", especificacao=f"{nome}. {formula}")
 
 
 def linha_or(nome, ajuste, termo, d):
@@ -155,6 +158,20 @@ def diferencia_riscos(res, d, baixa=5, alta=15):
     g = g1 - g0
     dif = p1 - p0
     erro = np.sqrt(g @ cov @ g)
+    from scipy.stats import norm
+    from exportacao_analise import regista_teste
+
+    regista_teste(
+        "Wald da diferença padronizada",
+        dif / erro,
+        2 * norm.sf(abs(dif / erro)),
+        familia="gravidade_peao",
+        n=len(d),
+        nulo=0,
+        estimativa_pp=100 * dif,
+        ic95_inf=100 * (dif - 1.96 * erro),
+        ic95_sup=100 * (dif + 1.96 * erro),
+    )
     return dict(
         idade_menor=baixa,
         idade_maior=alta,
@@ -168,8 +185,10 @@ def diferencia_riscos(res, d, baixa=5, alta=15):
 
 def testa_idade(ligeiros):
     leves = base_modelo(ligeiros[ligeiros.Tipo_veiculo.eq("Passageiros")])
-    ajuste = ajusta("Grave ~ Idade10 + " + AJUSTE, leves)
-    bruto = ajusta("Grave ~ Idade10", leves)
+    ajuste = ajusta(
+        "Grave ~ Idade10 + " + AJUSTE, leves, "Ajustado, ligeiros de passageiros"
+    )
+    bruto = ajusta("Grave ~ Idade10", leves, "Sem ajuste")
     linhas = [
         linha_or("Sem ajuste", bruto, "Idade10", leves),
         linha_or("Ajustado, ligeiros de passageiros", ajuste, "Idade10", leves),
@@ -180,7 +199,7 @@ def testa_idade(ligeiros):
         ("Idade até 40 anos", leves[leves.Idade.le(40)]),
         ("Todos os tipos de ligeiro", base_modelo(ligeiros)),
     ):
-        resultado = ajusta("Grave ~ Idade10 + " + AJUSTE, d)
+        resultado = ajusta("Grave ~ Idade10 + " + AJUSTE, d, rotulo)
         linhas.append(linha_or(rotulo, resultado, "Idade10", d))
     tab = (
         leves.groupby("Faixa_carro", observed=True)

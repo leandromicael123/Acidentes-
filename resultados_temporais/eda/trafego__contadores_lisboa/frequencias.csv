@@ -1,0 +1,21 @@
+﻿dataset,variavel,categoria,contagem,pct_validos
+trafego__contadores_lisboa,Via,Avenida Dom João II,1,25.0
+trafego__contadores_lisboa,Via,Rua Morais Soares,1,25.0
+trafego__contadores_lisboa,Via,Estrada de Benfica,1,25.0
+trafego__contadores_lisboa,Via,Avenida das Forças Armadas,1,25.0
+trafego__contadores_lisboa,Contador mais próximo,Avenida das Forças Armadas,2,50.0
+trafego__contadores_lisboa,Contador mais próximo,Avenida de Berlim,1,25.0
+trafego__contadores_lisboa,Contador mais próximo,Avenida da Républica,1,25.0
+trafego__contadores_lisboa,Código,CT0VTH1034,2,50.0
+trafego__contadores_lisboa,Código,CT0VTH1079,1,25.0
+trafego__contadores_lisboa,Código,CT0VTH0034,1,25.0
+trafego__contadores_lisboa,Distância (m),2130,1,25.0
+trafego__contadores_lisboa,Distância (m),1118,1,25.0
+trafego__contadores_lisboa,Distância (m),3569,1,25.0
+trafego__contadores_lisboa,Distância (m),461,1,25.0
+trafego__contadores_lisboa,Dias completos em 2023,61,2,50.0
+trafego__contadores_lisboa,Dias completos em 2023,257,1,25.0
+trafego__contadores_lisboa,Dias completos em 2023,18,1,25.0
+trafego__contadores_lisboa,Veículos por dia completo,31923.83606557377,2,50.0
+trafego__contadores_lisboa,Veículos por dia completo,30680.15953307393,1,25.0
+trafego__contadores_lisboa,Veículos por dia completo,37399.77777777778,1,25.0

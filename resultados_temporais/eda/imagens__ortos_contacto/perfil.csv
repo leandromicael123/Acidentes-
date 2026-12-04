@@ -1,0 +1,4 @@
+﻿dataset,variavel,tipo,registos,validos,omissos,omissos_pct,distintos,media,desvio_padrao,minimo,p25,mediana,p75,maximo
+imagens__ortos_contacto,largura_px,int64,1,1,0,0.0,1,1134.0,,1134.0,1134.0,1134.0,1134.0,1134.0
+imagens__ortos_contacto,altura_px,int64,1,1,0,0.0,1,1440.0,,1440.0,1440.0,1440.0,1440.0,1440.0
+imagens__ortos_contacto,modo,object,1,1,0,0.0,1,,,,,,,

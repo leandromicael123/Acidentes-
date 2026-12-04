@@ -1,0 +1,205 @@
+﻿dataset,variavel,categoria,contagem,pct_validos
+ansr_acidentes,Entidades_Fiscalizadoras,Guarda Nacional Republicana,218380,54.77356181150551
+ansr_acidentes,Entidades_Fiscalizadoras,Polícia de Segurança Pública,143978,36.11222585629151
+ansr_acidentes,Entidades_Fiscalizadoras,GNR,21829,5.475098822160242
+ansr_acidentes,Entidades_Fiscalizadoras,PSP,14509,3.639113510042739
+ansr_acidentes,Velocidade_geral,50.0,290508,72.90037641154329
+ansr_acidentes,Velocidade_geral,90.0,62007,15.560100376411544
+ansr_acidentes,Velocidade_geral,120.0,22382,5.616562107904643
+ansr_acidentes,Velocidade_geral,70.0,5925,1.4868255959849435
+ansr_acidentes,Velocidade_geral,80.0,5702,1.430865746549561
+ansr_acidentes,Velocidade_geral,100.0,4814,1.208030112923463
+ansr_acidentes,Velocidade_geral,40.0,2686,0.6740276035131744
+ansr_acidentes,Velocidade_geral,30.0,2162,0.542534504391468
+ansr_acidentes,Velocidade_geral,60.0,1434,0.35984943538268505
+ansr_acidentes,Velocidade_geral,20.0,599,0.15031367628607278
+ansr_acidentes,Velocidade_geral,10.0,153,0.0383939774153074
+ansr_acidentes,Velocidade_geral,110.0,128,0.03212045169385194
+ansr_acidentes,Velocidade_local,50.0,300515,75.91561535313525
+ansr_acidentes,Velocidade_local,90.0,42343,10.69662047118382
+ansr_acidentes,Velocidade_local,120.0,16224,4.098480753004896
+ansr_acidentes,Velocidade_local,70.0,9263,2.3400041429415896
+ansr_acidentes,Velocidade_local,80.0,8128,2.0532822707361804
+ansr_acidentes,Velocidade_local,40.0,5613,1.4179470208713314
+ansr_acidentes,Velocidade_local,100.0,4482,1.1322356222243555
+ansr_acidentes,Velocidade_local,60.0,4214,1.0645338938093338
+ansr_acidentes,Velocidade_local,30.0,3792,0.9579289333946354
+ansr_acidentes,Velocidade_local,20.0,833,0.2104311185437055
+ansr_acidentes,Velocidade_local,10.0,210,0.053049861817740886
+ansr_acidentes,Velocidade_local,110.0,181,0.045723928519100475
+ansr_acidentes,Velocidade_local,45.0,48,0.012125682701197916
+ansr_acidentes,Velocidade_local,5.0,7,0.0017683287272580294
+ansr_acidentes,Dia_da_Semana,Sexta-Feira,62942,15.786965507554628
+ansr_acidentes,Dia_da_Semana,Segunda-Feira,58841,14.758362260970765
+ansr_acidentes,Dia_da_Semana,Quarta-Feira,57705,14.473433392860725
+ansr_acidentes,Dia_da_Semana,Quinta-Feira,57189,14.344011477416377
+ansr_acidentes,Dia_da_Semana,Terça-Feira,56897,14.27077271906415
+ansr_acidentes,Dia_da_Semana,Sábado,55478,13.91486245159219
+ansr_acidentes,Dia_da_Semana,Domingo,49644,12.451592190541165
+ansr_acidentes,Num.Mortos_a_30_dias,0,391212,98.12288059072577
+ansr_acidentes,Num.Mortos_a_30_dias,1,7060,1.7707727190641491
+ansr_acidentes,Num.Mortos_a_30_dias,2,344,0.08628127696289906
+ansr_acidentes,Num.Mortos_a_30_dias,3,55,0.013794971607440256
+ansr_acidentes,Num.Mortos_a_30_dias,4,15,0.0037622649838473425
+ansr_acidentes,Num.Mortos_a_30_dias,5,6,0.0015049059935389368
+ansr_acidentes,Num.Feridos_graves_a_30_dias,0,375705,94.23345105042438
+ansr_acidentes,Num.Feridos_graves_a_30_dias,1,20750,5.204466560988823
+ansr_acidentes,Num.Feridos_graves_a_30_dias,2,1786,0.44796035074342355
+ansr_acidentes,Num.Feridos_graves_a_30_dias,3,321,0.08051247065433313
+ansr_acidentes,Num.Feridos_graves_a_30_dias,4,105,0.026335854886931395
+ansr_acidentes,Num.Feridos_graves_a_30_dias,5,17,0.004263900315026988
+ansr_acidentes,Num.Feridos_graves_a_30_dias,6,8,0.0020065413247185825
+ansr_acidentes,Distrito,Lisboa,88743,22.258312097437646
+ansr_acidentes,Distrito,Porto,68391,17.153670967353573
+ansr_acidentes,Distrito,Braga,35414,8.882456809197986
+ansr_acidentes,Distrito,Aveiro,31683,7.9466560988823565
+ansr_acidentes,Distrito,Setúbal,28890,7.2461223588899815
+ansr_acidentes,Distrito,Faro,23171,5.811696129381785
+ansr_acidentes,Distrito,Leiria,22027,5.524760719947027
+ansr_acidentes,Distrito,Coimbra,18799,4.71512129542308
+ansr_acidentes,Distrito,Santarém,18699,4.690039528864097
+ansr_acidentes,Distrito,Viseu,15442,3.873126392038044
+ansr_acidentes,Distrito,Viana do Castelo,9461,2.372985934145314
+ansr_acidentes,Distrito,Vila Real,7179,1.800620021269338
+ansr_acidentes,Distrito,Castelo Branco,6397,1.6044806067780966
+ansr_acidentes,Distrito,Beja,5486,1.375985713425768
+ansr_acidentes,Distrito,Évora,5437,1.3636956478118667
+ansr_acidentes,Distrito,Guarda,5305,1.33058771595401
+ansr_acidentes,Distrito,Bragança,4508,1.1306860364789213
+ansr_acidentes,Distrito,Portalegre,3664,0.9189959267211109
+ansr_acidentes,Tipos_Vias,Arruamento,241182,60.492706222284646
+ansr_acidentes,Tipos_Vias,EN - Estrada Nacional,83949,21.055892208600035
+ansr_acidentes,Tipos_Vias,A  - Auto-Estrada,24722,6.2007143287116
+ansr_acidentes,Tipos_Vias,EM - Estrada Municipal,20870,5.234564680859602
+ansr_acidentes,Tipos_Vias,IC - Itinerário Complementar,10415,2.6122659871180045
+ansr_acidentes,Tipos_Vias,Outra Via,9985,2.504414390914381
+ansr_acidentes,Tipos_Vias,IP- Itinerário Principal,3268,0.819672131147541
+ansr_acidentes,Tipos_Vias,ER - Estrada Regional,2150,0.5392579810181191
+ansr_acidentes,Tipos_Vias,VAR - Variante,1158,0.29044685675301485
+ansr_acidentes,Tipos_Vias,EF - Estrada Florestal,655,0.16428557096133395
+ansr_acidentes,Tipos_Vias,PNT - Ponte,342,0.0857796416317194
+ansr_acidentes,Localizações,Dentro das localidades,306102,76.77578907237594
+ansr_acidentes,Localizações,Fora das localidades,92594,23.224210927624053
+ansr_acidentes,Luminosidade,Em pleno dia,284207,71.40143854527548
+ansr_acidentes,Luminosidade,"Noite, com iluminação",71661,18.0034217580601
+ansr_acidentes,Luminosidade,"Noite, sem iluminação",25901,6.507118613409172
+ansr_acidentes,Luminosidade,Aurora ou crepúsculo,12985,3.262226755535234
+ansr_acidentes,Luminosidade,Sol encandeante,3287,0.8257943277200087
+ansr_acidentes,Natureza,Colisão lateral com outro veículo em movimento,73742,18.495796295924716
+ansr_acidentes,Natureza,Despiste simples,63646,15.963541144129863
+ansr_acidentes,Natureza,Atropelamento de peões,55834,14.004153540542168
+ansr_acidentes,Natureza,Colisão traseira com outro veículo em movimento,43964,11.02694784999097
+ansr_acidentes,Natureza,Colisão frontal,34914,8.757047976403074
+ansr_acidentes,Natureza,Colisão com outras situações,27475,6.891215362080382
+ansr_acidentes,Natureza,Despiste com capotamento,23846,5.980998053654915
+ansr_acidentes,Natureza,Despiste sem dispositivo de retenção,17133,4.297259064550435
+ansr_acidentes,Natureza,Despiste com colisão com veículo imobil. ou obstáculo,14404,3.6127776551558077
+ansr_acidentes,Natureza,Colisão com veiculo ou obstáculo na faixa de rodagem,12856,3.224511908822762
+ansr_acidentes,Natureza,Despiste com dispositivo de retenção,8194,2.0551999518430084
+ansr_acidentes,Natureza,Colisão choque em cadeia,7540,1.8911651985472642
+ansr_acidentes,Natureza,Colisão com fuga,5772,1.4477195657844573
+ansr_acidentes,Natureza,Atropelamento com fuga,4830,1.2114493247988443
+ansr_acidentes,Natureza,Despiste com transposição do dispositivo de retenção lateral,2614,0.6556373778517969
+ansr_acidentes,Natureza,Atropelamento de animais,1034,0.2593454662198768
+ansr_acidentes,Natureza,Despiste com fuga,898,0.2252342636996609
+ansr_acidentes,Factores_Atmosféricos,Bom tempo,319106,80.33078239855
+ansr_acidentes,Factores_Atmosféricos,Chuva,74925,18.861393615950057
+ansr_acidentes,Factores_Atmosféricos,Nevoeiro,2351,0.5918336522001812
+ansr_acidentes,Factores_Atmosféricos,Vento Forte,368,0.09263921055281442
+ansr_acidentes,Factores_Atmosféricos,Granizo,265,0.0667103010774343
+ansr_acidentes,Factores_Atmosféricos,Neve,181,0.04556439432081361
+ansr_acidentes,Factores_Atmosféricos,Nuvem de fumo,36,0.00906253146712315
+ansr_acidentes,Factores_Atmosféricos,Vento forte,8,0.002013895881582922
+ansr_acidentes,Intersecção_Vias,Fora da intersecção,278941,71.81482787828546
+ansr_acidentes,Intersecção_Vias,Em entroncamento,50154,12.912411145753147
+ansr_acidentes,Intersecção_Vias,Em cruzamento,33952,8.741121011696192
+ansr_acidentes,Intersecção_Vias,Em rotunda,16258,4.18570762865683
+ansr_acidentes,Intersecção_Vias,Em via de aceleração,2574,0.6626898410728675
+ansr_acidentes,Intersecção_Vias,Em via de desaceleração,2419,0.6227842756624967
+ansr_acidentes,Intersecção_Vias,Em ramo de ligação - entrada,2161,0.5563608183987827
+ansr_acidentes,Intersecção_Vias,Em interseção de nível,844,0.21729224004098688
+ansr_acidentes,Intersecção_Vias,Em ramo de ligação - saída,831,0.21394532165172997
+ansr_acidentes,Intersecção_Vias,Em passagem de nível,219,0.05638270209594328
+ansr_acidentes,Intersecção_Vias,Em interseção desnívelada,64,0.016477136685572463
+ansr_acidentes,Sinais_Luminosos,Inexistentes,357323,90.26681689116134
+ansr_acidentes,Sinais_Luminosos,A funcionar normalmente,29603,7.478299970696119
+ansr_acidentes,Sinais_Luminosos,Desligada,6760,1.7077089417256954
+ansr_acidentes,Sinais_Luminosos,Intermitente,2166,0.5471741964168426
+ansr_acidentes,Marca_Via,Sem marcas rodoviárias ou pouco visíveis,141702,35.67890945439988
+ansr_acidentes,Marca_Via,Com marcas - separadoras de sentido de trânsito,134682,33.91135540174086
+ansr_acidentes,Marca_Via,Com marcas - separadoras de sentido e de vias de trânsito,98430,24.78352498621459
+ansr_acidentes,Marca_Via,Com marcas - separadores de sentido de trânsito,12051,3.034301123731302
+ansr_acidentes,Marca_Via,Com marcas - separadores de sentido e de vias de trânsito,10294,2.5919090339133697
+ansr_acidentes,Traçado_1,Recta,284269,71.45435396259235
+ansr_acidentes,Traçado_1,Curva,113564,28.545646037407657
+ansr_acidentes,Ano,2024,36338,9.114212332202982
+ansr_acidentes,Ano,2019,35704,8.955193932219034
+ansr_acidentes,Ano,2010,35426,8.885466621185063
+ansr_acidentes,Ano,2023,34974,8.772097036338463
+ansr_acidentes,Ano,2017,34416,8.632140778939343
+ansr_acidentes,Ano,2018,34235,8.586742781467585
+ansr_acidentes,Ano,2011,32541,8.161857655958425
+ansr_acidentes,Ano,2016,32299,8.101159780885688
+ansr_acidentes,Ano,2015,31953,8.014376868591608
+ansr_acidentes,Ano,2014,30604,7.676023837710938
+ansr_acidentes,Ano,2013,30339,7.609557156329634
+ansr_acidentes,Ano,2012,29867,7.491171218171238
+ansr_acidentes,Mes,8,36494,9.153339888034994
+ansr_acidentes,Mes,7,36487,9.151584164375866
+ansr_acidentes,Mes,10,36384,9.125749944820113
+ansr_acidentes,Mes,9,34819,8.733220298172041
+ansr_acidentes,Mes,12,34364,8.619098260328672
+ansr_acidentes,Mes,11,34017,8.532064530369002
+ansr_acidentes,Mes,5,33291,8.349970905150792
+ansr_acidentes,Mes,6,33062,8.292533659730722
+ansr_acidentes,Mes,1,30900,7.750265866725525
+ansr_acidentes,Mes,3,30805,7.726438188494492
+ansr_acidentes,Mes,4,30167,7.566416517848185
+ansr_acidentes,Mes,2,27906,6.999317775949596
+ansr_acidentes,Hora,18,33925,8.508989305134739
+ansr_acidentes,Hora,17,30687,7.696841703954893
+ansr_acidentes,Hora,19,26800,6.721913437807252
+ansr_acidentes,Hora,16,26022,6.52677729397837
+ansr_acidentes,Hora,15,25358,6.360234364026727
+ansr_acidentes,Hora,8,24622,6.175632562152617
+ansr_acidentes,Hora,14,23919,5.999307743242972
+ansr_acidentes,Hora,9,23392,5.867126833477135
+ansr_acidentes,Hora,13,22854,5.732186929389811
+ansr_acidentes,Hora,12,22782,5.714128057467343
+ansr_acidentes,Hora,10,21607,5.419417300399302
+ansr_acidentes,Hora,11,21412,5.3705078556092865
+ansr_acidentes,Hora,20,17934,4.498164014687882
+ansr_acidentes,Hora,7,14623,3.667706723919979
+ansr_acidentes,Hora,21,12663,3.1761040993639265
+ansr_acidentes,Hora,22,10711,2.686508016132592
+ansr_acidentes,Hora,23,8970,2.2498344603407108
+ansr_acidentes,Hora,0,6937,1.739922146196601
+ansr_acidentes,Hora,6,5681,1.4248951582157834
+ansr_acidentes,Hora,1,4623,1.1595300680217508
+ansr_acidentes,Hora,5,3646,0.914481208740494
+ansr_acidentes,Hora,2,3590,0.900435419467464
+ansr_acidentes,Hora,4,2983,0.7481890964544414
+ansr_acidentes,Hora,3,2955,0.7411662018179265
+ansr_acidentes,Entidade,GNR,240209,60.24866063366575
+ansr_acidentes,Entidade,PSP,158487,39.75133936633425
+ansr_acidentes,Mortos,0,391212,98.12288059072577
+ansr_acidentes,Mortos,1,7060,1.7707727190641491
+ansr_acidentes,Mortos,2,344,0.08628127696289906
+ansr_acidentes,Mortos,3,55,0.013794971607440256
+ansr_acidentes,Mortos,4,15,0.0037622649838473425
+ansr_acidentes,Mortos,5,6,0.0015049059935389368
+ansr_acidentes,FG,0,375705,94.23345105042438
+ansr_acidentes,FG,1,20750,5.204466560988823
+ansr_acidentes,FG,2,1786,0.44796035074342355
+ansr_acidentes,FG,3,321,0.08051247065433313
+ansr_acidentes,FG,4,105,0.026335854886931395
+ansr_acidentes,FG,5,17,0.004263900315026988
+ansr_acidentes,FG,6,8,0.0020065413247185825
+ansr_acidentes,Grave,False,369334,92.63549170295163
+ansr_acidentes,Grave,True,29362,7.364508297048378
+ansr_acidentes,Perto_original,True,250176,62.748560306599515
+ansr_acidentes,Perto_original,False,148520,37.251439693400485
+ansr_acidentes,Origem_ponto,graus decimais,241171,60.48994722796316
+ansr_acidentes,Origem_ponto,sem ponto,88745,22.258813732768825
+ansr_acidentes,Origem_ponto,graus e minutos,67991,17.053343901117643
+ansr_acidentes,Origem_ponto,"graus decimais, com o sinal da longitude corrigido",789,0.19789513815037021

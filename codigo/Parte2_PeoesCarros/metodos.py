@@ -19,6 +19,8 @@ from scipy import stats
 from scipy.spatial import cKDTree
 from statsmodels.discrete.conditional_models import ConditionalLogit
 
+from exportacao_analise import regista_modelo, regista_teste
+
 Z95 = stats.norm.ppf(0.975)
 
 
@@ -195,7 +197,7 @@ class Figuras:
             numero = self.n
         caminho = f"{self.pasta}/{nome}.png"
         largura, altura = (round(float(v), 2) for v in fig.get_size_inches())
-        fig.savefig(caminho, dpi=150)
+        fig.savefig(caminho, dpi=220)
         if os.environ.get(
             "FIGURAS_300DPI"
         ):  # cópia a 300 dpi para os diapositivos (FIGURAS_300DPI=1)
@@ -297,10 +299,22 @@ def eta(x, y):
     )
 
 
-def teste_binomial(k, n):
+def teste_binomial(k, n, *, familia="binomial_principal", contraste="Todos os pares"):
     """Teste binomial exato (p = 0,5) e IC 95% de Clopper-Pearson, como o binom.test() do R."""
     r = stats.binomtest(int(k), int(n), 0.5)
     ic = r.proportion_ci(confidence_level=0.95, method="exact")
+    regista_teste(
+        "Binomial exato bilateral",
+        int(k),
+        r.pvalue,
+        familia=familia,
+        contraste=contraste,
+        n=int(n),
+        proporcao=r.statistic,
+        nulo=0.5,
+        ic95_inf=ic.low,
+        ic95_sup=ic.high,
+    )
     return r.pvalue, (ic.low, ic.high)
 
 
@@ -354,10 +368,12 @@ def logistica(formula, data, grupos=None):
     """
     modelo = smf.glm(formula, data=data, family=sm.families.Binomial())
     if grupos is None:
-        return modelo.fit()
-    return modelo.fit(
-        cov_type="cluster", cov_kwds={"groups": pd.factorize(np.asarray(grupos))[0]}
-    )
+        res = modelo.fit()
+    else:
+        res = modelo.fit(
+            cov_type="cluster", cov_kwds={"groups": pd.factorize(np.asarray(grupos))[0]}
+        )
+    return regista_modelo(res, "Logística binomial")
 
 
 def tabela_or(res, z=1.96, tirar=("Intercept", "Concelho")):
@@ -404,7 +420,7 @@ def binomial_negativa(formula, data, grupos=None):
             start_params=res.params.values, method="bfgs", maxiter=2000, disp=0, **cov
         )
     res.theta = 1 / res.params["alpha"]
-    return res
+    return regista_modelo(res, "Binomial negativa", medida="Razão de contagens")
 
 
 def quadricula(x, y, lado=1000):
@@ -422,7 +438,7 @@ def clogit(y, X, grupos):
     res = ConditionalLogit(np.asarray(y, float), X, groups=np.asarray(grupos)).fit(
         disp=0, method="newton", maxiter=100
     )
-    return res
+    return regista_modelo(res, "Logística condicional")
 
 
 def tabela_clogit(res):

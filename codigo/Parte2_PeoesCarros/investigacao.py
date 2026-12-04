@@ -9,6 +9,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import SplineTransformer
 
 from dados_modelos import grupos_atravessamento
+from estilo_graficos import AZUL_ISCTE, GRELHA, RISCO, TEXTO
 from metodos import eixo, em_metros, fi
 
 ESCALOES_DIFERENCA = ["1–4", "5–9", "10–14", "15 ou mais"]
@@ -220,10 +221,10 @@ def figura_municipios(resumo, limites, cor):
         1, 2, figsize=(5.8, 3.3), gridspec_kw={"width_ratios": [1, 1.7]}
     )
     geo = limites.merge(resumo, left_on="municipio", right_on="Municipio", how="left")
-    geo.plot(ax=ax_mapa, color="#E9E6E0", edgecolor="#FFFFFF", linewidth=0.23)
+    geo.plot(ax=ax_mapa, color=GRELHA, edgecolor="#FFFFFF", linewidth=0.23)
     area = geo[geo.Atribuidos.notna()]
     limites_cor = [0, 100, 300, 700, max(701, float(area.Atribuidos.max()) + 1)]
-    cmap = ListedColormap(["#ADCDD0", "#78A8AD", "#477D83", cor])
+    cmap = ListedColormap(["#D8E1FC", "#A4B5F1", "#6077DD", cor])
     area.plot(
         column="Atribuidos",
         ax=ax_mapa,
@@ -241,7 +242,7 @@ def figura_municipios(resumo, limites, cor):
             textcoords="offset points",
             va="center",
             fontsize=7.5,
-            color="#2C3F3D",
+            color=TEXTO,
             arrowprops={"arrowstyle": "-", "color": "#717B75", "linewidth": 0.6},
         )
     ax_mapa.set_axis_off()
@@ -253,7 +254,14 @@ def figura_municipios(resumo, limites, cor):
         .iloc[::-1]
     )
     ax_barras.barh(
-        ultimos.Municipio, ultimos.Em_2023, label="2023", color="#90B6B9", height=0.57
+        ultimos.Municipio,
+        ultimos.Em_2023,
+        label="2023",
+        color="#D8E1FC",
+        edgecolor=cor,
+        linewidth=0.5,
+        hatch="//",
+        height=0.57,
     )
     ax_barras.barh(
         ultimos.Municipio,
@@ -276,7 +284,7 @@ def figura_municipios(resumo, limites, cor):
     ax_barras.set_xlabel("Atropelamentos atribuídos", fontsize=9)
     ax_barras.tick_params(axis="both", labelsize=8, length=0)
     ax_barras.spines["left"].set_visible(False)
-    ax_barras.grid(axis="x", color="#E9E6E0", linewidth=0.6)
+    ax_barras.grid(axis="x", color=GRELHA, linewidth=0.6)
     ax_barras.set_axisbelow(True)
     ax_barras.legend(
         loc="lower right", bbox_to_anchor=(1, 1), ncol=2, fontsize=8, borderaxespad=0
@@ -290,12 +298,12 @@ def figura_locais(prioridade, pontos, vias, rua_curta, cor, destaque):
     from matplotlib.lines import Line2D
     from matplotlib.patches import Circle
 
-    fig, eixos = plt.subplots(2, 2, figsize=(5.8, 4.45))
+    fig, eixos = plt.subplots(2, 2, figsize=(5.8, 4.75))
     cores = {
         "Outras passadeiras": "#808782",
         "Paragens": cor,
         "Escolas": "#746D9D",
-        "Atividade": "#AD8B56",
+        "Atividade": "#8A6A39",
     }
     for pos, (ax, (local, row)) in enumerate(
         zip(eixos.ravel(), prioridade.iterrows()), 1
@@ -328,10 +336,11 @@ def figura_locais(prioridade, pontos, vias, rua_curta, cor, destaque):
         xy_outros = perto["passadeiras"][~perto["grupo"]]
         ax.scatter(
             *perto["atividade"].T,
-            s=8,
+            marker="+",
+            s=13,
             color=cores["Atividade"],
-            alpha=0.58,
-            linewidths=0,
+            alpha=0.8,
+            linewidths=0.65,
         )
         ax.scatter(
             *perto["escolas"].T, s=7, color=cores["Escolas"], alpha=0.7, linewidths=0
@@ -372,8 +381,8 @@ def figura_locais(prioridade, pontos, vias, rua_curta, cor, destaque):
         )
         celulas = perto["acidentes"]
         for grave, marcador, cor_caso in [
-            (False, "o", "#315873"),
-            (True, "^", "#921F37"),
+            (False, "o", AZUL_ISCTE),
+            (True, "^", RISCO),
         ]:
             for afastado in (False, True):
                 casos = celulas[celulas.Grave.eq(grave) & celulas.Afastado.eq(afastado)]
@@ -424,7 +433,7 @@ def figura_locais(prioridade, pontos, vias, rua_curta, cor, destaque):
         ("Outras passadeiras", "o", cores["Outras passadeiras"]),
         ("Paragens", "s", cor),
         ("Contorno de escola", ".", cores["Escolas"]),
-        ("Comércio e serviços", ".", cores["Atividade"]),
+        ("Comércio e serviços", "+", cores["Atividade"]),
     ]
     marcadores = [
         Line2D(
@@ -444,7 +453,7 @@ def figura_locais(prioridade, pontos, vias, rua_curta, cor, destaque):
             [0],
             [0],
             marker="o",
-            color="#315873",
+            color=AZUL_ISCTE,
             linestyle="none",
             label="Acidente sem caso grave",
             markersize=4,
@@ -453,7 +462,7 @@ def figura_locais(prioridade, pontos, vias, rua_curta, cor, destaque):
             [0],
             [0],
             marker="^",
-            color="#921F37",
+            color=RISCO,
             linestyle="none",
             label="Com caso grave",
             markersize=4,
@@ -462,7 +471,7 @@ def figura_locais(prioridade, pontos, vias, rua_curta, cor, destaque):
             [0],
             [0],
             marker="o",
-            color="#315873",
+            color=AZUL_ISCTE,
             markerfacecolor="white",
             linestyle="none",
             label="Acidente a mais de 20 m",
@@ -643,7 +652,7 @@ def figura_diferencas(por_idade, cor):
     )
     ax.tick_params(axis="both", labelsize=8, length=0)
     ax.spines["left"].set_visible(False)
-    ax.grid(axis="x", color="#E9E6E0", linewidth=0.6)
+    ax.grid(axis="x", color=GRELHA, linewidth=0.6)
     ax.set_axisbelow(True)
     eixo(ax, "x", ax.get_xticks(), 1, fontsize=8)
     ax.set_ylim(-0.55, len(por_idade) - 0.45)

@@ -255,6 +255,18 @@ def avalia_rede(ac, pasta):
         n = np.bincount(seg, minlength=len(linhas))
         assert n.sum() > 0
         i, p, k = moran_em_grelha(centro, dist, n)
+        from exportacao_analise import regista_teste
+
+        regista_teste(
+            "I de Moran, simulação unilateral",
+            i,
+            p,
+            familia="moran_cidades",
+            contraste=cidade,
+            n=k,
+            replicas=999,
+            hipotese_nula="Acidentes distribuídos em proporção ao comprimento da rede",
+        )
         dens = {h: densidade_em_rede(graph, ids, dist, n, h) for h in (75, 150, 300)}
         resultados.append(
             (

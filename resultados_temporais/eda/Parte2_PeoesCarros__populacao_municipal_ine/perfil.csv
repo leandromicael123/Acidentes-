@@ -1,0 +1,7 @@
+﻿dataset,variavel,tipo,registos,validos,omissos,omissos_pct,distintos,media,desvio_padrao,minimo,p25,mediana,p75,maximo
+Parte2_PeoesCarros__populacao_municipal_ine,DTMN,int64,3388,3388,0,0.0,308,1274.2987012987012,1034.8877840769098,101.0,607.75,1107.5,1601.25,4901.0
+Parte2_PeoesCarros__populacao_municipal_ine,Municipio,object,3388,3388,0,0.0,309,,,,,,,
+Parte2_PeoesCarros__populacao_municipal_ine,Ano,int64,3388,3388,0,0.0,11,2017.5454545454545,3.8937770676268473,2012.0,2014.0,2017.0,2022.0,2024.0
+Parte2_PeoesCarros__populacao_municipal_ine,Residentes,int64,3388,3388,0,0.0,3232,34422.09799291618,58245.946082810144,380.0,6456.5,14106.5,36682.0,665141.0
+Parte2_PeoesCarros__populacao_municipal_ine,Indicador,int64,3388,3388,0,0.0,2,9539.818181818182,2069.0107947358306,8273.0,8273.0,8273.0,12918.0,12918.0
+Parte2_PeoesCarros__populacao_municipal_ine,Atualização,object,3388,3388,0,0.0,2,,,,,,,

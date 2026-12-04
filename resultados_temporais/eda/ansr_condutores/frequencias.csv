@@ -1,0 +1,80 @@
+﻿dataset,variavel,categoria,contagem,pct_validos
+ansr_condutores,Ano,2024,59482,9.7117909063598
+ansr_condutores,Ano,2023,57008,9.307854073329066
+ansr_condutores,Ano,2019,54736,8.936898339842475
+ansr_condutores,Ano,2010,53681,8.76464556747084
+ansr_condutores,Ano,2017,53281,8.699336459462637
+ansr_condutores,Ano,2018,52276,8.535247325592026
+ansr_condutores,Ano,2016,49165,8.02730573805823
+ansr_condutores,Ano,2015,48408,7.903708251152706
+ansr_condutores,Ano,2011,48358,7.895544612651681
+ansr_condutores,Ano,2014,45751,7.469892501208219
+ansr_condutores,Ano,2013,45611,7.447034313405347
+ansr_condutores,Ano,2012,44715,7.300741911466973
+ansr_condutores,Sexo,Masculino,429845,70.88402819233319
+ansr_condutores,Sexo,Feminino,176561,29.11597180766681
+ansr_condutores,Lesao,Ileso,296031,48.33901039506471
+ansr_condutores,Lesao,Ferido leve,292372,47.7415309451573
+ansr_condutores,Lesao,Ferido grave,18982,3.09957773111302
+ansr_condutores,Lesao,Morto,5021,0.8198809286649706
+ansr_condutores,Categoria,Automóvel ligeiro,465789,76.15983806250551
+ansr_condutores,Categoria,Ciclomotor,29295,4.789942347374239
+ansr_condutores,Categoria,Motociclo cilindrada <= 125cc,29036,4.747593992092794
+ansr_condutores,Categoria,Motociclo cilindrada > 125cc,24032,3.9294041471956884
+ansr_condutores,Categoria,Automóvel pesado,19830,3.242347047224139
+ansr_condutores,Categoria,Velocípede,19474,3.184138497107558
+ansr_condutores,Categoria,Motociclos,10975,1.7944911166558206
+ansr_condutores,Categoria,Velocípede com motor,4879,0.7977514494910022
+ansr_condutores,Categoria,Quadriciclo,3542,0.5791423722273272
+ansr_condutores,Categoria,Veículo agrícola,3041,0.4972252834396675
+ansr_condutores,Categoria,Triciclo,679,0.11102136384595009
+ansr_condutores,Categoria,Veículo sobre carris,364,0.059516607422571186
+ansr_condutores,Categoria,Máquina industrial,287,0.04692655585241189
+ansr_condutores,Categoria,Desconhecido,218,0.03564456158824318
+ansr_condutores,Categoria,Veículo de tracção animal,152,0.024853088813820933
+ansr_condutores,Tipo_veiculo,Passageiros,380491,78.50095730107118
+ansr_condutores,Tipo_veiculo,Mercadorias,95705,19.74536616765973
+ansr_condutores,Tipo_veiculo,Veículo Especial,3226,0.6655718223381253
+ansr_condutores,Tipo_veiculo,Misto,2911,0.6005826332381534
+ansr_condutores,Tipo_veiculo,Tractor,2363,0.48752207569280537
+ansr_condutores,Servico,Particular,597061,97.73113425281787
+ansr_condutores,Servico,Público,13861,2.268865747182128
+ansr_condutores,Acessorios,Cinto de segurança,470680,78.34938284962838
+ansr_condutores,Acessorios,Capacete,95083,15.827514169905701
+ansr_condutores,Acessorios,Isento,30476,5.073034315724642
+ansr_condutores,Acessorios,Sem uso de cinto/capacete,4506,0.7500686647412795
+ansr_condutores,Inf_comp,Não identificada,486254,80.72347560469478
+ansr_condutores,Inf_comp,Velocidade excessiva para as condições existentes,35395,5.875956637946777
+ansr_condutores,Inf_comp,Desrespeito da sinalização vertical,22172,3.680794196258114
+ansr_condutores,Inf_comp,Manobra irregular,17921,2.975081760379833
+ansr_condutores,Inf_comp,Desrespeito das distâncias de segurança,14895,2.4727327058120423
+ansr_condutores,Inf_comp,Obstáculo imprevisto na faixa de rodagem,8399,1.3943257466341286
+ansr_condutores,Inf_comp,Encandeamento,5319,0.8830121021963245
+ansr_condutores,Inf_comp,Desrespeito das marcas rodoviárias,3219,0.5343891628069127
+ansr_condutores,Inf_comp,Desrespeito da sinalização semafórica,2567,0.42615004067267626
+ansr_condutores,Inf_comp,Falha mecânica do veiculo,1984,0.3293656722612348
+ansr_condutores,Inf_comp,Rebentamento de pneumático,1256,0.208509719939572
+ansr_condutores,Inf_comp,Circulação afastada da berma ou passeio,976,0.16202666135431712
+ansr_condutores,Inf_comp,Não sinalização da manobra,962,0.15970250842505437
+ansr_condutores,Inf_comp,Abertura de porta,678,0.11255540614572439
+ansr_condutores,Inf_comp,Queda de carga ou objecto,243,0.04034065441506051
+ansr_condutores,Inf_comp,Ausência de luzes quando obrigatórias,130,0.02158142005743978
+ansr_condutores,Grupo_etario,35-39,65316,10.664324246659438
+ansr_condutores,Grupo_etario,40-44,63161,10.312471427265246
+ansr_condutores,Grupo_etario,30-34,62503,10.205037944591753
+ansr_condutores,Grupo_etario,25-29,62427,10.192629214070195
+ansr_condutores,Grupo_etario,45-49,57666,9.41528755600256
+ansr_condutores,Grupo_etario,50-54,50418,8.231886518893925
+ansr_condutores,Grupo_etario,21-24,50400,8.228947609033556
+ansr_condutores,Grupo_etario,55-59,42443,6.9297861779803815
+ansr_condutores,Grupo_etario,sem grupo,33460,5.463106884886166
+ansr_condutores,Grupo_etario,18-20,30122,4.918102378557713
+ansr_condutores,Grupo_etario,>=75,29614,4.835159811387296
+ansr_condutores,Grupo_etario,65-69,26793,4.374567327159446
+ansr_condutores,Grupo_etario,70-74,21351,3.486036912707846
+ansr_condutores,Grupo_etario,60-64,7266,1.1863399469690044
+ansr_condutores,Grupo_etario,15-17,6841,1.1169490197102887
+ansr_condutores,Grupo_etario,10-14,1729,0.2822986193654567
+ansr_condutores,Grupo_etario,vários,650,0.1061273005133296
+ansr_condutores,Grupo_etario,6-9,269,0.0439203751355164
+ansr_condutores,Grupo_etario,<=5,43,0.007020729110881804

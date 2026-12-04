@@ -1,0 +1,6 @@
+﻿dataset,variavel,tipo,registos,validos,omissos,omissos_pct,distintos,media,desvio_padrao,minimo,p25,mediana,p75,maximo
+Parte2_PeoesCarros__vias_locais,local,int32,195,195,0,0.0,4,32155.938461538462,18012.468025435257,24424.0,24424.0,24726.0,34542.0,100120.0
+Parte2_PeoesCarros__vias_locais,via_osm,object,195,195,0,0.0,195,,,,,,,
+Parte2_PeoesCarros__vias_locais,tipo,object,195,195,0,0.0,8,,,,,,,
+Parte2_PeoesCarros__vias_locais,rua,object,195,195,0,0.0,23,,,,,,,
+Parte2_PeoesCarros__vias_locais,geometry,geometry,195,195,0,0.0,195,,,,,,,

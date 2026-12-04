@@ -24,10 +24,17 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt      # figuras
 import geopandas as gpd              # limites dos concelhos (CAOP2025) e concelho de cada passadeira
 from scipy import stats              # distribuição de Poisson, teste do qui-quadrado e correlações de Pearson e de Spearman
-from metodos import *                # f(), fi(), pct(), lista(), quadros, figuras, modelos (metodos.py)
+from metodos import *
+from estilo_graficos import (
+    aplica_estilo, AZUL_ISCTE as AZUL, TURQUESA,
+    AZUL_CLARO, TURQUESA_CLARO as ROSA, CINZA, DENSIDADE, RISCO,
+)
+from exportacao_analise import ExportacaoAnalise, regista_teste
+
+aplica_estilo()
+pasta_exportacao = os.environ.get("PACD_EXPORTACAO")
+auditoria = ExportacaoAnalise() if pasta_exportacao else None
 quadros, figuras = Quadros(), Figuras("figuras")
-plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False, "legend.frameon": False})   # 10 pt no PDF: as figuras têm 5,8 polegadas, a largura com que entram no Word
-AZUL, CORAL, AZUL_CLARO, ROSA = "#28636A", "#A24C25", "#E2EEEE", "#F6E5D9"     # as cores das figuras
 from dados_modelos import (NA_PASSADEIRA, CARAC_PASSADEIRAS, nomes_municipios,
                           mapa_passadeiras, caracteristicas_passadeiras, sim_nao,
                           colisao_dois_condutores)
@@ -169,7 +176,7 @@ x, w = COL["i"]; caixa(x, BASE, w, TOPO - BASE, "• passadeira\n• paragem\n�
 seta(x + w, 1.2, COL["a"][0], 1.32); seta(x + w, 0.58, COL["a"][0], 0.44)
 x, w = COL["a"]
 caixa(x, 0.94, w, TOPO - 0.94, "contagens, taxas,\nlistas anuais", negrito="Pergunta 1")
-caixa(x, BASE, w, 0.82, "pares e previsão\npós-colisão", negrito="Pergunta 2")
+caixa(x, BASE, w, 0.82, "condutores e\nlesão dos peões", negrito="Pergunta 2")
 nf_etapas = figuras.figura(fig, "fig-etapas", 'Fontes, preparação dos dados e análises de atropelamentos e de lesão grave.')
 ```
 
@@ -344,7 +351,7 @@ a.plot(idade_med.loc[:2019], color=AZUL, marker="o", ms=3)
 a.plot(idade_med.loc[2023:], color=AZUL, marker="o", ms=3)
 a.set(xlabel="Ano", ylabel="Idade mediana (anos)", xticks=[2010, 2015, 2019, 2024])
 b.plot(hora_util, color=AZUL, label="Dias úteis")
-b.plot(hora_fds, color=CORAL, label="Fim de semana")
+b.plot(hora_fds, color=TURQUESA, linestyle="--", label="Fim de semana")
 b.set(xlabel="Hora do acidente", ylabel="Atropelamentos (%)", xticks=[0, 6, 12, 18, 23])
 b.legend(fontsize=7)
 figuras.figura(fig, "fig-contexto", "Idade dos ligeiros de passageiros envolvidos em acidentes no Continente e distribuição horária dos atropelamentos registados em Portugal.")
@@ -546,7 +553,7 @@ Houve **`{python} fi(num_pais)` acidentes com peões**, ou `{python} f(taxa_pais
 ```{python}
 #| label: fig-concelhos-portugal
 #| anexo: nao
-fig = populacao.figura_concelhos_portugal(taxas_pais, area_caop, AZUL, CORAL)
+fig = populacao.figura_concelhos_portugal(taxas_pais, area_caop, AZUL, TURQUESA)
 nf_territorios = figuras.figura(fig, "fig-concelhos-portugal", "Contagem e taxa nos 308 concelhos. A escala das contagens é linear até 10 e logarítmica acima desse valor. A cor destaca os 21 concelhos da análise de passadeiras.")
 ```
 
@@ -576,16 +583,20 @@ Nas `{python} fi((pa.n_atrop >= 3).sum())` passadeiras com três atropelamentos 
 fig, ax = plt.subplots(figsize=(5.8, 2.3))
 x = np.arange(7)
 ax.bar(x, np.maximum(dist_obs.to_numpy(), 0.5), color=AZUL, width=0.8, label="Observado")
-esp_fig = np.maximum(dist_poisson, 0.05)                    # os valores esperados abaixo de 0,05 aparecem em 0,05
-ax.plot(x, esp_fig, "o", color=CORAL, ms=5, label="Poisson com média comum")
-ax.set_yscale("log"); ax.set_ylim(0.025, 2e6)                # espaço por cima das barras para os rótulos e a legenda
-ax.set_yticks([0.1, 1, 10, 100, 1000, 10000], ["0,1"] + [fi(v) for v in [1, 10, 100, 1000, 10000]]); ax.minorticks_off()
+esp_fig = dist_poisson
+ax.plot(x, esp_fig, "o", color=TURQUESA, markeredgecolor="white",
+        markeredgewidth=0.8, ms=5.5, label="Poisson com média comum")
+ax.set_yscale("log")
+ax.set_ylim(min(0.025, esp_fig.min() * 0.6), 2e6)
+ticks = [v for v in (0.001, 0.1, 10, 1000, 100_000) if ax.get_ylim()[0] <= v]
+ax.set_yticks(ticks, [fi(v) if v >= 1 else str(v).replace(".", ",") for v in ticks])
+ax.minorticks_off()
 ax.set_xticks(x, [str(v) for v in range(6)] + ["6 ou mais"])
 for xi, v, e in zip(x, dist_obs.to_numpy(), esp_fig):          # o rótulo fica por cima da barra e do ponto
     ax.text(xi, max(v, 0.5, e) * 1.45, fi(v), ha="center", va="bottom")
 ax.set_xlabel("Atropelamentos na passadeira (9 anos)"); ax.set_ylabel("N.º de passadeiras"); ax.legend(loc="upper right")
 fig.tight_layout()
-nf_conc = figuras.figura(fig, "fig-concentracao", 'Número de atropelamentos por passadeira na área de estudo e referência pela distribuição de Poisson com média comum. Os valores esperados inferiores a 0,05 são representados em 0,05.')
+nf_conc = figuras.figura(fig, "fig-concentracao", 'Número de atropelamentos por passadeira na área de estudo e referência pela distribuição de Poisson com média comum. Eixo vertical em escala logarítmica.')
 ```
 
 ## 3.3 Comércio, tipo de via e sinalização
@@ -617,7 +628,14 @@ eta_carac = pd.Series({"n_com": eta(pa.n_com, pa.Com_atrop), "d_par": eta(pa.d_p
 eta_carac.round(3)
 # correlações da aula 2 entre duas variáveis quantitativas, o n.º de lojas e serviços e o n.º de atropelamentos da passadeira: a de
 # Pearson e a de Spearman (slide 66), que usa as ordens e por isso não depende das poucas passadeiras com valores muito altos
-cor_com = {"pearson": stats.pearsonr(pa.n_com, pa.n_atrop).statistic, "spearman": stats.spearmanr(pa.n_com, pa.n_atrop).statistic}
+cor_com = {}
+for nome, funcao in (("pearson", stats.pearsonr), ("spearman", stats.spearmanr)):
+    correlacao = funcao(pa.n_com, pa.n_atrop)
+    cor_com[nome] = correlacao.statistic
+    regista_teste(nome.capitalize(), correlacao.statistic, correlacao.pvalue,
+                  familia="correlacoes_comercio", n=len(pa), nulo=0,
+                  contraste="Comércio e contagem de atropelamentos",
+                  nota="Exploratório. O teste simples não ajusta dependência espacial.")
 cor_com
 nome_carac = {"Tipo": "o semáforo", "Classe": "a classe da estrada", "Vias": "o número de vias", "Paragem": "a paragem a 30 m ou menos",
               "Escola": "a escola a 100 m ou menos", "Ilheu": "o ilhéu", "Comercio": "o comércio a 100 m ou menos"}
@@ -823,7 +841,7 @@ nq_lista = quadros.quadro(q, "Primeiras visitas propostas. Contagens de acidente
 #| label: fig-visitas
 #| anexo: nao
 vias_visita = gpd.read_file(Path(investigacao.__file__).with_name("vias_locais.geojson")).to_crs(3763)
-fig = figura_locais(lista_visita, mapas_visita, vias_visita, rua_local, AZUL, CORAL)
+fig = figura_locais(lista_visita, mapas_visita, vias_visita, rua_local, AZUL, TURQUESA)
 nf_locais = figuras.figura(fig, "fig-primeiras-visitas", "Quatro locais prioritários em Lisboa, num raio de 100 m. Os símbolos dos acidentes representam células de 25 m e o seu tamanho aumenta com a contagem. Os símbolos vazios marcam casos a mais de 20 m de qualquer passadeira. Rede: OpenStreetMap (ODbL), 29 de novembro de 2026.")
 ```
 
@@ -870,7 +888,7 @@ ganhos_hist = pd.DataFrame({
     "Modelo": "Histórico 2013–2019", "Visitas": orcamentos,
     "Acidentes": [loc_hist[f"Top {k}"] for k in orcamentos],
 })
-fig = figura_ganhos(pd.concat([ganhos_locais, ganhos_hist], ignore_index=True), (CORAL, AZUL, "#656565"))
+fig = figura_ganhos(pd.concat([ganhos_locais, ganhos_hist], ignore_index=True), (AZUL, TURQUESA, CINZA))
 figuras.figura(fig, "fig-ganhos", "Acidentes abrangidos em 2024 à medida que cresce o número de visitas. Para a contagem histórica, estão marcados os três orçamentos publicados.")
 ```
 
@@ -1199,7 +1217,7 @@ for ax, cidade in zip(eixos, ["Lisboa", "Porto"]):
     arr = get_coordinates(tr).reshape(-1, 2, 2)
     ax.add_collection(LineCollection(arr, colors="#CDD2D0", linewidths=.22))
     ix = den > 0
-    marca = LineCollection(arr[ix], array=den[ix], norm=normalizador, cmap="magma_r", linewidths=.9)
+    marca = LineCollection(arr[ix], array=den[ix], norm=normalizador, cmap=DENSIDADE, linewidths=.9)
     ax.add_collection(marca)
     ax.autoscale()
     ax.set_aspect("equal")
@@ -1254,7 +1272,11 @@ NIVEL = {"Ileso": 0, "Ferido leve": 1, "Ferido grave": 2, "Morto": 3}
 com_lesao = lp_eu[lp_eu.Lesao.isin(list(NIVEL))]
 idade_lesao = com_lesao.Idade_carro.groupby(com_lesao.Lesao).mean().reindex(list(NIVEL))
 idade_lesao.round(2)
-rho_lesao = stats.spearmanr(com_lesao.Idade_carro, com_lesao.Lesao.map(NIVEL)).statistic
+cor_lesao = stats.spearmanr(com_lesao.Idade_carro, com_lesao.Lesao.map(NIVEL))
+rho_lesao = cor_lesao.statistic
+regista_teste("Spearman", rho_lesao, cor_lesao.pvalue, familia="correlacao_lesao",
+              n=len(com_lesao), nulo=0, contraste="Idade e lesão ordinal do condutor",
+              nota="Exploratório. O teste simples não agrupa condutores por acidente.")
 {"condutores": len(com_lesao), "spearman": rho_lesao}
 assert idade_lesao.is_monotonic_increasing          # o texto diz que a idade média do carro sobe com a gravidade da lesão
 ```
@@ -1291,7 +1313,8 @@ dif = pd.cut(np.abs(caso.Idade_w.to_numpy() - ctrl.Idade_w.to_numpy()), [0, 4, 9
 mv = pd.Series(caso.Idade_w.to_numpy() > ctrl.Idade_w.to_numpy())
 por_dif = pd.DataFrame({"Diferenca": dif.categories, "Pares": mv.groupby(dif, observed=False).size().to_numpy(),
                         "Mais_velho": mv.groupby(dif, observed=False).sum().to_numpy()})
-ic_dif = [teste_binomial(k, n)[1] for k, n in zip(por_dif.Mais_velho, por_dif.Pares)]
+ic_dif = [teste_binomial(k, n, familia="binomial_por_faixa", contraste=faixa)[1]
+          for k, n, faixa in zip(por_dif.Mais_velho, por_dif.Pares, por_dif.Diferenca)]
 por_dif["Pct"] = 100 * por_dif.Mais_velho / por_dif.Pares
 por_dif["IC_inf"], por_dif["IC_sup"] = [100 * a for a, b in ic_dif], [100 * b for a, b in ic_dif]
 por_dif
@@ -1417,7 +1440,7 @@ fig, (a1, a2) = plt.subplots(1, 2, figsize=(5.8, 2.35))
 x = np.arange(len(por_dif))
 a1.bar(x, por_dif.Pct, color=AZUL, width=0.7)
 a1.errorbar(x, por_dif.Pct, yerr=[por_dif.Pct - por_dif.IC_inf, por_dif.IC_sup - por_dif.Pct], fmt="none", ecolor="#4D4D4D", capsize=2, linewidth=0.8)
-a1.axhline(50, linestyle="--", color=CORAL, linewidth=1)
+a1.axhline(50, linestyle="--", color=CINZA, linewidth=1)
 for xi, p, s in zip(x, por_dif.Pct, por_dif.IC_sup):
     a1.text(xi, s + 1.5, f(p, 0), ha="center", va="bottom")
 a1.set_xticks(x, ["1-4", "5-9", "10-14", "15+"]); a1.set_ylim(0, 100); eixo(a1, "y", range(0, 101, 20))
@@ -1471,7 +1494,10 @@ rb = robustez.set_index("Teste")
 # o efeito mudou de 2010-2019 para 2023-2024? O período é igual para os dois condutores do par, por isso só entra na interação
 q2["Idade10_recente"] = q2.Idade10 * (q2.Ano >= 2023)
 m1 = clogit(q2.Grave, q2[["Idade10"]], q2["Id.Acidente"]); m_per = clogit(q2.Grave, q2[["Idade10", "Idade10_recente"]], q2["Id.Acidente"])
-p_periodo = stats.chi2.sf(2 * (m_per.llf - m1.llf), df=1)       # teste da razão de verosimilhanças entre os dois modelos
+lr_periodo = 2 * (m_per.llf - m1.llf)
+p_periodo = regista_teste("Razão de verosimilhanças", lr_periodo, stats.chi2.sf(lr_periodo, df=1),
+                         familia="interacao_periodo", gl=1, n=n_disc,
+                         contraste="Idade por período nos pares discordantes")       # teste da razão de verosimilhanças entre os dois modelos
 p_periodo
 mat_mediana = q2.Ano_matricula.groupby(np.where(q2.Ano >= 2023, "2023-2024", "2010-2019")).median()
 mat_mediana
@@ -1505,7 +1531,10 @@ quadros.quadro(q, "Análise de sensibilidade. Colisões hipotéticas adicionais 
 qc = q2.assign(Transicao=q2.Ano_matricula.between(2011, 2014), Depois=q2.Ano_matricula.ge(2015))
 base_coortes = clogit(qc.Grave, qc[["Idade10"] + CONDUTOR], qc["Id.Acidente"])
 mod_coortes = clogit(qc.Grave, qc[["Idade10"] + CONDUTOR + ["Transicao", "Depois"]], qc["Id.Acidente"])
-p_coortes = stats.chi2.sf(2 * (mod_coortes.llf - base_coortes.llf), 2)
+lr_coortes = 2 * (mod_coortes.llf - base_coortes.llf)
+p_coortes = regista_teste("Razão de verosimilhanças", lr_coortes, stats.chi2.sf(lr_coortes, df=2),
+                         familia="coortes_matricula", gl=2, n=n_disc,
+                         contraste="Termos de coorte além da idade contínua")
 coortes = tabela_clogit(mod_coortes)
 q2_coortes = qc.assign(Coorte=np.select([qc.Transicao, qc.Depois], ["2011–2014", "2015 ou depois"], "Até 2010"))
 quadros.quadro(q2_coortes.groupby("Coorte").Grave.agg(Condutores="size", Graves="sum").reset_index(),
@@ -2042,7 +2071,7 @@ ax.scatter(plx.X, plx.Y, s=0.4, color="#B3B3B3", linewidths=0)
 centros_lx = lx[lx.Zona.gt(0)].groupby("Zona").agg(X=("X", "mean"), Y=("Y", "mean"), N=("X", "size"))
 centros_lx = centros_lx[centros_lx.N.ge(4)]
 ax.scatter(centros_lx.X, centros_lx.Y, s=3 * centros_lx.N, color=AZUL, alpha=0.65, linewidths=0)
-ax.scatter(t10.X, t10.Y, marker="^", s=45, color="#CD0000", edgecolors="white", linewidths=0.6, zorder=4)
+ax.scatter(t10.X, t10.Y, marker="^", s=45, color=RISCO, edgecolors="white", linewidths=0.6, zorder=4)
 xmin, ymin, xmax, ymax = cont_lx.total_bounds; x0, y0 = xmin + 300, ymin + 300      # escala de 1 km
 ax.plot([x0, x0 + 1000], [y0, y0], color="black", linewidth=2); ax.text(x0 + 500, y0 + 60, "1 km", ha="center", va="bottom")
 ax.set_aspect("equal"); ax.axis("off")
@@ -2060,9 +2089,9 @@ for n, xd, yd, (x, y) in zip(t10.Lugar_EB, t10.X, t10.Y, no_papel):
               if not any(toca((x + r * dx - meia[0], y + r * dy - meia[1], x + r * dx + meia[0], y + r * dy + meia[1]), o_) for o_ in ocupado)]
     dx, dy = livres[0] if livres else (14, 0)
     ocupado.append((x + dx - meia[0], y + dy - meia[1], x + dx + meia[0], y + dy + meia[1]))
-    ax.annotate(str(n), (xd, yd), xytext=(dx, dy), textcoords="offset points", fontsize=8.5, color="#8B0000", fontweight="bold", ha="center", va="center", zorder=5,
-                bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor="#8B0000", linewidth=0.5),
-                arrowprops=dict(arrowstyle="-", color="#8B0000", linewidth=0.6, shrinkA=0, shrinkB=2.5))
+    ax.annotate(str(n), (xd, yd), xytext=(dx, dy), textcoords="offset points", fontsize=8.5, color=RISCO, fontweight="bold", ha="center", va="center", zorder=5,
+                bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor=RISCO, linewidth=0.5),
+                arrowprops=dict(arrowstyle="-", color=RISCO, linewidth=0.6, shrinkA=0, shrinkB=2.5))
 nf_lisboa = figuras.figura(fig, "fig-lisboa", 'Zonas de atropelamentos em Lisboa. Os círculos assinalam o centro aproximado dos agrupamentos, com tamanho proporcional à contagem. Os triângulos são as dez passadeiras de Lisboa mais bem classificadas na lista histórica.', numero="B1")
 ```
 
@@ -2072,12 +2101,14 @@ nf_lisboa = figuras.figura(fig, "fig-lisboa", 'Zonas de atropelamentos em Lisboa
 ordem = ["Na passadeira", "Fora da passadeira, a menos de 50 m", "Fora da passadeira, a mais de 50 m", "Outras ações"]
 rot_a = ["Na passadeira", "Fora, a menos\nde 50 m", "Fora, a mais\nde 50 m", "Outras ações"]
 barras = [("PSP", "p20", AZUL, "PSP, ponto real"), ("PSP", "pdesl", AZUL_CLARO, "PSP, deslocado"),
-          ("GNR", "p20", CORAL, "GNR, ponto real"), ("GNR", "pdesl", ROSA, "GNR, deslocado")]
+          ("GNR", "p20", TURQUESA, "GNR, ponto real"), ("GNR", "pdesl", ROSA, "GNR, deslocado")]
 fig, ax = plt.subplots(figsize=(5.8, 2.45))
 for j, (ent, col, cor, rot) in enumerate(barras):
     x = np.arange(len(ordem)) * 5 + j
     alt = [val.loc[(a, ent), col] for a in ordem]
-    ax.bar(x, alt, width=1, color=cor, label=rot)
+    ax.bar(x, alt, width=0.92, color=cor, label=rot,
+           edgecolor=CINZA if col == "pdesl" else cor,
+           hatch="//" if col == "pdesl" else None, linewidth=.55)
     for xi, a in zip(x, alt):
         ax.text(xi, a + 1, f(a, 0), ha="center", va="bottom")
 ax.set_xticks(np.arange(len(ordem)) * 5 + 1.5, rot_a); ax.set_ylim(0, 100); eixo(ax, "y", range(0, 101, 20))
@@ -2098,8 +2129,8 @@ axs = {(0, 0): fig.add_subplot(grelha[0, 0]),
 ax = axs[0, 0]
 ax.plot(eu.time, eu.Mais20, "o-", color=AZUL, ms=3, label="Parque")
 antes, depois = acid_mais20[acid_mais20.index <= 2019], acid_mais20[acid_mais20.index >= 2023]
-ax.plot(antes.index, antes, "^-", color=CORAL, ms=3, label="Acidentes")
-ax.plot(depois.index, depois, "^-", color=CORAL, ms=3)
+ax.plot(antes.index, antes, "^--", color=TURQUESA, ms=3, label="Acidentes")
+ax.plot(depois.index, depois, "^--", color=TURQUESA, ms=3)
 ax.set_xlim(2009.5, 2025.5); ax.set_ylim(0, 35); ax.set_xticks(range(2010, 2026, 5)); eixo(ax, "y", range(0, 36, 10))
 ax.set_ylabel("%"); ax.legend(loc="lower right")
 ax.set_title("A. Ligeiros com 20+ anos", loc="left")
@@ -2109,8 +2140,8 @@ idades = lig.Idade_carro.dropna()
 ax.boxplot(idades[idades <= 60], orientation="horizontal", widths=0.5, patch_artist=True, boxprops=dict(facecolor=AZUL_CLARO, color=AZUL),
            medianprops=dict(color=AZUL, lw=1.5), whiskerprops=dict(color=AZUL), capprops=dict(color=AZUL),
            flierprops=dict(marker="|", markersize=6, markeredgecolor="grey", alpha=0.4))
-ax.axvline(sup_tukey, ls="--", color=CORAL, lw=1)
-ax.text(sup_tukey + 1, 1.32, "limite de Tukey", color=CORAL, va="bottom")
+ax.axvline(sup_tukey, ls="--", color=TURQUESA, lw=1)
+ax.text(sup_tukey + 1, 1.32, "limite de Tukey", color=TURQUESA, va="bottom")
 ax.set_ylim(0.6, 1.6); ax.set_yticks([]); ax.spines["left"].set_visible(False)
 ax.set_xlim(0, 60); eixo(ax, "x", range(0, 61, 10)); ax.set_xlabel("Idade do carro (anos)")
 ax.set_title("B. Idade dos carros", loc="left")
@@ -2330,6 +2361,8 @@ quadros.quadro(q, "Passadeiras com pelo menos três atropelamentos segundo o tip
 ```{python}
 #| label: grava-quadros
 #| anexo: tudo
+if auditoria is not None:
+    auditoria.grava(pasta_exportacao, quadros.excel)
 quadros.grava_excel("Parte2_PeoesCarros_quadros.json",
     titulo="Quadros do relatório de sinistralidade rodoviária do Grupo 20",
     notas=["Cada quadro está numa folha. Os resultados da avaliação anual incluem 2023 e 2024.",

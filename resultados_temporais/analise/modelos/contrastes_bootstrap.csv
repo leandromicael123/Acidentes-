@@ -1,0 +1,10 @@
+﻿fonte,Modelo,Referência,Lugares,Diferença,"IC 2,5%","IC 97,5%",Blocos,ic95_exclui_zero,Métrica
+locais_diferencas.csv,HGB Poisson sem histórico,Bayes empírico,20.0,-3.0,-11.0,5.0,1028.0,False,
+locais_diferencas.csv,HGB Poisson sem histórico,Bayes empírico,50.0,0.0,-19.0,20.0,1028.0,False,
+locais_diferencas.csv,HGB Poisson sem histórico,Bayes empírico,100.0,-3.0,-26.0,21.0,1028.0,False,
+condutores_diferencas.csv,CatBoost + contexto,Logística com under-sampling,,0.013299712615565,-0.0066710877061076,0.0342315934747001,,False,AP
+condutores_diferencas.csv,CatBoost + contexto,Logística com under-sampling,,-0.0007655761397522,-0.0060199020157021,0.0047858798707235,,False,ROC AUC
+condutores_diferencas.csv,CatBoost + contexto,Logística regularizada,,0.0027244392491729,-0.015580165710572,0.0199057388793659,,False,AP
+condutores_diferencas.csv,CatBoost + contexto,Logística regularizada,,-0.0011468173731464,-0.0063550614020504,0.0040908725805558,,False,ROC AUC
+condutores_diferencas.csv,Logística regularizada,Logística sem idade,,0.0089041413295593,-0.0059152612231799,0.0237549169600986,,False,AP
+condutores_diferencas.csv,Logística regularizada,Logística sem idade,,0.00340577420389,-0.0026022498153959,0.0090221815465871,,False,ROC AUC

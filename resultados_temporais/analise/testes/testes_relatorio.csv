@@ -1,0 +1,14 @@
+﻿bloco,familia,teste,estatistica,valor_p,n,nulo,contraste,nota,replicas,hipotese_nula,proporcao,ic95_inf,ic95_sup,gl,estimativa_pp,abaixo_0_05_sem_ajuste,valor_p_holm,abaixo_0_05_holm
+p1-caracteristicas,correlacoes_comercio,Pearson,0.1919025427939742,1.0235e-319,38949,0.0,Comércio e contagem de atropelamentos,Exploratório. O teste simples não ajusta dependência espacial.,,,,,,,,True,1.0235e-319,True
+p1-caracteristicas,correlacoes_comercio,Spearman,0.2230975491394056,0.0,38949,0.0,Comércio e contagem de atropelamentos,Exploratório. O teste simples não ajusta dependência espacial.,,,,,,,,True,0.0,True
+p1-cartografia-e-contexto,moran_cidades,"I de Moran, simulação unilateral",0.1761782952180465,0.001,2477,,Lisboa,,999.0,Acidentes distribuídos em proporção ao comprimento da rede,,,,,,True,0.002,True
+p1-cartografia-e-contexto,moran_cidades,"I de Moran, simulação unilateral",0.19889645950052656,0.001,1701,,Porto,,999.0,Acidentes distribuídos em proporção ao comprimento da rede,,,,,,True,0.002,True
+p2-parque,correlacao_lesao,Spearman,0.10109971831715563,0.0,283037,0.0,Idade e lesão ordinal do condutor,Exploratório. O teste simples não agrupa condutores por acidente.,,,,,,,,True,,
+p2-pares,binomial_principal,Binomial exato bilateral,934.0,1.5157223620815813e-63,1277,0.5,Todos os pares,,,,0.7314017227877838,0.7061859116591745,0.7555475875301574,,,True,,
+p2-pares,binomial_por_faixa,Binomial exato bilateral,191.0,0.0006272090220411325,320,0.5,1 a 4,,,,0.596875,0.5408752348713541,0.6510641289741652,,,True,0.0006272090220411325,True
+p2-pares,binomial_por_faixa,Binomial exato bilateral,265.0,5.7215713519583616e-15,379,0.5,5 a 9,,,,0.6992084432717678,0.6502890576277026,0.7449838753442832,,,True,1.1443142703916723e-14,True
+p2-pares,binomial_por_faixa,Binomial exato bilateral,198.0,3.9138579591372356e-20,253,0.5,10 a 14,,,,0.782608695652174,0.7266349102154618,0.8318297942900876,,,True,1.1741573877411707e-19,True
+p2-pares,binomial_por_faixa,Binomial exato bilateral,280.0,1.2906253097345463e-42,325,0.5,15 ou mais,,,,0.8615384615384616,0.8191467847500856,0.8971800027364999,,,True,5.162501238938185e-42,True
+p2-robustez,interacao_periodo,Razão de verosimilhanças,2.5523990732222046,0.11012691689803071,1277,,Idade por período nos pares discordantes,,,,,,,1.0,,False,,
+p2-selecao-e-coortes,coortes_matricula,Razão de verosimilhanças,5.85806395988152,0.053448752575490296,1277,,Termos de coorte além da idade contínua,,,,,,,2.0,,False,,
+p2-peao-veiculo,gravidade_peao,Wald da diferença padronizada,2.9035745610597075,0.003689291118688598,38531,0.0,,,,,,0.17266863314475395,0.8900057359670979,,0.5313371845559258,True,,

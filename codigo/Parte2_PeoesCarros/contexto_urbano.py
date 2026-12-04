@@ -192,6 +192,8 @@ def sol(ac, pasta):
 
 
 def analisa_chuva(ac, pasta):
+    from exportacao_analise import regista_modelo
+
     tempo = pd.read_csv(pasta / "precipitacao_2024.csv", parse_dates=["Data"])
     dias = ac.loc[ac.Ano.eq(2024), ["Data", "Municipio"]].copy()
     dias["Data"] = pd.to_datetime(dias.Data, errors="coerce").dt.normalize()
@@ -206,6 +208,7 @@ def analisa_chuva(ac, pasta):
         data=d,
         family=sm.families.Poisson(),
     ).fit(cov_type="HC0")
+    regista_modelo(res, "Poisson por dia", medida="Razão de contagens")
     i, s = np.exp(res.conf_int().loc["Chuva"])
     observados = (
         d.groupby(["Municipio", "Chuva"])
@@ -244,6 +247,9 @@ def chuva_horaria(ac, pasta):
         family=sm.families.Poisson(),
     )
     res = modelo.fit(cov_type="cluster", cov_kwds={"groups": grupos})
+    from exportacao_analise import regista_modelo
+
+    regista_modelo(res, "Poisson por hora", medida="Razão de contagens")
     a, b = np.exp(res.conf_int().loc["Chuva"])
     return dict(
         rr=np.exp(res.params.Chuva),

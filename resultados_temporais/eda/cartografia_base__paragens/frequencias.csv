@@ -1,0 +1,6 @@
+﻿dataset,variavel,categoria,contagem,pct_validos
+cartografia_base__paragens,tipo,bus_stop,47274,99.3380823299502
+cartografia_base__paragens,tipo,tram_stop,247,0.519027506356511
+cartografia_base__paragens,tipo,platform,61,0.1281808821366282
+cartografia_base__paragens,tipo,no,6,0.012607955619996218
+cartografia_base__paragens,tipo,platform;bus_stop,1,0.002101325936666036

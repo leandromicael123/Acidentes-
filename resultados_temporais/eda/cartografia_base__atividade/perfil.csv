@@ -1,0 +1,5 @@
+﻿dataset,variavel,tipo,registos,validos,omissos,omissos_pct,distintos,media,desvio_padrao,minimo,p25,mediana,p75,maximo
+cartografia_base__atividade,id,object,105020,105020,0,0.0,105020,,,,,,,
+cartografia_base__atividade,tipo,object,105020,105020,0,0.0,20,,,,,,,
+cartografia_base__atividade,lat,float64,105020,105020,0,0.0,104331,39.768060625189484,1.3991812902645089,36.9658186,38.711117924999996,39.7346489,41.149690625,42.169754
+cartografia_base__atividade,lon,float64,105020,105020,0,0.0,104223,-8.570365919436298,0.5701195144995469,-9.5099715,-9.104087725,-8.617920349999999,-8.3123772,-6.1823864

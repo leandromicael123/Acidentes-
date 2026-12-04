@@ -15,6 +15,7 @@ from dados_modelos import (
     mapa_passadeiras,
     nomes_municipios,
 )
+from estilo_graficos import AZUL_CLARO, AZUL_ISCTE, GRELHA, TEXTO, aplica_estilo
 from preparacao import carrega
 from sensibilidade import (
     ajuste_passadeiras,
@@ -74,8 +75,8 @@ def figura_dag():
             va="center",
             bbox={
                 "boxstyle": "round,pad=0.45",
-                "facecolor": "#f7e5d8" if no == NO_SELECAO else "#edf4f5",
-                "edgecolor": "#4b6469",
+                "facecolor": AZUL_CLARO if no == NO_SELECAO else GRELHA,
+                "edgecolor": AZUL_ISCTE if no == NO_SELECAO else TEXTO,
             },
         )
     for origem in (NO_IDADE, NO_INTENSIDADE):
@@ -85,7 +86,7 @@ def figura_dag():
             "",
             (extremo, 0.58),
             (arranque, 0.58),
-            arrowprops={"arrowstyle": "->", "color": "#293b3e", "lw": 1.6},
+            arrowprops={"arrowstyle": "->", "color": TEXTO, "lw": 1.6},
         )
     ax.text(
         0.5,
@@ -250,11 +251,13 @@ class ValidacaoMetodologica:
                 {f"{tema}_{nome}": tabela for nome, tabela in zip(nomes, funcao())}
             )
         self.grava({"dag_selecao": dag_selecao()})
-        fig = figura_dag()
-        fig.savefig(self.saida / "dag_selecao.png", dpi=180)
         from matplotlib import pyplot as plt
 
-        plt.close(fig)
+        with plt.rc_context():
+            aplica_estilo()
+            fig = figura_dag()
+            fig.savefig(self.saida / "dag_selecao.png", dpi=180)
+            plt.close(fig)
 
 
 def main():

@@ -1,0 +1,14 @@
+﻿dataset,variavel,tipo,registos,validos,omissos,omissos_pct,distintos,media,desvio_padrao,minimo,p25,mediana,p75,maximo
+ansr_condutores,Id.Acidente,object,612472,612472,0,0.0,381712,,,,,,,
+ansr_condutores,Ano,int64,612472,612472,0,0.0,12,2016.289766715866,4.389821025071655,2010.0,2013.0,2016.0,2019.0,2024.0
+ansr_condutores,Sexo,object,612472,606406,6066,0.9904126229443958,2,,,,,,,
+ansr_condutores,Lesao,object,612472,612406,66,0.010776002821353466,4,,,,,,,
+ansr_condutores,Categoria,object,612472,611594,878,0.1433534920780052,16,,,,,,,
+ansr_condutores,Tipo_veiculo,object,612472,484696,127776,20.86234146214031,5,,,,,,,
+ansr_condutores,Servico,object,612472,610922,1550,0.25307279353178597,2,,,,,,,
+ansr_condutores,Ano_matricula,float64,612472,586747,25725,4.200192008777544,120,2003.0406052353057,48.34276857411123,0.0,1998.0,2004.0,2010.0,2024.0
+ansr_condutores,Acessorios,object,612472,600745,11727,1.9146997740304863,4,,,,,,,
+ansr_condutores,Accoes,object,612472,604489,7983,1.303406523073708,26,,,,,,,
+ansr_condutores,Inf_comp,object,612472,602370,10102,1.6493815227471622,16,,,,,,,
+ansr_condutores,Id.Veiculo,object,612472,116490,495982,80.98035502031114,10,,,,,,,
+ansr_condutores,Grupo_etario,object,612472,612472,0,0.0,19,,,,,,,

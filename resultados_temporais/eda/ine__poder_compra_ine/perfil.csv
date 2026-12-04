@@ -1,0 +1,4 @@
+﻿dataset,variavel,tipo,registos,validos,omissos,omissos_pct,distintos,media,desvio_padrao,minimo,p25,mediana,p75,maximo
+ine__poder_compra_ine,DTMN,int64,308,308,0,0.0,308,1274.2987012987012,1036.4189105009182,101.0,607.75,1107.5,1601.25,4901.0
+ine__poder_compra_ine,Concelho,object,308,308,0,0.0,306,,,,,,,
+ine__poder_compra_ine,Índice,float64,308,308,0,0.0,296,82.25366883116882,15.637814474685811,60.72,71.165,79.405,89.31,186.34

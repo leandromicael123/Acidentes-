@@ -1,0 +1,7 @@
+﻿Modelo,Referência,Métrica,Diferença,"IC 2,5%","IC 97,5%"
+CatBoost + contexto,Logística com under-sampling,AP,0.013299712615565,-0.0066710877061076,0.0342315934747001
+CatBoost + contexto,Logística com under-sampling,ROC AUC,-0.0007655761397522,-0.0060199020157021,0.0047858798707235
+CatBoost + contexto,Logística regularizada,AP,0.0027244392491729,-0.015580165710572,0.0199057388793659
+CatBoost + contexto,Logística regularizada,ROC AUC,-0.0011468173731464,-0.0063550614020504,0.0040908725805558
+Logística regularizada,Logística sem idade,AP,0.0089041413295593,-0.0059152612231799,0.0237549169600986
+Logística regularizada,Logística sem idade,ROC AUC,0.00340577420389,-0.0026022498153959,0.0090221815465871

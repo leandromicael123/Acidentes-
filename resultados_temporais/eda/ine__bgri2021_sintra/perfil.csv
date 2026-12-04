@@ -1,0 +1,4 @@
+﻿dataset,variavel,tipo,registos,validos,omissos,omissos_pct,distintos,media,desvio_padrao,minimo,p25,mediana,p75,maximo
+ine__bgri2021_sintra,Residentes,float64,3488,3488,0,0.0,517,110.55217889908256,155.91461976348123,0.0,24.0,54.0,127.25,1433.0
+ine__bgri2021_sintra,Idosos,float64,3488,3488,0,0.0,147,19.74913990825688,24.82912926960389,0.0,5.0,11.0,25.0,222.0
+ine__bgri2021_sintra,geometry,geometry,3488,3488,0,0.0,3488,,,,,,,

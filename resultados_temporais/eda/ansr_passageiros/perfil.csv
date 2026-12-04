@@ -1,0 +1,4 @@
+﻿dataset,variavel,tipo,registos,validos,omissos,omissos_pct,distintos,media,desvio_padrao,minimo,p25,mediana,p75,maximo
+ansr_passageiros,Lesões_a_30_dias,object,125598,125598,0,0.0,6,,,,,,,
+ansr_passageiros,Sexo,object,125598,125598,0,0.0,3,,,,,,,
+ansr_passageiros,Ano,int64,125598,125598,0,0.0,12,2015.8230306215066,4.303819099262645,2010.0,2012.0,2015.0,2018.0,2024.0

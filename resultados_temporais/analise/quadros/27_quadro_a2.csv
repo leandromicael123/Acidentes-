@@ -1,0 +1,14 @@
+﻿Modelo,Tarefa,Configuração
+Binomial negativa e Bayes empírico,Contagem e ordenação,Ligação log. Dispersão θ ajustada aos dados. Preditores da travessia e concelho. As referências por contagem usam o acumulado ou a média dos três últimos anos observados.
+Poisson regularizada,Contagem,"α = 0,01 e até 300 iterações. Preditores numéricos sujeitos a log(1 + x) e padronizados."
+HGB Poisson,Contagem,"200 iterações, taxa 0,05, até 15 folhas, mínimo de 100 amostras por folha, L2 = 10. Variante sem histórico usa apenas atributos cartográficos."
+CatBoost Poisson,Contagem,"360 iterações, taxa 0,06, profundidade 5 e penalização L2 das folhas igual a 10."
+XGBoost Poisson,Contagem,"300 árvores, taxa 0,06, profundidade 4, peso mínimo do filho = 12, λ = 10 e subamostra de 0,85. Método hist."
+Logística condicional,Associação emparelhada,"Um estrato por colisão. Ajuste principal sem penalização, com até 100 iterações de Newton."
+Logística sobre diferenças,Classificação emparelhada,"L2 com C = 10, sem constante, até 500 iterações. Idade linear, por classes ou spline cúbica com quatro nós uniformes."
+Logística regularizada e variantes,Classificação,L2 com C = 1 e até 400 iterações. Spline cúbica com cinco nós uniformes nas variantes flexíveis. A referência por subamostragem corrige as odds pela prevalência do treino.
+Logística para a lesão do peão,Associação e risco absoluto,"Sem penalização, com IC agrupado pelo acidente. Idade contínua por década."
+Poisson para dias com chuva,Contagem diária,"Ajuste por cidade, mês e dia da semana. Erro-padrão robusto."
+CatBoost,Classificação,"400 iterações, taxa 0,05, profundidade 5 e penalização L2 das folhas igual a 10."
+HGB,Classificação,"160 iterações, taxa 0,05, até 15 folhas, mínimo de 100 amostras por folha e L2 = 10."
+XGBoost,Classificação,"360 árvores, taxa 0,05, profundidade 4, peso mínimo do filho = 12, λ = 10 e subamostra de 0,85. Método hist."

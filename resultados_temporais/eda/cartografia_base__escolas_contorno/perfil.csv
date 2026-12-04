@@ -1,0 +1,4 @@
+﻿dataset,variavel,tipo,registos,validos,omissos,omissos_pct,distintos,media,desvio_padrao,minimo,p25,mediana,p75,maximo
+cartografia_base__escolas_contorno,id,object,280882,280882,0,0.0,9261,,,,,,,
+cartografia_base__escolas_contorno,lat,float64,280882,280882,0,0.0,273720,39.958160729258545,1.3149472271182203,36.9907363,38.7673749,40.1960501,41.1776074,42.1542783
+cartografia_base__escolas_contorno,lon,float64,280882,280882,0,0.0,273016,-8.512276145206883,0.5714910296182767,-9.4794584,-8.95827015,-8.5688981,-8.230653875,-6.2710183

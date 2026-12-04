@@ -1,0 +1,4 @@
+﻿dataset,variavel,tipo,registos,validos,omissos,omissos_pct,distintos,media,desvio_padrao,minimo,p25,mediana,p75,maximo
+veiculos__massa_novos_eea,Ano,int64,17,17,0,0.0,17,2010.0,5.049752469181039,2002.0,2006.0,2010.0,2014.0,2018.0
+veiculos__massa_novos_eea,Massa média (kg),int64,17,17,0,0.0,15,1331.764705882353,37.58079531450324,1229.0,1333.0,1344.0,1352.0,1365.0
+veiculos__massa_novos_eea,Fonte,object,17,17,0,0.0,2,,,,,,,

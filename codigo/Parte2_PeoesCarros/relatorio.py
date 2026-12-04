@@ -61,11 +61,15 @@ def mostra(valor):
 
 def corre(codigo, nome, ns, soltos):
     """Corre o código de um bloco e devolve o que ele escreveu e os avisos."""
+    from exportacao_analise import no_bloco
+
     arvore = ast.parse(codigo, filename=nome)
     saida = io.StringIO()
-    with contextlib.redirect_stdout(saida), warnings.catch_warnings(
-        record=True
-    ) as avisos:
+    with (
+        no_bloco(ns.get("auditoria"), nome),
+        contextlib.redirect_stdout(saida),
+        warnings.catch_warnings(record=True) as avisos,
+    ):
         warnings.simplefilter("always")
         for no in arvore.body:
             if soltos and isinstance(no, ast.Expr):

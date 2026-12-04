@@ -1,0 +1,17 @@
+﻿Modelo,Visitas,Acidentes,Graves
+HGB Poisson sem histórico,1,1.0,0.0
+HGB Poisson sem histórico,5,8.0,0.0
+HGB Poisson sem histórico,10,10.0,0.0
+HGB Poisson sem histórico,20,16.0,1.0
+HGB Poisson sem histórico,30,29.0,1.0
+HGB Poisson sem histórico,50,37.0,3.0
+HGB Poisson sem histórico,75,49.0,4.0
+HGB Poisson sem histórico,100,57.0,4.0
+Bayes empírico,1,0.0,0.0
+Bayes empírico,5,8.0,0.0
+Bayes empírico,10,12.0,0.0
+Bayes empírico,20,19.0,0.0
+Bayes empírico,30,25.0,1.0
+Bayes empírico,50,37.0,2.0
+Bayes empírico,75,52.0,3.0
+Bayes empírico,100,60.0,3.0

@@ -327,14 +327,15 @@ def figura_concelhos_portugal(taxas, amostra, cor, destaque):
 
     fig, ax = plt.subplots(figsize=(5.8, 2.7), layout="constrained")
     dentro = taxas.Municipio.isin(amostra)
-    for dados, c, rotulo, z in [
-        (taxas[~dentro], "#8D9693", "Restantes concelhos", 2),
-        (taxas[dentro], cor, "21 concelhos com passadeiras", 3),
+    for dados, c, rotulo, z, marcador in [
+        (taxas[~dentro], "#8D9693", "Restantes concelhos", 2, "o"),
+        (taxas[dentro], cor, "21 concelhos com passadeiras", 3, "D"),
     ]:
         ax.scatter(
             dados.Atropelamentos,
             dados.Taxa,
             color=c,
+            marker=marcador,
             s=12,
             alpha=0.8,
             label=rotulo,

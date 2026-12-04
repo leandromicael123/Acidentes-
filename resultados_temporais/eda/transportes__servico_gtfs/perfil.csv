@@ -1,0 +1,9 @@
+﻿dataset,variavel,tipo,registos,validos,omissos,omissos_pct,distintos,media,desvio_padrao,minimo,p25,mediana,p75,maximo
+transportes__servico_gtfs,Concelho,object,22,22,0,0.0,2,,,,,,,
+transportes__servico_gtfs,Via,object,22,22,0,0.0,7,,,,,,,
+transportes__servico_gtfs,Operador,object,22,22,0,0.0,3,,,,,,,
+transportes__servico_gtfs,Data,object,22,22,0,0.0,2,,,,,,,
+transportes__servico_gtfs,Raio (m),int64,22,22,0,0.0,2,175.0,76.76494735787385,100.0,100.0,175.0,250.0,250.0
+transportes__servico_gtfs,Paragens com serviço,int64,22,22,0,0.0,12,5.045454545454546,4.745697527407855,0.0,1.0,4.0,8.75,14.0
+transportes__servico_gtfs,Viagens distintas,int64,22,22,0,0.0,17,795.0,755.799230080632,0.0,103.75,575.5,1287.75,2213.0
+transportes__servico_gtfs,Paragens programadas de veículos,int64,22,22,0,0.0,18,1090.8636363636363,1234.147876277183,0.0,103.75,672.0,1700.0,4426.0

@@ -22,5 +22,7 @@ python-docx==1.1.2
 pypdf==7.2.0
 lxml==5.3.1
 openpyxl==3.1.5
+pillow==11.2.1
+reportlab==4.5.1
 # Extração opcional de um novo mapa.
 osmium==4.3.2

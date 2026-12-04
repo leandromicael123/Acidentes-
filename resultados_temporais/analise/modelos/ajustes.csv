@@ -1,0 +1,46 @@
+﻿id_modelo,bloco,familia,formula_ou_termos,n,grupos_modelo,gl_residuos,logverosimilhanca,aic,tipo_covariancia,convergiu
+p1-caracteristicas-01,p1-caracteristicas,Logística binomial,Tem_atrop ~ Tipo + Classe + Vias + Paragem + Escola + Ilheu + Concelho,38949,,38915.0,-14663.304358603982,29394.608717207964,nonrobust,True
+p1-caracteristicas-02,p1-caracteristicas,Logística binomial,Tem_atrop ~ Tipo + Classe + Vias + Paragem + Escola + Ilheu + Comercio + Concelho,38949,,38912.0,-14023.22869745652,28120.45739491304,nonrobust,True
+p1-caracteristicas-03,p1-caracteristicas,Binomial negativa,n_atrop ~ Tipo + Classe + Vias + Paragem + Escola + Ilheu + Concelho,38949,,38915.0,-19585.175422362354,39240.35084472471,nonrobust,True
+p1-caracteristicas-04,p1-caracteristicas,Binomial negativa,n_atrop ~ Tipo + Classe + Vias + Paragem + Escola + Ilheu + Comercio + Concelho,38949,,38912.0,-18919.18699995594,37914.37399991188,nonrobust,True
+p1-teste-lista-01,p1-teste-lista,Binomial negativa,n_1319 ~ Tipo + Classe + Vias + Paragem + Escola + Ilheu + Comercio + Concelho,38949,,38912.0,-15884.302209238085,31844.60441847617,nonrobust,True
+p1-gravidade-01,p1-gravidade,Logística binomial,Grave ~ Idade + Sexo + Accao + Luz + Fora + Limite + Entidade + Periodo,15499,,15485.0,-4122.2271306443545,8272.454261288709,nonrobust,True
+p1-sensibilidade-01,p1-sensibilidade,Logística binomial,Tem_mr ~ Tipo + Classe + Vias + Paragem + Escola + Ilheu + Comercio + Concelho,38622,,38586.0,-10500.53132817581,21073.06265635162,nonrobust,True
+p1-sensibilidade-02,p1-sensibilidade,Logística binomial,Tem_atrop ~ Tipo + Classe + Vias + Paragem + Escola + Ilheu + Comercio + Concelho,38949,1617.0,38912.0,-14023.22869745652,28120.45739491304,cluster,True
+p1-sensibilidade-03,p1-sensibilidade,Binomial negativa,n_atrop ~ Tipo + Classe + Vias + Paragem + Escola + Ilheu + Comercio + Concelho,38949,1617.0,38912.0,-18919.18699995594,37914.37399991188,cluster,True
+p1-sensibilidade-04,p1-sensibilidade,Logística binomial,Tem_atrop ~ Tipo + Classe + Vias + Paragem + Escola + Ilheu + Comercio + Concelho + Viz_cl,38949,1617.0,38908.0,-13995.758244405666,28073.516488811332,cluster,True
+p1-sensibilidade-05,p1-sensibilidade,Logística binomial,Tem_atrop ~ Tipo + Classe + Vias + Paragem + Escola + Ilheu + Comercio + Concelho,25265,1616.0,25228.0,-9775.23188613931,19624.46377227862,cluster,True
+p1-sensibilidade-06,p1-sensibilidade,Logística binomial,Tem_atrop ~ Tipo + Classe + Vias + Paragem + Escola + Ilheu + Comercio + Concelho,21134,1612.0,21097.0,-8391.477358149463,16856.954716298926,cluster,True
+p1-cartografia-e-contexto-01,p1-cartografia-e-contexto,Poisson por dia,Casos ~ Chuva + C(Municipio) + C(Mes) + C(Dia),732,,712.0,-923.6952920216193,1887.3905840432385,HC0,True
+p1-cartografia-e-contexto-02,p1-cartografia-e-contexto,Poisson por hora,Casos ~ Chuva + C(Municipio) + C(Mes) + C(Dia) + C(Hora),17566,732.0,17523.0,-2905.3294231083096,5896.658846216619,cluster,True
+p2-modelos-01,p2-modelos,Logística condicional,Idade10,2554,1277.0,,-713.4652694763695,1428.930538952739,verosimilhanca,
+p2-modelos-02,p2-modelos,Logística condicional,Idade10 + Mulher + Jovem + Idoso + Sem_cinto + Passageiros + Sexo_desc + Idade_desc + Cinto_desc + Tipo_desc,2554,1277.0,,-662.2976530592225,1344.595306118445,verosimilhanca,
+p2-modelos-03,p2-modelos,Logística condicional,Idade10 + Mulher + Jovem + Idoso + Sem_cinto + Passageiros + Sexo_desc + Idade_desc + Cinto_desc + Tipo_desc + Infraccao + Mudanca,2554,1277.0,,-658.6208209848376,1341.2416419696751,verosimilhanca,
+p2-modelos-04,p2-modelos,Logística binomial,y ~ 0 + Idade10,1277,,1276.0,-713.4652694763672,1428.9305389527344,nonrobust,True
+p2-modelos-05,p2-modelos,Logística condicional,5-9 + 10-14 + 15-19 + 20 ou mais + Mulher + Jovem + Idoso + Sem_cinto + Passageiros + Sexo_desc + Idade_desc + Cinto_desc + Tipo_desc,2554,1277.0,,-658.9813032652097,1343.9626065304194,verosimilhanca,
+p2-modelos-06,p2-modelos,Logística condicional,Idade10,91874,45937.0,,-31412.25550049816,62826.51100099632,verosimilhanca,
+p2-modelos-07,p2-modelos,Logística condicional,Idade10,2554,1277.0,,-713.4652694763695,1428.930538952739,verosimilhanca,
+p2-modelos-08,p2-modelos,Logística condicional,Idade10,644,322.0,,-154.09478651362065,310.1895730272413,verosimilhanca,
+p2-robustez-01,p2-robustez,Logística condicional,Idade10,2554,1277.0,,-713.4652694763695,1428.930538952739,verosimilhanca,
+p2-robustez-02,p2-robustez,Logística condicional,Idade10,1904,952.0,,-533.1957036840934,1068.3914073681867,verosimilhanca,
+p2-robustez-03,p2-robustez,Logística condicional,Idade10,650,325.0,,-178.99336625566502,359.98673251133005,verosimilhanca,
+p2-robustez-04,p2-robustez,Logística condicional,Idade10,1428,714.0,,-378.3385073765196,758.6770147530392,verosimilhanca,
+p2-robustez-05,p2-robustez,Logística condicional,Idade10,690,345.0,,-200.6646252991111,403.3292505982222,verosimilhanca,
+p2-robustez-06,p2-robustez,Logística condicional,Idade10,252,126.0,,-77.93487249961589,157.86974499923178,verosimilhanca,
+p2-robustez-07,p2-robustez,Logística condicional,Idade10,1552,776.0,,-429.0824556058983,860.1649112117966,verosimilhanca,
+p2-robustez-08,p2-robustez,Logística condicional,Idade10,770,385.0,,-217.88594927701763,437.77189855403526,verosimilhanca,
+p2-robustez-09,p2-robustez,Logística condicional,Idade10,132,66.0,,-40.12044184687854,82.24088369375708,verosimilhanca,
+p2-robustez-10,p2-robustez,Logística condicional,Idade10,2416,1208.0,,-677.9813075063978,1357.9626150127956,verosimilhanca,
+p2-robustez-11,p2-robustez,Logística condicional,Idade10,2554,1277.0,,-713.4652694763695,1428.930538952739,verosimilhanca,
+p2-robustez-12,p2-robustez,Logística condicional,Idade10 + Idade10_recente,2554,1277.0,,-712.1890699397584,1428.3781398795168,verosimilhanca,
+p2-selecao-e-coortes-01,p2-selecao-e-coortes,Logística condicional,Idade10 + Mulher + Jovem + Idoso + Sem_cinto + Passageiros + Sexo_desc + Idade_desc + Cinto_desc + Tipo_desc,2554,1277.0,,-662.2976530592225,1344.595306118445,verosimilhanca,
+p2-selecao-e-coortes-02,p2-selecao-e-coortes,Logística condicional,Idade10 + Mulher + Jovem + Idoso + Sem_cinto + Passageiros + Sexo_desc + Idade_desc + Cinto_desc + Tipo_desc + Transicao + Depois,2554,1277.0,,-659.3686210792818,1342.7372421585635,verosimilhanca,
+p2-selecao-e-coortes-03,p2-selecao-e-coortes,Logística condicional,Idade10 + Mulher + Jovem + Idoso,294,147.0,,-89.66714984737824,187.33429969475648,verosimilhanca,
+p2-selecao-e-coortes-04,p2-selecao-e-coortes,Logística condicional,Idade10 + Mulher + Jovem + Idoso + Massa100,294,147.0,,-89.56447607169204,189.12895214338408,verosimilhanca,
+p2-selecao-e-coortes-05,p2-selecao-e-coortes,Logística condicional,Idade10 + Idade x índice + Mulher + Jovem + Idoso + Sem_cinto + Passageiros + Sexo_desc + Idade_desc + Cinto_desc + Tipo_desc,2540,1270.0,,-659.1892264770754,1340.3784529541508,verosimilhanca,
+p2-peao-veiculo-01,p2-peao-veiculo,Logística por peão,"Ajustado, ligeiros de passageiros. Grave ~ Idade10 + C(Ano) + C(Distrito) + C(Idade_peao) + C(Sexo_peao) + C(Na_passadeira) + C(Luz) + C(Tempo) + C(Limite) + C(Meio)",38531,36747.0,38483.0,-9596.966601457243,19289.933202914486,cluster,True
+p2-peao-veiculo-02,p2-peao-veiculo,Logística por peão,Sem ajuste. Grave ~ Idade10,38531,36747.0,38529.0,-10493.961288177536,20991.92257635507,cluster,True
+p2-peao-veiculo-03,p2-peao-veiculo,Logística por peão,Apenas 2023–2024. Grave ~ Idade10 + C(Ano) + C(Distrito) + C(Idade_peao) + C(Sexo_peao) + C(Na_passadeira) + C(Luz) + C(Tempo) + C(Limite) + C(Meio),5865,5586.0,5830.0,-1506.100292078151,3082.200584156302,cluster,True
+p2-peao-veiculo-04,p2-peao-veiculo,Logística por peão,Apenas 2024. Grave ~ Idade10 + C(Ano) + C(Distrito) + C(Idade_peao) + C(Sexo_peao) + C(Na_passadeira) + C(Luz) + C(Tempo) + C(Limite) + C(Meio),2926,2761.0,2892.0,-794.5522740195731,1657.1045480391463,cluster,True
+p2-peao-veiculo-05,p2-peao-veiculo,Logística por peão,Idade até 40 anos. Grave ~ Idade10 + C(Ano) + C(Distrito) + C(Idade_peao) + C(Sexo_peao) + C(Na_passadeira) + C(Luz) + C(Tempo) + C(Limite) + C(Meio),38498,36719.0,38450.0,-9590.392764725751,19276.785529451503,cluster,True
+p2-peao-veiculo-06,p2-peao-veiculo,Logística por peão,Todos os tipos de ligeiro. Grave ~ Idade10 + C(Ano) + C(Distrito) + C(Idade_peao) + C(Sexo_peao) + C(Na_passadeira) + C(Luz) + C(Tempo) + C(Limite) + C(Meio),47860,45686.0,47812.0,-12625.919189096061,25347.838378192122,cluster,True
