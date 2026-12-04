@@ -10,6 +10,7 @@ Abra `Analise_Peoes_Carros.ipynb` nesta pasta para percorrer a análise. Instale
 
 - `eda_csv.py` exporta um perfil e uma tabela de frequências por fonte. `exportacao_analise.py` regista os ajustes e testes numa execução do relatório. `resultados_csv.py` junta as saídas da avaliação temporal e da validação de sensibilidade.
 - `estilo_graficos.py` define a identidade das figuras. `atlas_graficos.py` reúne os PNG e as legendas do documento renderizado num PDF com marcadores.
+- Ao executar `relatorio.py`, o relatório publica automaticamente os PNG em `resultados_temporais/graficos/png/` e mantém as cópias de trabalho necessárias para compor o documento.
 
 ## Reproduzir as exportações
 

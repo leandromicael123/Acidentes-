@@ -130,7 +130,9 @@ ROTULOS = {
 def figura_importancia(locais, condutores, cores):
     import matplotlib.pyplot as plt
 
-    fig, eixos = plt.subplots(2, 1, figsize=(5.8, 3.35), layout="constrained")
+    fig, eixos = plt.subplots(
+        2, 1, figsize=(5.8, 3.35), sharex=True, layout="constrained"
+    )
     for ax, dados, cor, titulo in zip(
         eixos,
         (locais, condutores),
@@ -159,13 +161,27 @@ def figura_classificacao(curvas, calibracao, prevalencia, cores):
         "CatBoost + contexto": "CatBoost com contexto",
         "Logística regularizada": "Logística L2",
     }
-    for nome, cor in zip(curvas.Modelo.unique(), cores):
+    estilos = (("o", "-"), ("s", "--"))
+    for nome, cor, (marcador, traco) in zip(curvas.Modelo.unique(), cores, estilos):
         d = curvas[curvas.Modelo.eq(nome)]
         p = calibracao[calibracao.Modelo.eq(nome)]
         pr.plot(
-            d.Sensibilidade, d.Precisão, color=cor, label=curto.get(nome, nome), lw=1.3
+            d.Sensibilidade,
+            d.Precisão,
+            linestyle=traco,
+            color=cor,
+            label=curto.get(nome, nome),
+            lw=1.3,
         )
-        cal.plot(p.Prevista, p.Observada, "o-", color=cor, lw=1.2, ms=3)
+        cal.plot(
+            p.Prevista,
+            p.Observada,
+            marker=marcador,
+            linestyle=traco,
+            color=cor,
+            lw=1.2,
+            ms=3,
+        )
     pr.axhline(prevalencia, color="0.5", ls=":", lw=0.8)
     limite = 1.12 * calibracao[["Prevista", "Observada"]].max().max()
     cal.plot([0, limite], [0, limite], color="0.5", ls=":", lw=0.8)

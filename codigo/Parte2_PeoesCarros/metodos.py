@@ -9,6 +9,8 @@ empírico, a regressão logística condicional e os erros-padrão agrupados (sta
 
 import json
 import re
+from pathlib import Path
+from shutil import copy2
 
 import numpy as np
 import pandas as pd
@@ -180,11 +182,10 @@ class Quadros:
 
 class Figuras:
     def __init__(self, pasta):
-        import os
-
         self.n = 0
-        self.pasta = pasta
-        os.makedirs(pasta, exist_ok=True)
+        self.pasta = Path(pasta)
+        self.pasta.mkdir(parents=True, exist_ok=True)
+        self.ficheiros = []
 
     def figura(self, fig, nome, titulo, numero=None):
         """Grava a figura em PNG, com o tamanho com que foi feita, escreve-a em Markdown com a legenda e devolve o número
@@ -195,9 +196,10 @@ class Figuras:
         if numero is None:
             self.n += 1
             numero = self.n
-        caminho = f"{self.pasta}/{nome}.png"
+        caminho = self.pasta / f"{nome}.png"
         largura, altura = (round(float(v), 2) for v in fig.get_size_inches())
         fig.savefig(caminho, dpi=220)
+        self.ficheiros.append(caminho)
         if os.environ.get(
             "FIGURAS_300DPI"
         ):  # cópia a 300 dpi para os diapositivos (FIGURAS_300DPI=1)
@@ -205,9 +207,19 @@ class Figuras:
             fig.savefig(f"{self.pasta}/300dpi/{nome}.png", dpi=300)
         plt.close(fig)
         print(
-            f"![Figura {numero}. {titulo}]({caminho}){{width={largura}in height={altura}in}}\n"
+            f"![Figura {numero}. {titulo}]({caminho.as_posix()})"
+            f"{{width={largura}in height={altura}in}}\n"
         )
         return numero
+
+    def publica(self, destino):
+        """Copia os PNG registados nesta execução para a pasta de resultados."""
+        destino = Path(destino).resolve()
+        if destino == self.pasta.resolve():
+            return
+        destino.mkdir(parents=True, exist_ok=True)
+        for caminho in self.ficheiros:
+            copy2(caminho, destino / caminho.name)
 
 
 def eixo(ax, qual, valores, d=0, **kw):

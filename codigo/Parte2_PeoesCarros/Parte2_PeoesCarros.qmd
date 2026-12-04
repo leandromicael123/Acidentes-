@@ -43,7 +43,7 @@ from investigacao import (ESCALOES_DIFERENCA, arredores_locais, avalia_pares, de
                           diagnostico_locais, figura_diferencas, figura_locais, figura_municipios,
                           ligacao_no_concelho, risco_em_pares)
 import populacao
-from diagnosticos_modelos import figura_ganhos
+from diagnosticos_modelos import figura_classificacao, figura_ganhos, figura_importancia
 import atropelante
 import contexto_urbano
 import rede_historica
@@ -2369,6 +2369,26 @@ quadros.grava_excel("Parte2_PeoesCarros_quadros.json",
            "Os intervalos de confiança são apresentados como texto nas colunas em que aparecem junto da estimativa.",
            "O ficheiro contém resultados agregados."],
     fonte="Fonte: relatório do Grupo 20, com dados da ANSR, INE, OpenStreetMap, CAOP2025, JRC, Eurostat, DGT, GTFS dos operadores e Open-Meteo.")
+```
+
+```{python}
+#| label: exporta-graficos
+#| anexo: tudo
+fig = populacao.figura_contagens_taxas(
+    taxas_pais, AZUL, TURQUESA, titulo_absoluto="Atropelamentos em 2023–2024"
+)
+figuras.figura(fig, "suplemento-contagens-taxas", "Concelhos nas seis primeiras posições por contagem ou taxa.", numero="S1")
+
+imp_condutores = pd.read_csv(pasta_diagnosticos / "importancia_condutores.csv")
+fig = figura_importancia(imp_locais, imp_condutores, (AZUL, TURQUESA))
+figuras.figura(fig, "suplemento-importancia-modelos", "Importância por permutação no teste de 2024.", numero="S2")
+
+curvas = pd.read_csv(pasta_diagnosticos / "curvas_condutores.csv")
+calibracao = pd.read_csv(pasta_diagnosticos / "calibracao_condutores.csv")
+prevalencia = p2_tempo.loc[p2_tempo.Ano.eq(2024), "Prevalência"].unique().item()
+fig = figura_classificacao(curvas, calibracao, prevalencia, (AZUL, TURQUESA))
+figuras.figura(fig, "suplemento-classificacao-condutores", "Avaliação histórica dos classificadores em 2024.", numero="S3")
+figuras.publica(pasta_resultados / "graficos" / "png")
 ```
 
 <!-- resumo-inicio -->
