@@ -27,8 +27,8 @@ from scipy import stats              # distribuição de Poisson, teste do qui-q
 from metodos import *
 import metodos
 from estilo_graficos import (
-    aplica_estilo, AZUL_ISCTE as AZUL, TURQUESA,
-    AZUL_CLARO, TURQUESA_CLARO as ROSA, CINZA, DENSIDADE, RISCO,
+    aplica_estilo, AZUL, TURQUESA,
+    AZUL_CLARO, TURQUESA_CLARO, CINZA, DENSIDADE, RISCO,
 )
 from exportacao_analise import ExportacaoAnalise, regista_teste
 
@@ -318,8 +318,8 @@ pe_idoso = pct(pe.Idade.isin(["65-74", "75 ou mais"]))
 pe_idoso
 pe_accao = (100 * pe.Accao_g.value_counts(normalize=True, dropna=False)).round(1)     # % de todos os peões, com a ação desconhecida
 pe_accao
-grave_idade_nacional = 100 * pe.groupby("Idade").Grave.mean()
-grave_idade_nacional.round(1)
+grave_por_idade = 100 * pe.groupby("Idade").Grave.mean()
+grave_por_idade.round(1)
 # hora dos atropelamentos, nos dias úteis e ao fim de semana (Figura 2, D)
 hp = pe[["Id.Acidente"]].merge(acid[["Id.Acidente", "Hora", "Data"]], on="Id.Acidente", how="left")
 util = hp.Data.dt.dayofweek < 5
@@ -343,7 +343,7 @@ acid_mais20
 eu[["time", "TOTAL", "Y_GT20", "Mais20"]]
 ```
 
-Entre os `{python} fi(len(pe))` peões registados em Portugal nos anos disponíveis, `{python} f(pe_grave, 1)`% morreram ou ficaram feridos com gravidade. A percentagem variou de `{python} f(grave_idade_nacional["0-14"], 1)`% nas crianças até aos 14 anos a `{python} f(grave_idade_nacional["75 ou mais"], 1)`% nos peões com 75 ou mais anos. Nos dias úteis, os picos horários ocorreram de manhã e ao fim da tarde. A idade mediana dos ligeiros de passageiros nos acidentes passou de `{python} fi(idade_med[2010])` anos, em 2010, para `{python} fi(idade_med[2024])`, em 2024.
+Entre os `{python} fi(len(pe))` peões registados no Continente nos anos disponíveis, `{python} f(pe_grave, 1)`% morreram ou ficaram feridos com gravidade. A percentagem variou de `{python} f(grave_por_idade["0-14"], 1)`% nas crianças até aos 14 anos a `{python} f(grave_por_idade["75 ou mais"], 1)`% nos peões com 75 ou mais anos. Nos dias úteis, os picos horários ocorreram de manhã e ao fim da tarde. A idade mediana dos ligeiros de passageiros nos acidentes passou de `{python} fi(idade_med[2010])` anos, em 2010, para `{python} fi(idade_med[2024])`, em 2024.
 
 ```{python}
 #| label: fig-descricao-inicial
@@ -354,9 +354,9 @@ a.plot(idade_med.loc[2023:], color=AZUL, marker="o", ms=3)
 a.set(xlabel="Ano", ylabel="Idade mediana (anos)", xticks=[2010, 2015, 2019, 2024])
 b.plot(hora_util, color=AZUL, label="Dias úteis")
 b.plot(hora_fds, color=TURQUESA, linestyle="--", label="Fim de semana")
-b.set(xlabel="Hora do acidente", ylabel="Atropelamentos (%)", xticks=[0, 6, 12, 18, 23])
+b.set(xlabel="Hora do acidente", ylabel="Peões atropelados (%)", xticks=[0, 6, 12, 18, 23])
 b.legend(fontsize=7)
-figuras.figura(fig, "fig-contexto", "Idade dos ligeiros de passageiros envolvidos em acidentes no Continente e distribuição horária dos atropelamentos registados em Portugal.")
+figuras.figura(fig, "fig-contexto", "Idade dos ligeiros de passageiros envolvidos em acidentes e distribuição horária dos registos de peões atropelados no Continente.")
 ```
 
 # 3. Atropelamentos e prioridades de inspeção
@@ -556,7 +556,7 @@ Houve **`{python} fi(num_pais)` acidentes com peões**, ou `{python} f(taxa_pais
 #| label: fig-concelhos-portugal
 #| anexo: nao
 fig = populacao.figura_concelhos_portugal(taxas_pais, area_caop, AZUL, TURQUESA)
-nf_territorios = figuras.figura(fig, "fig-concelhos-portugal", "Contagem e taxa nos 308 concelhos. A escala das contagens é linear até 10 e logarítmica acima desse valor. A cor destaca os 21 concelhos da análise de passadeiras.")
+nf_territorios = figuras.figura(fig, "fig-concelhos-portugal", "Contagem e taxa nos 308 concelhos. A escala das contagens é linear até 10 e logarítmica acima desse valor. Os losangos assinalam os 21 concelhos da análise de passadeiras.")
 ```
 
 `{python} mun_n.Municipio.iloc[0]` e `{python} mun_n.Municipio.iloc[1]` tiveram as maiores contagens municipais. Concelhos com poucos acidentes podem ficar acima da taxa nacional por terem poucos residentes. A folha **Concelhos** do Excel inclui as contagens, os denominadores e as taxas dos 308 concelhos.
@@ -1202,7 +1202,7 @@ for q, legenda, folha in [
     quadros.quadro(q, legenda, so_excel=folha, casas=4)
 ```
 
-**Estado do mapa.** Repetimos a ligação a 20 m a nós de travessia no Continente com os mesmos filtros de marcação nos extratos de janeiro de `{python} lista(qa.index.astype(str).to_list())`. Nos mesmos pontos de 2024, o mapa anual colocou `{python} fi(qa.loc[2024,"Histórico até 20 m"])` de `{python} fi(qa.loc[2024,"Acidentes"])` acidentes junto a uma travessia. O mapa atual colocou `{python} fi(qa.loc[2024,"Atual até 20 m"])`. Em `{python} fi(qa.loc[2024,"Alteram ligação"])` casos a classificação mudou, contando os dois sentidos. As quatro envolventes de Lisboa tinham travessias cartografadas nos dois extratos recentes. A edição no OSM data o registo cartográfico. A verificação física e as mudanças ocorridas dentro de cada ano exigem outras fontes.
+**Estado do mapa.** Repetimos a ligação a 20 m a nós de travessia no Continente com os mesmos filtros de marcação nos extratos de janeiro de `{python} lista(qa.index.astype(str).to_list())`. Nos mesmos pontos de 2024, o mapa anual colocou `{python} fi(qa.loc[2024,"Histórico até 20 m"])` de `{python} fi(qa.loc[2024,"Acidentes"])` acidentes junto a uma travessia. O mapa atual colocou `{python} fi(qa.loc[2024,"Atual até 20 m"])`. Em `{python} fi(qa.loc[2024,"Alteram ligação"])` casos a classificação mudou, contando os dois sentidos. Nos extratos de janeiro de 2023 e 2024, três dos quatro locais prioritários tinham travessias cartografadas a 100 m. Nenhuma travessia cumpriu os critérios cartográficos nessa envolvente da Estrada de Benfica. A edição no OSM data o registo cartográfico. A verificação física e as mudanças ocorridas dentro de cada ano exigem outras fontes.
 
 **Concentração ao longo da rede.** Para evitar ligar ruas próximas sem ligação viária, projetámos os pontos de 2024 até 20 m à rede OSM de janeiro, conservando a conectividade dos nós. O núcleo triangular distribui cada acidente por 75, 150 ou 300 m de percurso, em passos de cerca de 35 m (cf. Okabe et al., 2009). Com 150 m, o troço de maior densidade ficou em `{python} q_moran.loc["Lisboa","Pico a 150 m"]` em Lisboa e em `{python} q_moran.loc["Porto","Pico a 150 m"]` no Porto. Num teste de Moran em células de 200 m, com 999 simulações proporcionais ao comprimento de via, I foi `{python} f(q_moran.loc["Lisboa","I de Moran"],3)` em Lisboa e `{python} f(q_moran.loc["Porto","I de Moran"],3)` no Porto (p = `{python} f(q_moran.loc["Lisboa","p"],3)` e `{python} f(q_moran.loc["Porto","p"],3)`). O teste verifica concentração além da extensão da rede. O pico no tabuleiro inferior da Ponte Luís I diz respeito a concentrações em 2024 e depende da largura do núcleo. A lista de vistorias usa dois anos, a gravidade e a associação à passadeira. A intensidade em rede também depende dos volumes e da precisão dos pontos.
 
@@ -1212,20 +1212,24 @@ for q, legenda, folha in [
 from matplotlib.collections import LineCollection
 from matplotlib.colors import Normalize
 from shapely import get_coordinates
-fig, eixos = plt.subplots(1, 2, figsize=(5.8, 2.45), layout="constrained")
+fig, eixos = plt.subplots(1, 2, figsize=(5.8, 2.45))
+fig.subplots_adjust(left=.025, right=.865, bottom=.08, top=.83, wspace=.07)
 normalizador = Normalize(vmin=0, vmax=max(np.quantile(d[d>0], .97) for _, d in mapas_rede.values()), clip=True)
 for ax, cidade in zip(eixos, ["Lisboa", "Porto"]):
     tr, den = mapas_rede[cidade]
     arr = get_coordinates(tr).reshape(-1, 2, 2)
-    ax.add_collection(LineCollection(arr, colors="#CDD2D0", linewidths=.22))
+    ax.add_collection(LineCollection(arr, colors="#C7D3DE", linewidths=.22))
     ix = den > 0
     marca = LineCollection(arr[ix], array=den[ix], norm=normalizador, cmap=DENSIDADE, linewidths=.9)
     ax.add_collection(marca)
     ax.autoscale()
     ax.set_aspect("equal")
-    ax.set_title(cidade)
+    posicao = ax.get_position(original=True)
+    centro = (posicao.x0 + posicao.x1) / 2
+    fig.text(centro, .94, cidade, ha="center", va="center", fontsize=10.5, fontweight="semibold")
     ax.set_axis_off()
-fig.colorbar(marca, ax=eixos, shrink=.77, label="Acidentes por km de rede")
+barra = fig.add_axes([.894, .16, .017, .58])
+fig.colorbar(marca, cax=barra, label="Acidentes por km de rede")
 figuras.figura(fig, "fig-rede-viaria", "Densidade de acidentes com peões em 2024 ao longo da rede, com largura de núcleo de 150 m. Mesma escala nos dois mapas.")
 ```
 
@@ -1283,7 +1287,7 @@ regista_teste("Spearman", rho_lesao, cor_lesao.pvalue, familia="correlacao_lesao
 assert idade_lesao.is_monotonic_increasing          # o texto diz que a idade média do carro sobe com a gravidade da lesão
 ```
 
-Nos anos comuns às duas fontes, os carros de passageiros com 20 ou mais anos representavam `{python} f(car_parque.Parque[4], 1)`% do parque, `{python} f(car_parque.Acidentes[4], 1)`% dos carros envolvidos em acidentes com vítimas e `{python} f(car_parque.Graves[4], 1)`% dos condutores com lesão grave. Os valores medem composição. O Eurostat contabiliza os veículos matriculados no país e os registos da ANSR usados na análise cobrem o Continente. Faltam os quilómetros percorridos por classe etária.
+Nos anos comuns às duas fontes, a classe mais antiga abrangia `{python} f(car_parque.Parque[4], 1)`% do parque, `{python} f(car_parque.Acidentes[4], 1)`% dos carros envolvidos em acidentes com vítimas e `{python} f(car_parque.Graves[4], 1)`% dos condutores com lesão grave. O Eurostat publica a classe «mais de 20 anos» para Portugal. Nos registos da ANSR do Continente, as idades são calculadas por ano e a classe inclui os veículos com 20 anos. Os valores descrevem a composição de cada fonte. Faltam os quilómetros percorridos por classe etária.
 
 Para dar escala à diferença, compare-se a composição dos acidentes. Por cada 100 condutores com lesão grave, cerca de **33** conduziam um carro com 20 ou mais anos, face a **21** entre os carros envolvidos em acidentes com vítimas. A diferença é de cerca de 13 por 100. É uma comparação observada no universo de condutores e veículos registados, com exposição por idade por medir.
 
@@ -2103,7 +2107,7 @@ nf_lisboa = figuras.figura(fig, "fig-lisboa", 'Zonas de atropelamentos em Lisboa
 ordem = ["Na passadeira", "Fora da passadeira, a menos de 50 m", "Fora da passadeira, a mais de 50 m", "Outras ações"]
 rot_a = ["Na passadeira", "Fora, a menos\nde 50 m", "Fora, a mais\nde 50 m", "Outras ações"]
 barras = [("PSP", "p20", AZUL, "PSP, ponto real"), ("PSP", "pdesl", AZUL_CLARO, "PSP, deslocado"),
-          ("GNR", "p20", TURQUESA, "GNR, ponto real"), ("GNR", "pdesl", ROSA, "GNR, deslocado")]
+          ("GNR", "p20", TURQUESA, "GNR, ponto real"), ("GNR", "pdesl", TURQUESA_CLARO, "GNR, deslocado")]
 fig, ax = plt.subplots(figsize=(5.8, 2.45))
 for j, (ent, col, cor, rot) in enumerate(barras):
     x = np.arange(len(ordem)) * 5 + j
@@ -2127,15 +2131,15 @@ grelha = fig.add_gridspec(2, 2)
 axs = {(0, 0): fig.add_subplot(grelha[0, 0]),
        (0, 1): fig.add_subplot(grelha[0, 1]),
        (1, 0): fig.add_subplot(grelha[1, :])}
-# A. carros com 20 ou mais anos, no parque e nos acidentes
+# A. Classe mais antiga em cada fonte
 ax = axs[0, 0]
-ax.plot(eu.time, eu.Mais20, "o-", color=AZUL, ms=3, label="Parque")
+ax.plot(eu.time, eu.Mais20, "o-", color=AZUL, ms=3, label="Parque (>20)")
 antes, depois = acid_mais20[acid_mais20.index <= 2019], acid_mais20[acid_mais20.index >= 2023]
-ax.plot(antes.index, antes, "^--", color=TURQUESA, ms=3, label="Acidentes")
+ax.plot(antes.index, antes, "^--", color=TURQUESA, ms=3, label="Acidentes (≥20)")
 ax.plot(depois.index, depois, "^--", color=TURQUESA, ms=3)
 ax.set_xlim(2009.5, 2025.5); ax.set_ylim(0, 35); ax.set_xticks(range(2010, 2026, 5)); eixo(ax, "y", range(0, 36, 10))
 ax.set_ylabel("%"); ax.legend(loc="lower right")
-ax.set_title("A. Ligeiros com 20+ anos", loc="left")
+ax.set_title("A. Idades mais altas", loc="left")
 # B. idade dos automóveis ligeiros nos acidentes (boxplot, aula 2), com o limite de Tukey da secção 2.3
 ax = axs[0, 1]
 idades = lig.Idade_carro.dropna()
@@ -2150,14 +2154,14 @@ ax.set_title("B. Idade dos carros", loc="left")
 # C. % de peões com lesão grave, por idade
 ax = axs[1, 0]
 ordem = ["0-14", "15-64", "65-74", "75 ou mais"]
-ax.bar(range(4), [grave_idade_nacional[k] for k in ordem], color=AZUL, width=0.6)
+ax.bar(range(4), [grave_por_idade[k] for k in ordem], color=AZUL, width=0.6)
 for i, k in enumerate(ordem):
-    ax.text(i, grave_idade_nacional[k] + 0.4, f(grave_idade_nacional[k], 1), ha="center", va="bottom")
+    ax.text(i, grave_por_idade[k] + 0.4, f(grave_por_idade[k], 1), ha="center", va="bottom")
 ax.set_xticks(range(4)); ax.set_xticklabels(["0-14", "15-64", "65-74", "75+"])
-ax.set_ylim(0, 1.25 * grave_idade_nacional.max()); ax.set_ylabel("%"); ax.set_xlabel("Idade do peão (anos)")
+ax.set_ylim(0, 1.25 * grave_por_idade.max()); ax.set_ylabel("%"); ax.set_xlabel("Idade do peão (anos)")
 ax.set_title("C. Peões com lesão grave", loc="left")
 fig.tight_layout(h_pad=1.2, w_pad=1.5)
-nf_carac = figuras.figura(fig, "fig-caracterizacao", "Parque automóvel e atropelamentos. A. Carros de 20 ou mais anos no parque e nos acidentes. B. Idade dos carros envolvidos em acidentes. C. Lesão grave por idade entre os peões atropelados em Portugal nos anos disponíveis.", numero="B3")
+nf_carac = figuras.figura(fig, "fig-caracterizacao", "Parque automóvel e atropelamentos. A. Classe acima de 20 anos no parque português e classe de 20 ou mais anos nos acidentes do Continente. B. Idades até 60 anos dos ligeiros envolvidos em acidentes. C. Lesão grave por idade entre os peões atropelados no Continente.", numero="B3")
 ```
 
 ```{python}

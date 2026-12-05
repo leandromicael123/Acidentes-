@@ -6,18 +6,18 @@ from matplotlib import rcParams
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.font_manager import fontManager
 
-AZUL_ISCTE = "#0D28C2"
-TURQUESA = "#00615D"
+AZUL = "#254B6E"
+TURQUESA = "#376B67"
 TEXTO = "#171A23"
-CINZA = "#595959"
-GRELHA = "#E0E4EE"
+CINZA = "#505D67"
+GRELHA = "#DBE3EA"
 FUNDO = "#FFFFFF"
-AZUL_CLARO = "#E8EDFC"
-TURQUESA_CLARO = "#E1F2EF"
-RISCO = "#8B243B"
+AZUL_CLARO = "#E5EDF4"
+TURQUESA_CLARO = "#E2EFEC"
+RISCO = "#802B41"
 
 DENSIDADE = LinearSegmentedColormap.from_list(
-    "densidade_vias", ["#EEF2FC", "#8497E9", AZUL_ISCTE, "#111A52"]
+    "densidade_vias", ["#E6EFF6", "#9BB7CC", AZUL, "#172F46"]
 )
 
 

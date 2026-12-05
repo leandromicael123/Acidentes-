@@ -10,7 +10,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 
-from estilo_graficos import AZUL_ISCTE, GRELHA, TEXTO
+from estilo_graficos import AZUL, GRELHA, TEXTO
 
 IMAGEM = re.compile(r"!\[(Figura (?:B)?\d+\. [^\]\n]+)\]\(([^)]+\.png)\)")
 
@@ -41,7 +41,7 @@ def cria_atlas(documento, saida):
         titulo, descricao = legenda.split(". ", 1)
         pdf.bookmarkPage(nome)
         pdf.addOutlineEntry(titulo, nome)
-        pdf.setFillColor(AZUL_ISCTE)
+        pdf.setFillColor(AZUL)
         pdf.setFont("Montserrat-Bold", 17)
         pdf.drawString(margem, altura - 52, titulo)
         pdf.setFillColor(TEXTO)

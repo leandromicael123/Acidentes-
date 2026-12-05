@@ -15,7 +15,7 @@ from dados_modelos import (
     mapa_passadeiras,
     nomes_municipios,
 )
-from estilo_graficos import AZUL_CLARO, AZUL_ISCTE, GRELHA, TEXTO, aplica_estilo
+from estilo_graficos import AZUL_CLARO, AZUL, GRELHA, TEXTO, aplica_estilo
 from preparacao import carrega
 from sensibilidade import (
     ajuste_passadeiras,
@@ -76,7 +76,7 @@ def figura_dag():
             bbox={
                 "boxstyle": "round,pad=0.45",
                 "facecolor": AZUL_CLARO if no == NO_SELECAO else GRELHA,
-                "edgecolor": AZUL_ISCTE if no == NO_SELECAO else TEXTO,
+                "edgecolor": AZUL if no == NO_SELECAO else TEXTO,
             },
         )
     for origem in (NO_IDADE, NO_INTENSIDADE):
@@ -272,9 +272,7 @@ def main():
     parser.add_argument(
         "--mapa-2024", type=Path, default=raiz / "dados/osm_2024_atributos"
     )
-    parser.add_argument(
-        "--saida", type=Path, default=raiz / "outputs/validacao"
-    )
+    parser.add_argument("--saida", type=Path, default=raiz / "outputs/validacao")
     parser.add_argument(
         "--etapa", choices=("ajustes", "cartografia", "todas"), default="todas"
     )

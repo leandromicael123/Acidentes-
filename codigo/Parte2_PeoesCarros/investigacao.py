@@ -9,7 +9,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import SplineTransformer
 
 from dados_modelos import grupos_atravessamento
-from estilo_graficos import AZUL_ISCTE, GRELHA, RISCO, TEXTO
+from estilo_graficos import AZUL, GRELHA, RISCO, TEXTO
 from metodos import eixo, em_metros, fi
 
 ESCALOES_DIFERENCA = ["1–4", "5–9", "10–14", "15 ou mais"]
@@ -224,7 +224,7 @@ def figura_municipios(resumo, limites, cor):
     geo.plot(ax=ax_mapa, color=GRELHA, edgecolor="#FFFFFF", linewidth=0.23)
     area = geo[geo.Atribuidos.notna()]
     limites_cor = [0, 100, 300, 700, max(701, float(area.Atribuidos.max()) + 1)]
-    cmap = ListedColormap(["#D8E1FC", "#A4B5F1", "#6077DD", cor])
+    cmap = ListedColormap(["#E2EBF2", "#B6CBDC", "#789DB9", cor])
     area.plot(
         column="Atribuidos",
         ax=ax_mapa,
@@ -257,7 +257,7 @@ def figura_municipios(resumo, limites, cor):
         ultimos.Municipio,
         ultimos.Em_2023,
         label="2023",
-        color="#D8E1FC",
+        color="#E2EBF2",
         edgecolor=cor,
         linewidth=0.5,
         hatch="//",
@@ -300,10 +300,10 @@ def figura_locais(prioridade, pontos, vias, rua_curta, cor, destaque):
 
     fig, eixos = plt.subplots(2, 2, figsize=(5.8, 4.75))
     cores = {
-        "Outras passadeiras": "#808782",
+        "Outras passadeiras": "#677887",
         "Paragens": cor,
-        "Escolas": "#746D9D",
-        "Atividade": "#8A6A39",
+        "Escolas": "#696082",
+        "Atividade": "#647485",
     }
     for pos, (ax, (local, row)) in enumerate(
         zip(eixos.ravel(), prioridade.iterrows()), 1
@@ -315,8 +315,8 @@ def figura_locais(prioridade, pontos, vias, rua_curta, cor, destaque):
             Circle(
                 (0, 0),
                 100,
-                facecolor="#F8F6F0",
-                edgecolor="#A4A29A",
+                facecolor="#F5F8FA",
+                edgecolor="#8295A4",
                 linestyle="--",
                 linewidth=0.7,
             )
@@ -328,7 +328,7 @@ def figura_locais(prioridade, pontos, vias, rua_curta, cor, destaque):
             ax.plot(
                 x,
                 y,
-                color="#D8D5CA" if peonal else "#BDB5A6",
+                color="#D8E2EA" if peonal else "#A9BCCB",
                 lw=0.52 if peonal else 1.45,
                 zorder=1.5,
             )
@@ -381,7 +381,7 @@ def figura_locais(prioridade, pontos, vias, rua_curta, cor, destaque):
         )
         celulas = perto["acidentes"]
         for grave, marcador, cor_caso in [
-            (False, "o", AZUL_ISCTE),
+            (False, "o", AZUL),
             (True, "^", RISCO),
         ]:
             for afastado in (False, True):
@@ -407,9 +407,9 @@ def figura_locais(prioridade, pontos, vias, rua_curta, cor, destaque):
             fontsize=8,
             pad=3,
         )
-        ax.annotate("N ↑", (92, 82), ha="right", color="#4C514E", fontsize=8)
-        ax.plot([-100, -50], [-96, -96], color="#4C514E", lw=1)
-        ax.text(-75, -93, "50 m", ha="center", va="bottom", color="#4C514E", fontsize=7)
+        ax.annotate("N ↑", (92, 82), ha="right", color=TEXTO, fontsize=8)
+        ax.plot([-100, -50], [-96, -96], color=TEXTO, lw=1)
+        ax.text(-75, -93, "50 m", ha="center", va="bottom", color=TEXTO, fontsize=7)
         nomes = (
             segmentos.loc[segmentos.rua.ne("") & segmentos.rua.ne(row.via_nome), "rua"]
             .value_counts()
@@ -422,7 +422,7 @@ def figura_locais(prioridade, pontos, vias, rua_curta, cor, destaque):
                 nomes[0],
                 ha="center",
                 va="top",
-                color="#4C514E",
+                color=TEXTO,
                 fontsize=7,
                 clip_on=False,
             )
@@ -453,7 +453,7 @@ def figura_locais(prioridade, pontos, vias, rua_curta, cor, destaque):
             [0],
             [0],
             marker="o",
-            color=AZUL_ISCTE,
+            color=AZUL,
             linestyle="none",
             label="Acidente sem caso grave",
             markersize=4,
@@ -471,7 +471,7 @@ def figura_locais(prioridade, pontos, vias, rua_curta, cor, destaque):
             [0],
             [0],
             marker="o",
-            color=AZUL_ISCTE,
+            color=AZUL,
             markerfacecolor="white",
             linestyle="none",
             label="Acidente a mais de 20 m",
