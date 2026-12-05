@@ -1210,27 +1210,44 @@ for q, legenda, folha in [
 #| label: p1-fig-rede
 #| anexo: nao
 from matplotlib.collections import LineCollection
-from matplotlib.colors import Normalize
+from matplotlib.colors import LinearSegmentedColormap, Normalize
+from matplotlib.cm import ScalarMappable
 from shapely import get_coordinates
-fig, eixos = plt.subplots(1, 2, figsize=(5.8, 2.45))
-fig.subplots_adjust(left=.025, right=.865, bottom=.08, top=.83, wspace=.07)
-normalizador = Normalize(vmin=0, vmax=max(np.quantile(d[d>0], .97) for _, d in mapas_rede.values()), clip=True)
+
+# Rampa sequencial comum. A rede sem densidade permanece neutra.
+rampa_rede = LinearSegmentedColormap.from_list(
+    "densidade_rede", ["#E6B94C", "#E68A35", "#C34B35", "#802B41", "#4A142B"]
+)
+vmax = max(np.quantile(d[d > 0], .97) for _, d in mapas_rede.values())
+normalizador = Normalize(vmin=0, vmax=vmax, clip=True)
+
+fig, eixos = plt.subplots(1, 2, figsize=(7.2, 3.35), gridspec_kw={"width_ratios": [1, 1.15]})
+fig.subplots_adjust(left=.025, right=.865, bottom=.04, top=.86, wspace=.06)
 for ax, cidade in zip(eixos, ["Lisboa", "Porto"]):
     tr, den = mapas_rede[cidade]
     arr = get_coordinates(tr).reshape(-1, 2, 2)
-    ax.add_collection(LineCollection(arr, colors="#C7D3DE", linewidths=.22))
-    ix = den > 0
-    marca = LineCollection(arr[ix], array=den[ix], norm=normalizador, cmap=DENSIDADE, linewidths=.9)
-    ax.add_collection(marca)
+    ax.add_collection(LineCollection(arr, colors="#D6D6D6", linewidths=.28))
+    # Desenhar por ordem de densidade para não tapar os troços de maior valor.
+    ix = np.flatnonzero(den > 0)
+    ix = ix[np.argsort(den[ix], kind="stable")]
+    ax.add_collection(LineCollection(
+        arr[ix], array=den[ix], norm=normalizador, cmap=rampa_rede,
+        linewidths=1.15, capstyle="round", zorder=2,
+    ))
     ax.autoscale()
+    ax.margins(.015)
     ax.set_aspect("equal")
     posicao = ax.get_position(original=True)
-    centro = (posicao.x0 + posicao.x1) / 2
-    fig.text(centro, .94, cidade, ha="center", va="center", fontsize=10.5, fontweight="semibold")
+    fig.text((posicao.x0 + posicao.x1) / 2, .93, cidade,
+             ha="center", va="center", fontsize=12, fontweight="semibold")
     ax.set_axis_off()
-barra = fig.add_axes([.894, .16, .017, .58])
-fig.colorbar(marca, cax=barra, label="Acidentes por km de rede")
-figuras.figura(fig, "fig-rede-viaria", "Densidade de acidentes com peões em 2024 ao longo da rede, com largura de núcleo de 150 m. Mesma escala nos dois mapas.")
+
+barra = fig.add_axes([.895, .17, .022, .65])
+fig.colorbar(
+    ScalarMappable(norm=normalizador, cmap=rampa_rede),
+    cax=barra, extend="max", label="Acidentes por km de rede",
+)
+figuras.figura(fig, "fig-rede-viaria", "Densidade de acidentes com peões em 2024 ao longo da rede, com largura de núcleo de 150 m. Mesma escala nos dois mapas; o extremo superior da legenda inclui valores acima do limite de representação.")
 ```
 
 **Transportes, chuva e sol.** Num dia útil de 2024, a STCP programou 1.225 viagens distintas com pelo menos uma paragem a 100 m da Rua de Júlio Dinis. Na Avenida Dom João II, a Carris programou 102 a 100 m e 1.944 a 250 m num dia útil de 2026. A Carris Metropolitana acrescentou oferta no raio mais largo. A distância e o ano do horário mudam a leitura. Estes números medem oferta programada. Faltaram embarques e contagens de peões. A oferta de 2026 ficou fora do modelo de acidentes de 2024.
