@@ -9,6 +9,7 @@ empírico, a regressão logística condicional e os erros-padrão agrupados (sta
 
 import json
 import re
+import warnings
 from pathlib import Path
 from shutil import copy2
 
@@ -447,9 +448,23 @@ def quadricula(x, y, lado=1000):
 def clogit(y, X, grupos):
     """Regressão logística condicional, um estrato por acidente (como o clogit() do package survival)."""
     X = pd.DataFrame(X).astype(float)
-    res = ConditionalLogit(np.asarray(y, float), X, groups=np.asarray(grupos)).fit(
-        disp=0, method="newton", maxiter=100
+    modelo = ConditionalLogit(np.asarray(y, float), X, groups=np.asarray(grupos))
+    with warnings.catch_warnings(record=True) as avisos:
+        warnings.simplefilter("always")
+        res = modelo.fit(disp=0, method="newton", maxiter=100)
+    score = float(np.max(np.abs(modelo.score(np.asarray(res.params)))))
+    res.pacd_score = score
+    res.pacd_avisos = " | ".join(f"{a.category.__name__}: {a.message}" for a in avisos)
+    res.pacd_convergiu = bool(
+        np.isfinite(res.params).all() and np.isfinite(res.bse).all()
+        and np.isfinite(score) and score < 1e-4
+        and not any(a.category.__name__ == "ConvergenceWarning" for a in avisos)
     )
+    # Identificar o ajuste exato, sem ocultar avisos nem mudar o estimador.
+    for a in avisos:
+        warnings.warn(f"Termos {list(X.columns)}: {a.message}", a.category, stacklevel=2)
+    if not res.pacd_convergiu:
+        warnings.warn(f"Ajuste condicional a rever: {list(X.columns)}; score={score:.6g}", RuntimeWarning, stacklevel=2)
     return regista_modelo(res, "Logística condicional")
 
 

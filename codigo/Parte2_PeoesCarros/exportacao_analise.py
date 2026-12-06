@@ -84,8 +84,12 @@ class ExportacaoAnalise:
                 "logverosimilhanca": llf,
                 "aic": getattr(res, "aic", 2 * (len(termos) - llf)),
                 "tipo_covariancia": getattr(res, "cov_type", "verosimilhanca"),
+                "avisos_ajuste": getattr(res, "pacd_avisos", ""),
+                "max_score_absoluto": getattr(res, "pacd_score", None),
+                "coeficientes_finitos": bool(np.isfinite(res.params).all()),
+                "erros_padrao_finitos": bool(np.isfinite(res.bse).all()),
                 "convergiu": getattr(
-                    res, "converged", getattr(res, "mle_retvals", {}).get("converged")
+                    res, "pacd_convergiu", getattr(res, "converged", getattr(res, "mle_retvals", {}).get("converged"))
                 ),
             }
         )
@@ -164,4 +168,9 @@ def grava_quadros(pasta, quadros):
                 "linhas": len(quadro["linhas"]),
             }
         )
+    # Remover apenas exportações numeradas que já não pertencem ao índice.
+    atuais = {linha["ficheiro"] for linha in indice}
+    for caminho in pasta.glob("*.csv"):
+        if re.fullmatch(r"\d+_[a-z0-9_]+\.csv", caminho.name) and caminho.name not in atuais:
+            caminho.unlink()
     csv_tabela(pd.DataFrame(indice), pasta / "indice.csv")
