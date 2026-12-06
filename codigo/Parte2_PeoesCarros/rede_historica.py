@@ -160,6 +160,50 @@ def cruza_locais(prioridades, ac, pasta, raio=100):
     )
 
 
+def reconcilia_referencias(prioridades, envolvente, mapas_anuais, nos_historicos):
+    """Distingue grupo atribuído, envolvente e história do nó de referência.
+
+    Um nó atual sem versão histórica compatível não prova a ausência física
+    da passadeira. Contagens num raio e contagens atribuídas ao grupo também
+    têm denominadores diferentes. Os dois recortes ficam explícitos na saída.
+    """
+    linhas = []
+    for local, ponto in prioridades.iterrows():
+        env = envolvente.loc[local]
+        historia = nos_historicos.loc[nos_historicos.Local.eq(local)]
+        estados = historia.set_index("Data de referência")["Compatível"]
+        anual = mapas_anuais.loc[mapas_anuais.Via.eq(ponto.via_nome)].set_index("Ano")
+        if len(historia) != 2 or set(anual.index) != {2023, 2024}:
+            raise ValueError(f"Histórico incompleto para {ponto.via_nome}")
+        linha = {
+            "local": int(local), "via": ponto.via_nome,
+            "municipio": ponto.Municipio, "no_referencia": str(ponto.id),
+            "acidentes_grupo_2023_2024": int(ponto.Recentes),
+            "grupo_ate_15_m_mapa_atual": int(ponto.Ate_15m),
+            "acidentes_envolvente_100_m": int(env.Acidentes_100m),
+            "envolvente_a_mais_de_20_m_mapa_atual": int(
+                env.Acidentes_sem_passadeira_100m
+            ),
+            "no_compativel_fim_2023": bool(estados.loc["2023-12-31"]),
+            "no_compativel_fim_2024": bool(estados.loc["2024-12-31"]),
+        }
+        for ano in (2023, 2024):
+            linha[f"nos_100_m_janeiro_{ano}"] = int(
+                anual.loc[ano, "Travessias na envolvente"]
+            )
+            linha[f"acidentes_20_m_mapa_janeiro_{ano}"] = int(
+                anual.loc[ano, "Perto no mapa anual"]
+            )
+        linha["validacao_necessaria"] = (
+            "Confirmar a posição histórica da travessia antes de a associar aos acidentes"
+            if not (linha["no_compativel_fim_2023"] and linha["no_compativel_fim_2024"])
+            else "Confirmar configuração e posição à data de cada acidente"
+        )
+        linha["decisao_suportada"] = "Inspeção do local; obra ainda não determinada"
+        linhas.append(linha)
+    return pd.DataFrame(linhas)
+
+
 def segmentos(rede, passo=35):
     """Subdivide os troços para que cada ponto de avaliação represente cerca de 35 m."""
     a = metros(rede.lon0, rede.lat0)

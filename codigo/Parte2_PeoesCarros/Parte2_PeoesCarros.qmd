@@ -127,6 +127,10 @@ A comparação de condutores da mesma colisão elimina fatores comuns aos dois, 
 
 Os ficheiros da Autoridade Nacional de Segurança Rodoviária (ANSR) cobrem 2010 a 2019, 2023 e 2024. Os dados de 2020 a 2022 estão em falta. O identificador de acidente liga as tabelas de acidentes, condutores e veículos, passageiros e peões. A comparação nacional de atropelamentos usa 2023 e 2024, que incluem as regiões autónomas. A preparação longitudinal e a análise dos condutores usam o Continente, com `{python} fi(len(acid))` acidentes, `{python} fi(len(cond))` condutores e `{python} fi(len(pe))` peões.
 
+As folhas de 2010–2019 desdobram alguns registos por «Nomeoutrosfactores». Consolidámos 7.964 linhas repetidas em todos os restantes campos e preservámos os fatores associados. Essas repetições incluíam 3.527 linhas de feridos graves, 22,5% das linhas dessa lesão em 2010–2019. As colunas etárias são contagens, pelo que expandimos as linhas agregadas: no Continente, acrescentam 680 condutores. O fluxo é 612.472 − 7.964 + 680 = 605.188.
+
+A coluna 60–64 falta nas dez folhas antigas. Quando todos os outros escalões e o indicador «Não definido» são zero, reconstruímos esse escalão por exclusão, assinalando 26.975 condutores como inferidos. A hipótese de codificação exaustiva é explícita; repetimos o ajuste mantendo estes casos como idade desconhecida. Nos ficheiros recentes, uma linha sem contagem etária permanece desconhecida. Os CSV de integridade guardam as contagens por ano, os testes e os coeficientes de cada cenário.
+
 O OpenStreetMap fornece a localização e os atributos de passadeiras, paragens, escolas, comércio e serviços. A Carta Administrativa Oficial de Portugal (CAOP2025) identifica o concelho de cada local. O INE fornece as estimativas anuais de residentes por concelho e a grelha censitária do JRC e do Eurostat permite estimar a população à volta das passadeiras. O Eurostat também fornece a distribuição dos automóveis ligeiros de passageiros por classe de idade. O Quadro `{python} quadros.n + 1` reúne as fontes.
 
 ```{python}
@@ -820,7 +824,7 @@ razao_min
 assert razao_min > 10 and (teste_lista.loc["Bayes empírico com 2013 a 2019"] < teste_lista.loc["Atropelamentos de 2013 a 2019"]).any()
 ```
 
-A primeira ronda deve começar pelos quatro locais do quadro abaixo. Cada um teve três atropelamentos em 2023–2024, incluindo um com morte ou ferimento grave. Agrupámos as travessias vizinhas para poder vistoriar um cruzamento numa só visita. Dos `{python} fi(locais_recentes.Recorrente.sum())` grupos com atropelamentos nos dois anos e pelo menos três no total, `{python} fi(len(prioridades))` passaram as verificações de localização do Anexo A.
+Os quatro locais do quadro abaixo justificam uma inspeção pela recorrência e gravidade registadas. Cada grupo reúne três atropelamentos em 2023–2024, incluindo um com morte ou ferimento grave. A atribuição usa o mapa atual e não demonstra que a mesma passadeira existisse nessa posição à data do acidente. A decisão sobre obras depende de validação histórica e de observação no local. Agrupámos as travessias vizinhas para poder vistoriar um cruzamento numa só visita. Dos `{python} fi(locais_recentes.Recorrente.sum())` grupos com atropelamentos nos dois anos e pelo menos três no total, `{python} fi(len(prioridades))` passaram as verificações de localização do Anexo A.
 
 ```{python}
 #| label: q-visitas
@@ -834,7 +838,7 @@ def liga_mapa(linha):
 
 q = pd.DataFrame({"N.º": lista_visita.Ordem, "Via de referência, em Lisboa": lista_visita.via_nome,
                   "2023": lista_visita.Em_2023, "2024": lista_visita.Em_2024,
-                  "Graves": lista_visita.Graves, "Passadeiras": lista_visita.Passadeiras_grupo})
+                  "Graves": lista_visita.Graves, "Passadeiras no mapa atual": lista_visita.Passadeiras_grupo})
 q_excel = q.assign(Concelho=lista_visita.Municipio, **{"Mapa": [liga_mapa(r) for r in lista_visita.itertuples()]})
 nq_lista = quadros.quadro(q, "Primeiras visitas propostas. Contagens de acidentes por grupo. A coluna Graves inclui mortes e ferimentos graves de peões.", align="rlrrrr", dados_excel=q_excel)
 ```
@@ -847,7 +851,7 @@ fig = figura_locais(lista_visita, mapas_visita, vias_visita, rua_local, AZUL, TU
 nf_locais = figuras.figura(fig, "fig-primeiras-visitas", "Quatro locais prioritários em Lisboa, num raio de 100 m. Os símbolos dos acidentes representam células de 25 m e o seu tamanho aumenta com a contagem. Os símbolos vazios marcam casos a mais de 20 m de qualquer passadeira. Rede: OpenStreetMap (ODbL), 29 de novembro de 2026.")
 ```
 
-Na Avenida Dom João II, a vistoria deve procurar os percursos que possam explicar os dois acidentes a mais de 20 m de uma passadeira. Na Estrada de Benfica, junto à Rua Fernanda Botelho, vale a pena seguir o caminho entre a escola e as paragens. Nos dois locais, o nó atual ainda não tinha um registo compatível no mapa no fim de 2023 ou de 2024. Por isso, a equipa deve confirmar com o município onde ficava a travessia na altura dos acidentes.
+Na Avenida Dom João II, os três acidentes atribuídos ao grupo ficam a 15 m ou menos das travessias do mapa atual (Quadro B7). O raio de 100 m contém cinco acidentes em 2023–2024; dois ficam a mais de 20 m de qualquer travessia atual e não pertencem aos três atribuídos ao grupo. A vistoria deve examinar ambos os conjuntos. O nó atual de referência desta avenida e o da Estrada de Benfica não têm versão compatível no fim de 2023 nem de 2024. Isso impede validar retrospetivamente a atribuição àquela travessia, mas não prova que não existisse uma passadeira no terreno. Os extratos de janeiro contêm duas travessias até 100 m na Avenida Dom João II e nenhuma no ponto de Benfica. É necessário confirmar a configuração histórica junto do município antes de propor a correção de uma passadeira específica.
 
 Se houver margem para uma segunda ronda, a Rua de São Bento, em Lisboa, e a Rua de Júlio Dinis, no Porto, destacam-se pelo número de ocorrências. Tiveram `{python} fi(prioridades.iloc[4].Recentes)` e `{python} fi(prioridades.iloc[5].Recentes)` atropelamentos, respetivamente, sem casos graves registados nesses grupos. Em Odivelas, Viseu e São João da Madeira, é preciso primeiro confirmar nos boletins os locais dos casos graves.
 
@@ -1177,6 +1181,8 @@ universo_rede["d_pas"] = vizinho(trav[["X", "Y"]].to_numpy(), universo_rede[["X"
 hist_anos = rede_historica.testa_anos(universo_rede, pasta_cruzamentos / "osm")
 qa = hist_anos.set_index("Ano")
 historico_locais = rede_historica.cruza_locais(lista_visita, universo_rede, pasta_cruzamentos / "osm")
+coerencia_locais = rede_historica.reconcilia_referencias(lista_visita, envolvente, historico_locais, osm_historia)
+coerencia_locais.to_csv(pasta_validacao / "integridade/coerencia_locais.csv", index=False)
 q_rede, mapas_rede = rede_historica.avalia_rede(universo_rede, pasta_cruzamentos / "osm")
 q_moran = q_rede.set_index("Concelho")
 q_sol = contexto_urbano.sol(universo_rede, pasta_cruzamentos / "osm")
@@ -1190,6 +1196,7 @@ cont_forcas = q_contadores.set_index("Via").loc["Avenida das Forças Armadas"]
 for q, legenda, folha in [
     (hist_anos, "Concordância a 20 m usando a mesma amostra de pontos com mapas de janeiro de cada ano e mapa atual.", "OSM por ano"),
     (historico_locais, "Acidentes e travessias em torno dos quatro primeiros locais, a 100 m de cada ponto.", "OSM histórico primeiras visitas"),
+    (coerencia_locais, "Universos distintos: grupo atual, envolvente de 100 m e versões do nó de referência. Os extratos anuais são de janeiro; não reconstituem a rede na data exata de cada acidente.", "Coerência histórica das visitas"),
     (q_rede, "Projeção, autocorrelação e troços de maior densidade por largura do núcleo.", "Densidade viária e Moran"),
     (q_sol, "Sol aparente de 0° a 10° e alinhamento a até 20° do eixo da via em 2024.", "Geometria solar 2024"),
     (q_chuva, "Dias com pelo menos 1 mm e contagem de acidentes em 2024.", "Chuva por cidade"),
@@ -1318,7 +1325,7 @@ assert idade_lesao.is_monotonic_increasing          # o texto diz que a idade m�
 
 Nos anos comuns às duas fontes, a classe mais antiga abrangia `{python} f(car_parque.Parque[4], 1)`% do parque, `{python} f(car_parque.Acidentes[4], 1)`% dos carros envolvidos em acidentes com vítimas e `{python} f(car_parque.Graves[4], 1)`% dos condutores com lesão grave. O Eurostat publica a classe «mais de 20 anos» para Portugal. Nos registos da ANSR do Continente, as idades são calculadas por ano e a classe inclui os veículos com 20 anos. Os valores descrevem a composição de cada fonte. Faltam os quilómetros percorridos por classe etária.
 
-Para dar escala à diferença, compare-se a composição dos acidentes. Por cada 100 condutores com lesão grave, cerca de **33** conduziam um carro com 20 ou mais anos, face a **21** entre os carros envolvidos em acidentes com vítimas. A diferença é de cerca de 13 por 100. É uma comparação observada no universo de condutores e veículos registados, com exposição por idade por medir.
+Para dar escala à diferença, compare-se a composição dos acidentes. Por cada 100 condutores com lesão grave, `{python} f(car_parque.Graves[4],1)` conduziam um carro com 20 ou mais anos, face a `{python} f(car_parque.Acidentes[4],1)` entre os carros envolvidos em acidentes com vítimas. A diferença é de `{python} f(car_parque.Graves[4]-car_parque.Acidentes[4],1)` por 100. É uma comparação observada no universo de condutores e veículos registados, com exposição por idade por medir.
 
 ## 4.2 Comparação dos condutores da mesma colisão
 
@@ -1601,7 +1608,7 @@ quadros.quadro(m_pc.reset_index(), "Associação com a idade em função do pode
                so_excel="Concelho e idade do carro")
 ```
 
-Os cenários acrescentam acidentes que a base deixaria de fora. Se um número igual ao de pares observados tivesse ambos os condutores ilesos, as frequências baixariam de 1,55% e 0,76% para 0,78% e 0,38%. A razão de riscos ficaria nos 2,04 e a comparação condicional manter-se-ia, porque os pares acrescentados têm o mesmo desfecho nos dois carros. As frequências simuladas dependem do denominador escolhido. O exercício deixa em aberto outros mecanismos de seleção, como diferenças na comunicação de acidentes leves.
+Os cenários acrescentam acidentes que a base deixaria de fora. Se um número igual ao de pares observados tivesse ambos os condutores ilesos, as frequências baixariam de `{python} f(risco_global["Antigo (%)"],2)`% e `{python} f(risco_global["Recente (%)"],2)`% para `{python} f(risco_global["Antigo (%)"]/2,2)`% e `{python} f(risco_global["Recente (%)"]/2,2)`%. A razão de riscos ficaria em `{python} f(risco_global["Antigo (%)"]/risco_global["Recente (%)"],2)` e a comparação condicional manter-se-ia, porque os pares acrescentados têm o mesmo desfecho nos dois carros. As frequências simuladas dependem do denominador escolhido. O exercício deixa em aberto outros mecanismos de seleção, como diferenças na comunicação de acidentes leves.
 
 O Regulamento (CE) n.º 661/2009 introduziu o controlo eletrónico de estabilidade em novembro de 2011 para novos tipos de ligeiros e em novembro de 2014 para as novas matrículas abrangidas. Testámos se duas categorias de primeira matrícula (2011–2014 e desde 2015) acrescentavam informação à idade contínua, com o mesmo ajuste e os mesmos pares (teste conjunto, p = `{python} f(p_coortes, 3)`). O contraste é inconclusivo para um degrau no período de adoção. O ano da matrícula indica a época do veículo de forma aproximada. A base não identifica o equipamento instalado nem a data de homologação. Para `{python} fi(m_pares)` pares discordantes de ligeiros de passageiros, ambos com matrículas entre 2002 e 2018, juntámos a massa média da frota nova em Portugal no ano da primeira matrícula. No mesmo subconjunto, a razão de chances da idade passou de `{python} f(or_idade_restrita,2)` para `{python} f(or_idade_massa["OR"],2)` (IC 95% `{python} f(or_idade_massa["IC_inf"],2)`–`{python} f(or_idade_massa["IC_sup"],2)`) com essa variável. A média nacional distingue coortes de matrícula. Para separar a proteção oferecida ao condutor da força transmitida ao outro carro, seriam necessárias as massas individuais.
 
@@ -1646,9 +1653,9 @@ A regressão logística ajusta por idade e sexo do peão, indicação de travess
 
 Os distritos de Lisboa e Porto tiveram mais acidentes com peões. Em relação à população, a Madeira e Braga também se destacaram. Nos 21 concelhos em que foi possível ligar acidentes a passadeiras, Lisboa teve mais casos do que o Porto em 2023–2024, embora o Porto tenha registado mais casos por residente. São João da Madeira, com 21 casos, passou do 17.º lugar por contagem para o terceiro por residente.
 
-A primeira ronda deve incluir a Avenida Dom João II, a Rua Morais Soares, a Estrada de Benfica e a Avenida das Forças Armadas. Os quatro locais têm ocorrências nos dois anos recentes e um caso grave cada. Se houver recursos para voltar ao terreno, a Rua de São Bento e a Rua de Júlio Dinis vêm a seguir pela frequência. Nos locais com um caso grave e coordenadas incertas, o trabalho começa por confirmar o boletim.
+A Avenida Dom João II, a Rua Morais Soares, a Estrada de Benfica e a Avenida das Forças Armadas justificam inspeção, pois os grupos definidos no mapa atual têm ocorrências nos dois anos recentes e um caso grave cada. Na Avenida Dom João II e no ponto de Benfica, a prioridade é confirmar a localização histórica: o nó de referência atual não é compatível nos finais de 2023 e 2024. A evidência disponível não permite selecionar já uma passadeira concreta para obras nem atribuir os acidentes a um defeito da infraestrutura. Se houver recursos para voltar ao terreno, a Rua de São Bento e a Rua de Júlio Dinis vêm a seguir pela frequência. Nos locais com um caso grave e coordenadas incertas, o trabalho começa por confirmar o boletim.
 
-Antes de decidir obras, as equipas podem observar quem atravessa e em que horários. Na Avenida Dom João II, interessa perceber onde as pessoas atravessam fora da marcação. Na Estrada de Benfica, importa seguir o trajeto entre a escola e as paragens. Na Rua Morais Soares, medir a visibilidade com veículos estacionados. Nas Forças Armadas, registar a distância e os tempos de atravessamento. Em cada local, contar peões e veículos por sentido, incluindo os períodos das 8 h e das 18 h, e repetir em condições de luz distintas. Atualizar a lista com os registos mais recentes antes de cada ronda.
+Antes de decidir obras, as equipas podem observar quem atravessa e em que horários. Na Avenida Dom João II, interessa observar os percursos dentro do raio de 100 m, distinguindo os acidentes atribuídos ao grupo dos restantes. Na Estrada de Benfica, importa seguir o trajeto entre a escola e as paragens. Na Rua Morais Soares, medir a visibilidade com veículos estacionados. Nas Forças Armadas, registar a distância e os tempos de atravessamento. Em cada local, contar peões e veículos por sentido, incluindo os períodos das 8 h e das 18 h, e repetir em condições de luz distintas. Atualizar a lista com os registos mais recentes antes de cada ronda.
 
 ## 5.2 Um carro mais velho protege pior o condutor?
 
@@ -2019,9 +2026,9 @@ coord_local = coordenadas(locais_verificados.X, locais_verificados.Y)
 mapa_link = [liga_mapa(r) for r in locais_verificados.itertuples()]
 q_num = pd.DataFrame({"N.º": range(1, 1 + len(locais_verificados)), "Local": [rua_local(r.via_nome, r.Municipio) for r in locais_verificados.itertuples()],
                       "Coordenadas": coord_local, "2023": locais_verificados.Em_2023, "2024": locais_verificados.Em_2024,
-                      "Graves": locais_verificados.Graves, "Até 15 m": locais_verificados.Ate_15m,
+                      "Graves": locais_verificados.Graves, "Do grupo, até 15 m": locais_verificados.Ate_15m,
                       "Rua certa": [f"{m}/{n}" for m, n in zip(locais_verificados.Rua_concordante, locais_verificados.Recentes)]})
-quadros.quadro(q_num, "Pontos públicos de referência para as primeiras oito visitas. «Rua certa» conta registos compatíveis com um arruamento do grupo.",
+quadros.quadro(q_num, "Pontos públicos de referência para inspeção. As distâncias referem-se aos acidentes atribuídos ao grupo no mapa atual, não a todos os acidentes do raio de 100 m. «Rua certa» conta registos compatíveis com um arruamento do grupo.",
                numero="B7", align="rllrrrrr",
                dados_excel=q_num.assign(OpenStreetMap=mapa_link, Outras_ruas=locais_verificados.Outras_ruas,
                                         Pontos_distintos=locais_verificados.Pontos, Historicos=locais_verificados.Historicos))

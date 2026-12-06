@@ -14,6 +14,8 @@ from tempfile import NamedTemporaryFile
 import numpy as np
 import pandas as pd
 
+import qualidade_condutores
+
 ANOS = list(range(2010, 2020)) + [2023, 2024]  # não há ficheiros de 2020 a 2022
 FOLHAS_2010 = {
     "acidentes": "30 Dias _ Acidentes",
@@ -286,6 +288,16 @@ def prepara(pasta_dados="dados"):
     dimensoes = pd.DataFrame(
         {"Ano": ANOS, **{t: [len(tabelas[t][a]) for a in ANOS] for t in tabelas}}
     )
+    auditorias = {
+        ano: qualidade_condutores.reconcilia_condutores(x, ano)
+        for ano, x in tabelas["condutores"].items()
+    }
+    tabelas["condutores"] = {
+        ano: auditoria.tabela for ano, auditoria in auditorias.items()
+    }
+    dimensoes["condutores_reconciliados"] = [
+        len(tabelas["condutores"][ano]) for ano in ANOS
+    ]
     atropelamentos_nacionais = atropelamentos_por_concelho(tabelas)
 
     # 2. Totais dos ficheiros e totais oficiais da ANSR (Continente, vítimas a 30 dias)
@@ -541,6 +553,13 @@ def prepara(pasta_dados="dados"):
                     "Inf_comp": x["Inf.Comp.a_Acções_e_Manobras"],
                     "Id.Veiculo": coluna(x, "Id.Veículo").map(texto),
                     "Grupo_etario": grupo_etario(x, "Condutor_Gr"),
+                    "Idade_60_64_inferida": x["Idade_60_64_inferida"],
+                    "Origem_idade": x["Origem_idade"],
+                    "Linha_fonte": x["Linha_fonte"],
+                    "Outros_factores": coluna(x, "Nomeoutrosfactores"),
+                    "Grupo_etario_original": x["Grupo_etario_original"],
+                    "Pessoas_na_linha_fonte": x["Pessoas_na_linha_fonte"],
+                    "Pessoa_na_linha": x["Pessoa_na_linha"],
                 }
             )
             for a, x in tabelas["condutores"].items()
@@ -603,6 +622,15 @@ def prepara(pasta_dados="dados"):
         "cond": cond,
         "pe": pe,
         "dimensoes": dimensoes,
+        "auditoria_condutores": pd.DataFrame(
+            [a.resumo for a in auditorias.values()]
+        ),
+        "auditoria_lesoes_condutores": pd.concat(
+            [a.lesoes for a in auditorias.values()], ignore_index=True
+        ),
+        "linhas_condutores_consolidadas": pd.concat(
+            [a.correspondencias for a in auditorias.values()], ignore_index=True
+        ),
         "totais_ficheiros": totais_ficheiros,
         "atropelamentos_nacionais": atropelamentos_nacionais,
         "dif_oficial": dif_oficial,
@@ -625,7 +653,9 @@ def carrega(pasta_dados="dados", ficheiro=FICHEIRO):
         return prepara(pasta_dados)
     pasta_dados = Path(pasta_dados).resolve()
     ficheiro = Path(ficheiro)
-    fontes = [pasta_dados / f"acidentes-{a}.xlsx" for a in ANOS] + [Path(__file__)]
+    fontes = [pasta_dados / f"acidentes-{a}.xlsx" for a in ANOS] + [
+        Path(__file__), Path(qualidade_condutores.__file__)
+    ]
     chave = tuple((str(f), f.stat().st_size, f.stat().st_mtime_ns) for f in fontes)
     if ficheiro.exists():
         with ficheiro.open("rb") as f:

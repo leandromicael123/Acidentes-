@@ -1,0 +1,192 @@
+[
+  {
+    "ficheiro": "acidentes-2010.xlsx",
+    "bytes": 18962056,
+    "sha256": "067e722eebd787a86d23f5cd4575661018d7d56703474d5227b94f64fdf3d3ab"
+  },
+  {
+    "ficheiro": "acidentes-2011.xlsx",
+    "bytes": 17403683,
+    "sha256": "47094b385a4bbc390c7621d67c4e4504bb047e0cfbd70ce1d393f8257f429abf"
+  },
+  {
+    "ficheiro": "acidentes-2012.xlsx",
+    "bytes": 15796442,
+    "sha256": "137cba28c59921693497b7b10323ca4b1d341870db465ab2d3df062215beeef6"
+  },
+  {
+    "ficheiro": "acidentes-2013.xlsx",
+    "bytes": 16264645,
+    "sha256": "01987ae9bef53d13560f7ba262f631e53bff5311cd94948ec25c3fc8c37c39ca"
+  },
+  {
+    "ficheiro": "acidentes-2014.xlsx",
+    "bytes": 16455385,
+    "sha256": "94765f235ac4fb049dd898a0f997236a09ebdc9ba5c5f382ef08ae001f1c91e9"
+  },
+  {
+    "ficheiro": "acidentes-2015.xlsx",
+    "bytes": 17301605,
+    "sha256": "20740653078235f1873391c039c1ebbb601a1ec9657413019f142eee01fd7e43"
+  },
+  {
+    "ficheiro": "acidentes-2016.xlsx",
+    "bytes": 17455292,
+    "sha256": "78fcef4b3debd9d1ee823d3f9df13c04dc7615db74eb68c1a2baf3f07b87521a"
+  },
+  {
+    "ficheiro": "acidentes-2017.xlsx",
+    "bytes": 18601110,
+    "sha256": "1afa02dfb4c7cc4c476e1a4a12387fa5f3a7079e0ebb67fd108d3b3f11f24a76"
+  },
+  {
+    "ficheiro": "acidentes-2018.xlsx",
+    "bytes": 18424661,
+    "sha256": "32a33120f94b4264f72d7af0b778a43cb966ef275d4b26263c66337e364c8b99"
+  },
+  {
+    "ficheiro": "acidentes-2019.xlsx",
+    "bytes": 19177710,
+    "sha256": "5cf26b80ca56652ac2ca178ec2c84cab7f50ab2e90177aa178bf840eab2af307"
+  },
+  {
+    "ficheiro": "acidentes-2023.xlsx",
+    "bytes": 19709710,
+    "sha256": "1379d477bd8f5a602e28405bca837a0cc0b5ffe85abad0f24e83d0aaafaaf5d0"
+  },
+  {
+    "ficheiro": "acidentes-2024.xlsx",
+    "bytes": 20783101,
+    "sha256": "d4ba2fef45322cb41d91866e9c17cd2a6d65f8885fd7111551463fb8ae1ba9cb"
+  },
+  {
+    "ficheiro": "analise_notebook.py",
+    "bytes": 2093,
+    "sha256": "ebbbb5df0e25997fa2cafd4f7ab834ac6c68d9c05649b76f956ca55bfda3fe51"
+  },
+  {
+    "ficheiro": "atlas_graficos.py",
+    "bytes": 3034,
+    "sha256": "99a044c97e36aa8dba18bd0baa89c33e7d1059e3f9d7bed6e7a906b98ac5e2c3"
+  },
+  {
+    "ficheiro": "atropelante.py",
+    "bytes": 8701,
+    "sha256": "19234fde93405e5e47aa3da54eb9338209f39b9f4dbe3a42136a7b5c7ef3f038"
+  },
+  {
+    "ficheiro": "auditoria_espacial.py",
+    "bytes": 7137,
+    "sha256": "76fe230123523c62703436c1c96abfe274d7f3b14190a1961993ef6f0aedc8e2"
+  },
+  {
+    "ficheiro": "avaliacao_temporal.py",
+    "bytes": 23560,
+    "sha256": "3fe3a9d3ccbddc9b53c59282c740dc46752cdb2410325fee65642d4a194c35dd"
+  },
+  {
+    "ficheiro": "contexto_urbano.py",
+    "bytes": 13708,
+    "sha256": "0a101adcb764841497c30015cbcdb98323d604eba1cdbe89f2d86cf6e0883644"
+  },
+  {
+    "ficheiro": "dados_abertos.py",
+    "bytes": 3678,
+    "sha256": "a22a3fce2234556a5fba25cf4ab7109c687b3bf168bb4265e0d1ec1178ca8063"
+  },
+  {
+    "ficheiro": "dados_modelos.py",
+    "bytes": 14456,
+    "sha256": "125407c0d386dffc94bee4d57b52d3a4c7c0a323262c36eff250541f8b191cb6"
+  },
+  {
+    "ficheiro": "dados_populacao.py",
+    "bytes": 6029,
+    "sha256": "745b1ad4f56f89318955ec6a096ff685388342501a153c1ed2ba8a6846ea741f"
+  },
+  {
+    "ficheiro": "diagnosticos_modelos.py",
+    "bytes": 7923,
+    "sha256": "f328ff608c3aeb765e6ac6fb380715056ceb1ee816a0466c0cae38b4c3398fc0"
+  },
+  {
+    "ficheiro": "eda_csv.py",
+    "bytes": 6716,
+    "sha256": "2e0437c14755eeb89fe77a2e17401c808c3f88457abe70893229c208d2c2b6e8"
+  },
+  {
+    "ficheiro": "estilo_graficos.py",
+    "bytes": 1743,
+    "sha256": "44200ebac84702fc3f026c417fe12785c272d771330fb392a7eb98d6e192c16e"
+  },
+  {
+    "ficheiro": "exportacao_analise.py",
+    "bytes": 5930,
+    "sha256": "8967823683505f1b1135314208842379e9800b7cf355e82ddaabc0dfd6c91ba9"
+  },
+  {
+    "ficheiro": "investigacao.py",
+    "bytes": 23739,
+    "sha256": "2307f4d12d2403ed3d01dabb21bebf0bb07cc9012e101e3c88aa4ae305c44d41"
+  },
+  {
+    "ficheiro": "metodos.py",
+    "bytes": 26782,
+    "sha256": "2c7b9d77c8d5355ec446f3092a3eed010767ed920c44af0f625b0a635f3cc572"
+  },
+  {
+    "ficheiro": "osm_extrai.py",
+    "bytes": 10700,
+    "sha256": "5ef8c5cbc82c98fc1db56a369a63e5e0e4bb69c58bea5daa4b04dd1c79c4d54f"
+  },
+  {
+    "ficheiro": "populacao.py",
+    "bytes": 14851,
+    "sha256": "8136ee76dbab048afda384135012a2ee06fd5a311bc3a4c60e55031da646de3e"
+  },
+  {
+    "ficheiro": "preparacao.py",
+    "bytes": 24038,
+    "sha256": "ba7550721503ed0b24afa651af3eb4543caa1298c70828ae33698d8880bbac7d"
+  },
+  {
+    "ficheiro": "qualidade_condutores.py",
+    "bytes": 6460,
+    "sha256": "98d6ce564f833564da4935967dfda6f5fa48303bc0272359e3813fbf560ba260"
+  },
+  {
+    "ficheiro": "rede_historica.py",
+    "bytes": 12829,
+    "sha256": "7192666bf5fc40c7cc8a77a262ae3ecafbcebaabb5e20677dac29814ae401573"
+  },
+  {
+    "ficheiro": "relatorio.py",
+    "bytes": 8584,
+    "sha256": "e5a1ba2e6e3bda1c70342e695a2b79423cc04e3ec24b498f20170e9a237aaa5e"
+  },
+  {
+    "ficheiro": "resultados_csv.py",
+    "bytes": 2969,
+    "sha256": "2615cab531159bd076bd3b4fafbe9301a6b60c354716e5c0233bab3a8a7c614a"
+  },
+  {
+    "ficheiro": "sensibilidade.py",
+    "bytes": 8178,
+    "sha256": "26dee911f1fc37ffdfedf1ba07115e9898fbe3fe34c740ca7eb17479614e2764"
+  },
+  {
+    "ficheiro": "validacao_integridade.py",
+    "bytes": 8965,
+    "sha256": "831d7a948bdbc8c98f09d7a63ec578c4e705e09291976c6e406de5c0cd023173"
+  },
+  {
+    "ficheiro": "validacao_metodologica.py",
+    "bytes": 10958,
+    "sha256": "dcd1469e78dba69e199112c4d99f3a1633016f236bc4ede4065c5df48c77d631"
+  },
+  {
+    "ficheiro": "verifica_osm.py",
+    "bytes": 4760,
+    "sha256": "161f90b8caf5a9685d6b3012571fcb500655db36a901789f0b040647334d7386"
+  }
+]
