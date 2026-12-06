@@ -1554,12 +1554,14 @@ Nos pares com condutores do mesmo sexo e escalão etário, a razão de chances p
 
 Ao usar as idades originais nos mesmos pares e com o mesmo ajuste, o OR por década passou de `{python} f(tukey_idade.loc["Com Tukey", "or"], 2)` para `{python} f(tukey_idade.loc["Sem Tukey, mesmos pares", "or"], 2)`. O Quadro B21 apresenta os três cenários.
 
-A idade do veículo e a intensidade do embate podem influenciar a ocorrência de vítimas. Restringir a análise aos acidentes com vítimas condiciona a amostra nesse ponto e pode associar a idade à intensidade do embate. As setas representam hipóteses. A estimativa refere-se aos acidentes observados.
+O grafo acíclico dirigido representa hipóteses sobre a idade do veículo, a proteção dos ocupantes e a gravidade das lesões. Neste grafo, o perfil completo do condutor bloquearia os caminhos de confundimento antes da seleção. Contudo, restringir a análise aos acidentes com vítimas pode abrir um caminho entre a idade e a intensidade do embate, mesmo após esse ajustamento. A proteção do veículo é um possível mediador, não uma variável de controlo automática. Os testes de d-separação confirmam estas propriedades do grafo, não a validade empírica das setas.
+
+Na regressão logística condicional, os pares com desfechos concordantes não informam o contraste. A discordância é determinada pelos dois desfechos e pode induzir dependência entre eles; isso não invalida, por si só, a verosimilhança condicional. O OR compara os dois condutores, não identifica isoladamente a proteção do próprio veículo e não quantifica o viés de seleção.
 
 ```{python}
 #| label: figura-dag-selecao
 #| anexo: nao
-figuras.figura(figura_dag(), "fig-dag-selecao", "Possível viés de seleção de acidentes com vítimas.")
+figuras.figura(figura_dag(), "fig-dag-selecao", "Hipóteses causais para a gravidade das lesões do condutor. Contornos tracejados: variáveis incompletamente observadas; contorno espesso: seleção na ANSR. As setas não representam efeitos demonstrados.")
 ```
 
 ## 4.5 Colisões sem vítimas e coortes de primeira matrícula
