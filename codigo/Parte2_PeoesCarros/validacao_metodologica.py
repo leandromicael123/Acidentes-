@@ -15,7 +15,7 @@ from dados_modelos import (
     mapa_passadeiras,
     nomes_municipios,
 )
-from estilo_graficos import AZUL_CLARO, AZUL, GRELHA, TEXTO, aplica_estilo
+from dag_causal import dag_selecao, figura_dag, exporta_dag
 from preparacao import carrega
 from sensibilidade import (
     ajuste_passadeiras,
@@ -31,72 +31,8 @@ MODELOS = [
     "HGB Poisson",
     "HGB Poisson sem histórico",
 ]
-NO_IDADE = "Idade do veículo"
-NO_SELECAO = "Acidente com vítima (S)"
-NO_INTENSIDADE = "Intensidade do embate"
 REPLICAS = 3000
 DATA_OSM_2024 = "2024-01-01T21:21:15Z"
-
-
-def dag_selecao():
-    """Devolve as setas assumidas e a regra de inclusão do DAG."""
-    return pd.DataFrame(
-        [
-            {
-                "origem": origem,
-                "destino": NO_SELECAO,
-                "condicionado": True,
-                "regra": "S = 1",
-                "interpretacao": "Via não causal possível entre os pais de S",
-            }
-            for origem in (NO_IDADE, NO_INTENSIDADE)
-        ]
-    )
-
-
-def figura_dag():
-    """Desenha o colisor e destaca o critério usado para selecionar a amostra."""
-    import matplotlib.pyplot as plt
-
-    fig, ax = plt.subplots(figsize=(5.8, 1.65), layout="constrained")
-    ax.set_axis_off()
-    pos = {NO_IDADE: 0.15, NO_SELECAO: 0.5, NO_INTENSIDADE: 0.83}
-    rotulos = {
-        NO_IDADE: "Idade do\nveículo",
-        NO_SELECAO: "Acidente com\nvítima (S = 1)",
-        NO_INTENSIDADE: "Intensidade\ndo embate",
-    }
-    for no, x in pos.items():
-        ax.text(
-            x,
-            0.58,
-            rotulos[no],
-            ha="center",
-            va="center",
-            bbox={
-                "boxstyle": "round,pad=0.45",
-                "facecolor": AZUL_CLARO if no == NO_SELECAO else GRELHA,
-                "edgecolor": AZUL if no == NO_SELECAO else TEXTO,
-            },
-        )
-    for origem in (NO_IDADE, NO_INTENSIDADE):
-        extremo = 0.39 if origem == NO_IDADE else 0.62
-        arranque = 0.25 if origem == NO_IDADE else 0.72
-        ax.annotate(
-            "",
-            (extremo, 0.58),
-            (arranque, 0.58),
-            arrowprops={"arrowstyle": "->", "color": TEXTO, "lw": 1.6},
-        )
-    ax.text(
-        0.5,
-        0.12,
-        "O estudo inclui os acidentes com S = 1.",
-        ha="center",
-        va="center",
-        fontsize=9,
-    )
-    return fig
 
 
 def testa_listas(mapa, observado, graves, previsoes):
@@ -250,14 +186,7 @@ class ValidacaoMetodologica:
             self.grava(
                 {f"{tema}_{nome}": tabela for nome, tabela in zip(nomes, funcao())}
             )
-        self.grava({"dag_selecao": dag_selecao()})
-        from matplotlib import pyplot as plt
-
-        with plt.rc_context():
-            aplica_estilo()
-            fig = figura_dag()
-            fig.savefig(self.saida / "dag_selecao.png", dpi=180)
-            plt.close(fig)
+        exporta_dag(self.saida)
 
 
 def main():
