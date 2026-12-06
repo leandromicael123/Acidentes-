@@ -84,47 +84,92 @@ def testes_dag():
 
 
 def figura_dag(pares=False):
-    """Figura monocromática; caixas tracejadas: observação incompleta."""
+    """Desenha arestas dirigidas com portas distintas e pontas visíveis."""
     import matplotlib.pyplot as plt
+    from matplotlib.patches import FancyArrowPatch, Rectangle
 
     g = grafo(pares)
     nos = NOS_PARES if pares else NOS
+    # Coordenadas e dimensões dos nós em unidades dos eixos.
     if pares:
-        pos = {"A1": (.13, .80), "I": (.50, .80), "A2": (.87, .80),
-               "Y1": (.25, .48), "Y2": (.75, .48), "D": (.50, .15)}
-        labels = {"A1": "Idade carro 1", "A2": "Idade carro 2",
-                  "I": "Intensidade\n do embate", "Y1": "Lesão grave 1",
-                  "Y2": "Lesão grave 2", "D": "D = 1\nPar discordante"}
+        caixas = {
+            "A1": (1.65, 3.65, 2.65, .60, "Idade do carro 1"),
+            "I": (5.00, 3.65, 2.65, .78, "Intensidade\ndo embate"),
+            "A2": (8.35, 3.65, 2.65, .60, "Idade do carro 2"),
+            "Y1": (2.65, 1.95, 2.85, .60, "Lesão grave: condutor 1"),
+            "Y2": (7.35, 1.95, 2.85, .60, "Lesão grave: condutor 2"),
+            "D": (5.00, .48, 2.90, .76, "Par discordante (D = 1)"),
+        }
+        # As três setas de cada desfecho terminam em portas diferentes.
+        portas = {
+            ("A1", "Y1"): ("b", -.50, "t", -.63),
+            ("A1", "Y2"): ("b", .50, "t", -.63),
+            ("I", "Y1"): ("b", -.44, "t", 0),
+            ("I", "Y2"): ("b", .44, "t", 0),
+            ("A2", "Y1"): ("b", -.50, "t", .63),
+            ("A2", "Y2"): ("b", .50, "t", .63),
+            ("Y1", "D"): ("b", 0, "t", -.48),
+            ("Y2", "D"): ("b", 0, "t", .48),
+        }
+        altura = 4.30
     else:
-        pos = {"C": (.50, .86), "A": (.15, .60), "I": (.85, .60),
-               "P": (.15, .32), "L": (.50, .32), "O": (.85, .32),
-               "S": (.68, .07)}
-        labels = {"C": "Perfil do condutor", "A": "Idade do veículo",
-                  "I": "Intensidade\n do embate", "P": "Proteção\n do veículo",
-                  "L": "Gravidade\n da lesão", "O": "Lesões de outros\n envolvidos",
-                  "S": "S = 1\nInclusão na ANSR"}
-    fig, ax = plt.subplots(figsize=(6.3, 2.8))
-    fig.subplots_adjust(left=.025, right=.975, bottom=.08, top=.97)
-    ax.set(xlim=(0, 1), ylim=(-.09, 1))
+        caixas = {
+            "C": (5.00, 4.65, 2.95, .60, "Perfil do condutor"),
+            "A": (1.65, 3.35, 2.85, .60, "Idade do veículo"),
+            "I": (8.35, 3.35, 2.85, .78, "Intensidade\ndo embate"),
+            "P": (1.65, 1.85, 2.85, .78, "Proteção\ndo veículo"),
+            "L": (5.00, 1.85, 2.85, .78, "Gravidade\nda lesão"),
+            "O": (8.35, 1.85, 2.85, .78, "Lesões de outros\nenvolvidos"),
+            "S": (6.68, .48, 2.95, .76, "Inclusão na ANSR (S = 1)"),
+        }
+        portas = {
+            ("C", "A"): ("b", -.65, "t", 0),
+            ("C", "I"): ("b", .65, "t", 0),
+            ("C", "L"): ("b", 0, "t", 0),
+            ("A", "P"): ("b", 0, "t", 0),
+            ("P", "L"): ("r", 0, "l", 0),
+            ("I", "L"): ("b", -.60, "t", .65),
+            ("I", "O"): ("b", .40, "t", 0),
+            ("L", "S"): ("b", .20, "t", -.50),
+            ("O", "S"): ("b", -.20, "t", .50),
+        }
+        altura = 5.12
+
+    def ponto(no, lado, deslocamento):
+        x, y, w, h, _ = caixas[no]
+        if lado in ("t", "b"):
+            return x + deslocamento * w / 2, y + (h / 2 if lado == "t" else -h / 2)
+        return x + (w / 2 if lado == "r" else -w / 2), y + deslocamento * h / 2
+
+    fig, ax = plt.subplots(figsize=(6.8, 6.8 * altura / 10))
+    fig.subplots_adjust(left=.01, right=.99, bottom=.02, top=.98)
+    fig.patch.set_facecolor("white")
+    ax.set(xlim=(0, 10), ylim=(0, altura), aspect="equal")
     ax.axis("off")
-    textos = {}
-    for n, (x, y) in pos.items():
+
+    for n, (x, y, w, h, rotulo) in caixas.items():
         estado = nos[n][1]
-        textos[n] = ax.text(
-            x, y, labels[n], ha="center", va="center",
-            fontsize=9, fontfamily="DejaVu Serif", color="black", zorder=3,
-            bbox=dict(boxstyle="square,pad=.30", facecolor="white",
-                      edgecolor="black",
-                      linewidth=1.5 if estado == "condicionado" else .85,
-                      linestyle="--" if estado in
-                      ("parcialmente observado", "não observado diretamente") else "-"))
-    fig.canvas.draw()
+        incompleto = estado in ("parcialmente observado", "não observado diretamente")
+        ax.add_patch(Rectangle(
+            (x-w/2, y-h/2), w, h, facecolor="white", edgecolor="black",
+            linewidth=1.35 if estado == "condicionado" else .85,
+            linestyle=(0, (4, 2.5)) if incompleto else "-", zorder=2,
+        ))
+        ax.text(x, y, rotulo, ha="center", va="center", linespacing=1.05,
+                fontsize=8.5, fontfamily="DejaVu Serif", color="black", zorder=5)
+
+    # Pontas explícitas, exteriores às caixas: não dependem da máscara
+    # de uma anotação de texto nem podem ficar tapadas pelo fundo do nó.
+    assert set(portas) == set(g.edges)
     for a, b in g.edges:
-        ax.annotate("", xy=pos[b], xytext=pos[a], zorder=2,
-                    arrowprops=dict(arrowstyle="-|>", color="black", lw=.85,
-                                    mutation_scale=10, shrinkA=3, shrinkB=3,
-                                    patchA=textos[a].get_bbox_patch(),
-                                    patchB=textos[b].get_bbox_patch()))
+        la, da, lb, db = portas[a, b]
+        seta = FancyArrowPatch(
+            ponto(a, la, da), ponto(b, lb, db),
+            arrowstyle="-|>,head_length=.72,head_width=.36",
+            mutation_scale=10, linewidth=.95, color="black",
+            shrinkA=1.2, shrinkB=3.0, zorder=4, clip_on=False,
+        )
+        ax.add_patch(seta)
     return fig
 
 
