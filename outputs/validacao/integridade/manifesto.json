@@ -71,8 +71,8 @@
   },
   {
     "ficheiro": "atropelante.py",
-    "bytes": 8443,
-    "sha256": "b78189ed919e6bd587c6eaf6cecf17eb03ba77eecb06a640aca12a2308c99bd8"
+    "bytes": 8950,
+    "sha256": "b49c3441bd411f545c81fea1c73f9767b9bd4a4b2f3561d5ef33ed7eccb4bf18"
   },
   {
     "ficheiro": "auditoria_espacial.py",
@@ -135,6 +135,11 @@
     "sha256": "e0025b51d1d38798bcbc039a689f4fcede370780da88c9294037c45fe7a7881c"
   },
   {
+    "ficheiro": "firth_peoes.py",
+    "bytes": 7777,
+    "sha256": "53936fc2e98d28d188750837e2fa88af150a9e42baf72e0492f1d4e5afd405c8"
+  },
+  {
     "ficheiro": "investigacao.py",
     "bytes": 23079,
     "sha256": "a1982b94f806ef95d9816b7ee74fca0a5e15adef8a70152006c3084c4f508dd9"
@@ -183,6 +188,11 @@
     "ficheiro": "sensibilidade.py",
     "bytes": 8268,
     "sha256": "3be58a259a6bee19218f9f8e34147331a02bd7de71f8033654bdf8c51a1f30bf"
+  },
+  {
+    "ficheiro": "valida_peoes.py",
+    "bytes": 5544,
+    "sha256": "9f91f1116db107371bc3d410f3fb00ed80c128a615947a9f1c57372a832651eb"
   },
   {
     "ficheiro": "validacao_integridade.py",

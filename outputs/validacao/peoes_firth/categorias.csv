@@ -1,0 +1,84 @@
+nivel,Peoes,Graves,variavel,modelo
+Desconhecido,18,0,Na_passadeira,Apenas 2023–2024
+Não,2603,283,Na_passadeira,Apenas 2023–2024
+Sim,3244,192,Na_passadeira,Apenas 2023–2024
+Feminino,3442,241,Sexo_peao,Apenas 2023–2024
+Masculino,2423,234,Sexo_peao,Apenas 2023–2024
+0 a 14,642,35,Idade_peao,Apenas 2023–2024
+15 a 64,3298,236,Idade_peao,Apenas 2023–2024
+65 ou mais,1924,204,Idade_peao,Apenas 2023–2024
+Desconhecido,1,0,Idade_peao,Apenas 2023–2024
+Aurora ou crepúsculo,199,17,Luz,Apenas 2023–2024
+Em pleno dia,4063,267,Luz,Apenas 2023–2024
+"Noite, com iluminação",1281,135,Luz,Apenas 2023–2024
+"Noite, sem iluminação",142,38,Luz,Apenas 2023–2024
+Sol encandeante,180,18,Luz,Apenas 2023–2024
+Chuva,932,87,Tempo,Apenas 2023–2024
+Desconhecido,5,1,Tempo,Apenas 2023–2024
+Restantes,4928,387,Tempo,Apenas 2023–2024
+51 a 90,227,61,Limite,Apenas 2023–2024
+Até 50,5619,405,Limite,Apenas 2023–2024
+Mais de 90,19,9,Limite,Apenas 2023–2024
+Dentro das localidades,5766,437,Meio,Apenas 2023–2024
+Fora das localidades,99,38,Meio,Apenas 2023–2024
+Aveiro,342,39,Distrito,Apenas 2023–2024
+Beja,45,9,Distrito,Apenas 2023–2024
+Braga,514,49,Distrito,Apenas 2023–2024
+Bragança,47,10,Distrito,Apenas 2023–2024
+Castelo Branco,60,12,Distrito,Apenas 2023–2024
+Coimbra,174,13,Distrito,Apenas 2023–2024
+Faro,283,29,Distrito,Apenas 2023–2024
+Guarda,47,5,Distrito,Apenas 2023–2024
+Leiria,201,20,Distrito,Apenas 2023–2024
+Lisboa,1672,99,Distrito,Apenas 2023–2024
+Portalegre,43,4,Distrito,Apenas 2023–2024
+Porto,1297,62,Distrito,Apenas 2023–2024
+Santarém,174,25,Distrito,Apenas 2023–2024
+Setúbal,549,46,Distrito,Apenas 2023–2024
+Viana do Castelo,114,15,Distrito,Apenas 2023–2024
+Vila Real,95,10,Distrito,Apenas 2023–2024
+Viseu,167,22,Distrito,Apenas 2023–2024
+Évora,41,6,Distrito,Apenas 2023–2024
+2023,2939,218,Ano,Apenas 2023–2024
+2024,2926,257,Ano,Apenas 2023–2024
+Desconhecido,8,0,Na_passadeira,Apenas 2024
+Não,1292,154,Na_passadeira,Apenas 2024
+Sim,1626,103,Na_passadeira,Apenas 2024
+Feminino,1753,132,Sexo_peao,Apenas 2024
+Masculino,1173,125,Sexo_peao,Apenas 2024
+0 a 14,322,22,Idade_peao,Apenas 2024
+15 a 64,1658,131,Idade_peao,Apenas 2024
+65 ou mais,945,104,Idade_peao,Apenas 2024
+Desconhecido,1,0,Idade_peao,Apenas 2024
+Aurora ou crepúsculo,91,11,Luz,Apenas 2024
+Em pleno dia,2053,150,Luz,Apenas 2024
+"Noite, com iluminação",637,71,Luz,Apenas 2024
+"Noite, sem iluminação",76,20,Luz,Apenas 2024
+Sol encandeante,69,5,Luz,Apenas 2024
+Chuva,476,41,Tempo,Apenas 2024
+Desconhecido,3,1,Tempo,Apenas 2024
+Restantes,2447,215,Tempo,Apenas 2024
+51 a 90,174,44,Limite,Apenas 2024
+Até 50,2746,210,Limite,Apenas 2024
+Mais de 90,6,3,Limite,Apenas 2024
+Dentro das localidades,2882,240,Meio,Apenas 2024
+Fora das localidades,44,17,Meio,Apenas 2024
+Aveiro,165,21,Distrito,Apenas 2024
+Beja,27,7,Distrito,Apenas 2024
+Braga,261,29,Distrito,Apenas 2024
+Bragança,23,5,Distrito,Apenas 2024
+Castelo Branco,34,5,Distrito,Apenas 2024
+Coimbra,96,8,Distrito,Apenas 2024
+Faro,158,21,Distrito,Apenas 2024
+Guarda,29,3,Distrito,Apenas 2024
+Leiria,89,10,Distrito,Apenas 2024
+Lisboa,823,53,Distrito,Apenas 2024
+Portalegre,18,1,Distrito,Apenas 2024
+Porto,623,29,Distrito,Apenas 2024
+Santarém,98,15,Distrito,Apenas 2024
+Setúbal,274,25,Distrito,Apenas 2024
+Viana do Castelo,54,6,Distrito,Apenas 2024
+Vila Real,47,5,Distrito,Apenas 2024
+Viseu,82,12,Distrito,Apenas 2024
+Évora,25,2,Distrito,Apenas 2024
+2024,2926,257,Ano,Apenas 2024

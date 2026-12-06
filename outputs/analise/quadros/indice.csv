@@ -23,7 +23,7 @@
 22_concelho_e_idade_do_carro.csv,Concelho e idade do carro,"Concelho e idade do carro. Associação com a idade em função do poder de compra no concelho da colisão, por 25 pontos do índice INE.",11
 23_quadro_7.csv,Quadro 7,Quadro 7. Lesão grave ou morte do peão por idade do ligeiro de passageiros registado.,4
 24_selecao_peao_e_veiculo.csv,Seleção peão e veículo,Seleção peão e veículo. Seleção dos atropelamentos para a ligação entre peão e veículo.,5
-25_gravidade_peao_e_idade.csv,Gravidade peão e idade,"Gravidade peão e idade. Razão de chances de lesão grave do peão e sensibilidades, por década do automóvel.",6
+25_gravidade_peao_e_idade.csv,Gravidade peão e idade,"Gravidade peão e idade. Razão de chances de lesão grave do peão e sensibilidades, por década do automóvel. Os dois recortes recentes usam Firth com covariância agrupada aproximada.",6
 26_gravidade_pedonal_absoluta.csv,Gravidade pedonal absoluta,"Gravidade pedonal absoluta. Frequências padronizadas na amostra, para 5 e 15 anos de idade do carro.",1
 27_quadro_a1.csv,Quadro A1,Quadro A1. Critérios de preparação e avaliação.,12
 28_quadro_a2.csv,Quadro A2,Quadro A2. Configuração dos modelos discutidos no corpo. Os restantes ajustes constam do Excel.,13

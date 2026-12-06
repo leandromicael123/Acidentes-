@@ -1,0 +1,30 @@
+[
+  {
+    "n": 5865,
+    "parametros": 35,
+    "posto": 35,
+    "condicao": 77.07553705040226,
+    "separacao": "quase completa",
+    "direcao_normalizada": {
+      "Intercept": -1.0,
+      "C(Idade_peao)[T.Desconhecido]": -1.0,
+      "C(Na_passadeira)[T.Não]": 0.666197618456543,
+      "C(Na_passadeira)[T.Sim]": 0.7437147836734121
+    },
+    "modelo": "Apenas 2023–2024"
+  },
+  {
+    "n": 2926,
+    "parametros": 34,
+    "posto": 34,
+    "condicao": 78.53304521087833,
+    "separacao": "quase completa",
+    "direcao_normalizada": {
+      "Intercept": -1.0,
+      "C(Idade_peao)[T.Desconhecido]": -1.0,
+      "C(Na_passadeira)[T.Não]": 0.6644986392449886,
+      "C(Na_passadeira)[T.Sim]": 0.7454578797251341
+    },
+    "modelo": "Apenas 2024"
+  }
+]
