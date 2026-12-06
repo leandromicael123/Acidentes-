@@ -1,0 +1,7 @@
+teste,x,y,condicionamento,d_separados,esperado
+A_I_dado_C,A,I,C,True,True
+A_I_dado_C_S,A,I,C;S,False,False
+A_L_dado_C_P,A,L,C;P,True,True
+backdoor_C_sem_selecao,A,L,C,True,True
+Y1_Y2_dado_A1_A2_I,Y1,Y2,A1;A2;I,True,True
+Y1_Y2_dado_A1_A2_I_D,Y1,Y2,A1;A2;D;I,False,False
