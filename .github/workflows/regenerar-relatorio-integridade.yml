@@ -26,15 +26,38 @@ jobs:
           python -m pip install -r /tmp/requirements-pacd.txt
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends pandoc libreoffice-writer fonts-liberation poppler-utils
+      - name: Preparar fontes ANSR em diretório temporário
+        run: |
+          set -euxo pipefail
+          SOURCE=48dfa22eb579db2487250472046b5cc3cbd86442
+          ANSR="$RUNNER_TEMP/pacd-ansr"
+          mkdir -p "$ANSR"
+          git fetch --no-tags --depth=1 origin "$SOURCE"
+          for ano in 2010 2011 2012 2013 2014 2015 2016 2017 2018 2019 2023 2024; do
+            git show "$SOURCE:codigo/Parte2_PeoesCarros/dados/acidentes-$ano.xlsx" > "$ANSR/acidentes-$ano.xlsx"
+          done
+          python - "$ANSR" <<'PY'
+          import hashlib, json, sys
+          from pathlib import Path
+          pasta = Path(sys.argv[1])
+          manifesto = json.loads(Path("outputs/validacao/integridade/manifesto.json").read_text())
+          esperadas = [r for r in manifesto if r["ficheiro"].endswith(".xlsx")]
+          assert len(esperadas) == 12
+          for r in esperadas:
+              with (pasta / r["ficheiro"]).open("rb") as f:
+                  assert hashlib.file_digest(f, "sha256").hexdigest() == r["sha256"], r["ficheiro"]
+          print("12 fontes verificadas por SHA-256.")
+          PY
+          echo "PACD_ANSR=$ANSR" >> "$GITHUB_ENV"
       - name: Recalcular integridade e sensibilidade
         run: |
           set -euxo pipefail
           C=codigo/Parte2_PeoesCarros
           CACHE="$PWD/outputs/cache/dados_preparados.pkl"
-          python "$C/validacao_integridade.py" --ansr "$C/dados" --cache "$CACHE"
-          python "$C/validacao_metodologica.py" --cache "$CACHE" --etapa ajustes
-          python "$C/avaliacao_temporal.py" --cache "$CACHE" --pergunta 2
-          python "$C/avaliacao_temporal.py" --cache "$CACHE" --por-local --pergunta ambas --diagnosticos
+          python "$C/validacao_integridade.py" --ansr "$PACD_ANSR" --cache "$CACHE"
+          python "$C/validacao_metodologica.py" --ansr "$PACD_ANSR" --cache "$CACHE" --etapa ajustes
+          python "$C/avaliacao_temporal.py" --ansr "$PACD_ANSR" --cache "$CACHE" --pergunta 2
+          python "$C/avaliacao_temporal.py" --ansr "$PACD_ANSR" --cache "$CACHE" --por-local --pergunta ambas --diagnosticos
       - name: Atualizar todos os quadros e figuras do relatório
         run: |
           set -euxo pipefail
@@ -106,3 +129,7 @@ jobs:
             outputs/relatorios/Parte2_PeoesCarros.pdf
             outputs/relatorios/Parte2_PeoesCarros.md
           retention-days: 7
+      - name: Eliminar fontes e cache privados do runner
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/pacd-ansr" outputs/cache
