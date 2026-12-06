@@ -1433,7 +1433,7 @@ r1
 r2
 r3
 pd.crosstab(q2.Sem_cinto, q2.Grave)            # poucos condutores sem cinto: IC largo
-# equivalência: com pares 1:1, a logística condicional é uma regressão logística sem constante nas diferenças (caso menos controlo)
+# equivalência da verosimilhança não penalizada: logística sem constante nas diferenças (caso menos controlo); referência MLE para M1
 dif_x = pd.DataFrame({"Idade10": caso.Idade_w.to_numpy() / 10 - ctrl.Idade_w.to_numpy() / 10, "y": 1})
 np.exp(logistica("y ~ 0 + Idade10", dif_x).params)
 # idade do carro em classes (face a 0-4 anos)
@@ -1458,7 +1458,7 @@ par_modelo = afere_pares.loc[modelo_pares]
 par_ref = afere_pares.loc["Ajuste sem idade"]
 ```
 
-Os condutores de carros de idades diferentes também têm perfis diferentes. Nos automóveis com 20 ou mais anos, `{python} f(quem.loc["Idosos", "20 ou mais"], 1)`% dos condutores tinham pelo menos 65 anos. Nos carros com menos de cinco anos, a proporção era `{python} f(quem.loc["Idosos", "0-4"], 1)`%. Usámos regressão logística condicional, com um estrato por acidente, para ajustar as diferenças observadas entre os dois condutores.
+Os condutores de carros de idades diferentes também têm perfis diferentes. Nos automóveis com 20 ou mais anos, `{python} f(quem.loc["Idosos", "20 ou mais"], 1)`% dos condutores tinham pelo menos 65 anos. Nos carros com menos de cinco anos, a proporção era `{python} f(quem.loc["Idosos", "0-4"], 1)`%. Usámos regressão logística condicional, com um estrato por acidente, para ajustar as diferenças observadas entre os dois condutores. O diagnóstico intrapar identificou separação quase completa nas categorias de sexo e grupo etário desconhecidos. Aplicámos a redução de viés de Firth (1993) a todos os ajustes condicionais inferenciais, preservando as covariáveis. Os IC de 95% e testes de Wald são aproximações assintóticas.
 
 Por mais dez anos de idade do carro, o OR passou de `{python} f(r1.OR[0], 2)` sem ajuste para `{python} f(r2.OR[0], 2)` após ajuste (IC 95% `{python} f(r2.IC_inf[0], 2)` a `{python} f(r2.IC_sup[0], 2)`). No modelo com a infração e a manobra, foi `{python} f(r3.OR[0], 2)`. Nesse modelo, o OR das condutoras face aos condutores foi `{python} f(v(r3, "Mulher"), 2)` (IC 95% `{python} f(v(r3, "Mulher", "IC_inf"), 2)` a `{python} f(v(r3, "Mulher", "IC_sup"), 2)`, Quadro `{python} quadros.n + 1`).
 
@@ -1472,7 +1472,7 @@ fmt = lambda r, t: f"{f(v(r, t), 2)} ({f(v(r, t, 'IC_inf'), 2)} a {f(v(r, t, 'IC
 termos = [t for t in r3.Termo if t in nomes_p]            # os desconhecidos estão nos modelos 2 e 3, mas não no quadro
 q = pd.DataFrame({"Variável": [nomes_p[t] for t in termos], "Modelo 1: só a idade do carro": [fmt(r1, t) for t in termos],
                   "Modelo 2: com o condutor": [fmt(r2, t) for t in termos], "Modelo 3: com o papel no acidente": [fmt(r3, t) for t in termos]})
-nq_pares = quadros.quadro(q, 'Razões de chances de lesão grave em regressões logísticas condicionais sobre pares de condutores da mesma colisão. Os modelos 2 e 3 incluem categorias próprias para os atributos desconhecidos.', align="lccc")
+nq_pares = quadros.quadro(q, 'Razões de chances de lesão grave em regressões logísticas condicionais com redução de viés de Firth sobre pares de condutores da mesma colisão. Os modelos 2 e 3 incluem categorias próprias para os atributos desconhecidos.', align="lccc")
 ```
 
 A lesão grave foi cerca de duas vezes mais frequente no carro mais antigo do que no mais recente (`{python} f(risco_global["Antigo (%)"], 2)`% contra `{python} f(risco_global["Recente (%)"], 2)`%). A razão de riscos de `{python} f((risco_global["Só antigo"] + risco_global["Ambos"]) / (risco_global["Só recente"] + risco_global["Ambos"]), 2)` inclui as `{python} fi(risco_global["Ambos"])` colisões em que ambos sofreram lesão grave. O modelo usa as colisões com um só caso grave e tem em conta as diferenças de perfil entre condutores. Nesse ajuste, as chances aumentaram por um fator de `{python} f(r2.OR[0], 2)` a cada dez anos de idade do carro. A figura compara também os escalões, incluindo o valor de `{python} f(or_classe.OR[4], 2)` para carros com 20 ou mais anos, face aos de até quatro. A frequência divide os casos pelo total de condutores. As chances dividem os casos pelos condutores que escaparam à lesão grave (Cummings, McKnight e Greenland, 2003).
@@ -1537,11 +1537,11 @@ robustez
 rb = robustez.set_index("Teste")
 # o efeito mudou de 2010-2019 para 2023-2024? O período é igual para os dois condutores do par, por isso só entra na interação
 q2["Idade10_recente"] = q2.Idade10 * (q2.Ano >= 2023)
-m1 = clogit(q2.Grave, q2[["Idade10"]], q2["Id.Acidente"]); m_per = clogit(q2.Grave, q2[["Idade10", "Idade10_recente"]], q2["Id.Acidente"])
-lr_periodo = 2 * (m_per.llf - m1.llf)
-p_periodo = regista_teste("Razão de verosimilhanças", lr_periodo, stats.chi2.sf(lr_periodo, df=1),
+m_per = clogit(q2.Grave, q2[["Idade10", "Idade10_recente"]], q2["Id.Acidente"])
+w_periodo, pv_periodo = wald_firth(m_per, ["Idade10_recente"])
+p_periodo = regista_teste("Wald (Firth)", w_periodo, pv_periodo,
                          familia="interacao_periodo", gl=1, n=n_disc,
-                         contraste="Idade por período nos pares discordantes")       # teste da razão de verosimilhanças entre os dois modelos
+                         contraste="Idade por período nos pares discordantes")       # teste de Wald da interação
 p_periodo
 mat_mediana = q2.Ano_matricula.groupby(np.where(q2.Ano >= 2023, "2023-2024", "2010-2019")).median()
 mat_mediana
@@ -1573,10 +1573,9 @@ q["Pares acrescentados"] = q["Pares acrescentados"].map(fi)
 quadros.quadro(q, "Análise de sensibilidade. Colisões hipotéticas adicionais com ambos os condutores ilesos.",
                align="rrrr", casas=2, dados_excel=selecao_pares)
 qc = q2.assign(Transicao=q2.Ano_matricula.between(2011, 2014), Depois=q2.Ano_matricula.ge(2015))
-base_coortes = clogit(qc.Grave, qc[["Idade10"] + CONDUTOR], qc["Id.Acidente"])
 mod_coortes = clogit(qc.Grave, qc[["Idade10"] + CONDUTOR + ["Transicao", "Depois"]], qc["Id.Acidente"])
-lr_coortes = 2 * (mod_coortes.llf - base_coortes.llf)
-p_coortes = regista_teste("Razão de verosimilhanças", lr_coortes, stats.chi2.sf(lr_coortes, df=2),
+w_coortes, pv_coortes = wald_firth(mod_coortes, ["Transicao", "Depois"])
+p_coortes = regista_teste("Wald conjunto (Firth)", w_coortes, pv_coortes,
                          familia="coortes_matricula", gl=2, n=n_disc,
                          contraste="Termos de coorte além da idade contínua")
 coortes = tabela_clogit(mod_coortes)
@@ -1612,7 +1611,7 @@ quadros.quadro(m_pc.reset_index(), "Associação com a idade em função do pode
 
 Os cenários acrescentam acidentes que a base deixaria de fora. Se um número igual ao de pares observados tivesse ambos os condutores ilesos, as frequências baixariam de `{python} f(risco_global["Antigo (%)"],2)`% e `{python} f(risco_global["Recente (%)"],2)`% para `{python} f(risco_global["Antigo (%)"]/2,2)`% e `{python} f(risco_global["Recente (%)"]/2,2)`%. A razão de riscos ficaria em `{python} f(risco_global["Antigo (%)"]/risco_global["Recente (%)"],2)` e a comparação condicional manter-se-ia, porque os pares acrescentados têm o mesmo desfecho nos dois carros. As frequências simuladas dependem do denominador escolhido. O exercício deixa em aberto outros mecanismos de seleção, como diferenças na comunicação de acidentes leves.
 
-O Regulamento (CE) n.º 661/2009 introduziu o controlo eletrónico de estabilidade em novembro de 2011 para novos tipos de ligeiros e em novembro de 2014 para as novas matrículas abrangidas. Testámos se duas categorias de primeira matrícula (2011–2014 e desde 2015) acrescentavam informação à idade contínua, com o mesmo ajuste e os mesmos pares (teste conjunto, p = `{python} f(p_coortes, 3)`). O contraste é inconclusivo para um degrau no período de adoção. O ano da matrícula indica a época do veículo de forma aproximada. A base não identifica o equipamento instalado nem a data de homologação. Para `{python} fi(m_pares)` pares discordantes de ligeiros de passageiros, ambos com matrículas entre 2002 e 2018, juntámos a massa média da frota nova em Portugal no ano da primeira matrícula (Agência Europeia do Ambiente, 2018, 2020). No mesmo subconjunto, a razão de chances da idade passou de `{python} f(or_idade_restrita,2)` para `{python} f(or_idade_massa["OR"],2)` (IC 95% `{python} f(or_idade_massa["IC_inf"],2)`–`{python} f(or_idade_massa["IC_sup"],2)`) com essa variável. A média nacional distingue coortes de matrícula. Para separar a proteção oferecida ao condutor da força transmitida ao outro carro, seriam necessárias as massas individuais.
+O Regulamento (CE) n.º 661/2009 introduziu o controlo eletrónico de estabilidade em novembro de 2011 para novos tipos de ligeiros e em novembro de 2014 para as novas matrículas abrangidas. Testámos se duas categorias de primeira matrícula (2011–2014 e desde 2015) acrescentavam informação à idade contínua, com o mesmo ajuste e os mesmos pares (teste conjunto de Wald, p = `{python} f(p_coortes, 3)`). `{python} 'O contraste não fornece evidência suficiente de um degrau no período de adoção.' if p_coortes >= 0.05 else 'O contraste sugere diferenças entre coortes, sem identificar o efeito causal do equipamento.'` O ano da matrícula indica a época do veículo de forma aproximada. A base não identifica o equipamento instalado nem a data de homologação. Para `{python} fi(m_pares)` pares discordantes de ligeiros de passageiros, ambos com matrículas entre 2002 e 2018, juntámos a massa média da frota nova em Portugal no ano da primeira matrícula (Agência Europeia do Ambiente, 2018, 2020). No mesmo subconjunto, a razão de chances da idade passou de `{python} f(or_idade_restrita,2)` para `{python} f(or_idade_massa["OR"],2)` (IC 95% `{python} f(or_idade_massa["IC_inf"],2)`–`{python} f(or_idade_massa["IC_sup"],2)`) com essa variável. A média nacional distingue coortes de matrícula. Para separar a proteção oferecida ao condutor da força transmitida ao outro carro, seriam necessárias as massas individuais.
 
 O índice de poder de compra do INE de 2021 ficou disponível para `{python} fi(poder_q2["Id.Acidente"].nunique())` pares discordantes. Como o concelho é o mesmo para os dois condutores, testámos se a associação com a idade variava com o índice (p = `{python} f(p_pc, 3)`). O local do acidente caracteriza o contexto, com alcance limitado para estudar rendimento, manutenção ou local de residência de cada condutor.
 
@@ -1709,6 +1708,8 @@ ANSR, Autoridade Nacional de Segurança Rodoviária (s.d.). *Manual de preenchim
 
 Chen, T., e Guestrin, C. (2016). XGBoost: A scalable tree boosting system. *Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*, 785-794. [Artigo](https://www.kdd.org/kdd2016/papers/files/rfp0697-chenAemb.pdf)
 
+Firth, D. (1993). Bias reduction of maximum likelihood estimates. *Biometrika*, 80(1), 27–38. [DOI](https://doi.org/10.1093/biomet/80.1.27)
+
 Cummings, P., McKnight, B., e Greenland, S. (2003). Matched cohort methods for injury research. *Epidemiologic Reviews*, 25(1), 43-50. [DOI](https://doi.org/10.1093/epirev/mxg002)
 
 Cummings, P., McKnight, B., e Weiss, N. S. (2003). Matched-pair cohort methods in traffic crash research. *Accident Analysis & Prevention*, 35(1), 131-141.
@@ -1782,7 +1783,7 @@ As implementações de HGB e regressão regularizada usam scikit-learn (Pedregos
 
 No Bayes empírico, a contagem média esperada $\mu$ vem de uma regressão binomial negativa com as características do local e o concelho. A estimativa é $w\mu+(1-w)y$, em que $y$ é a contagem observada e $w=1/(1+\mu/\theta)$, com dispersão $\theta$. A variância é $\mu+\mu^2/\theta$. O excesso subtrai $\mu$ à estimativa. O peso da referência aumenta quando a contagem esperada diminui.
 
-Na logística condicional, o termo comum à colisão cancela-se. O termo $\eta$ é a soma dos produtos de cada coeficiente pela diferença correspondente entre os condutores ou os veículos. Dado um único caso grave, a probabilidade de ocorrer no primeiro condutor é $P_1 = 1/(1+\exp(-\eta))$. A idade entra em décadas. Se $b$ é o coeficiente da idade, $\exp(b)$ é a razão de chances por dez anos.
+Na logística condicional, o termo comum à colisão cancela-se. O termo $\eta$ é a soma dos produtos de cada coeficiente pela diferença correspondente entre os condutores ou os veículos. Dado um único caso grave, a probabilidade de ocorrer no primeiro condutor é $P_1 = 1/(1+\exp(-\eta))$. A idade entra em décadas. Se $b$ é o coeficiente da idade, $\exp(b)$ é a razão de chances por dez anos. A estimação de Firth maximiza a log-verosimilhança condicional acrescida de metade do logaritmo do determinante da informação de Fisher; esta correção produz estimativas finitas perante a separação observada, desde que a matriz de diferenças tenha posto completo.
 
 ```{python}
 #| label: q-configuracoes

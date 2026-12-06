@@ -1,4 +1,4 @@
-name: Diagnóstico estatístico dos pares de condutores
+name: Validação da correção de Firth nos pares de condutores
 on:
   push:
     branches: [Segunda-parte]
@@ -50,7 +50,7 @@ jobs:
           print("12 fontes verificadas por SHA-256.")
           PY
           echo "PACD_ANSR=$ANSR" >> "$GITHUB_ENV"
-      - name: Diagnosticar identificabilidade e separação
+      - name: Validar Firth, separação e estabilidade dos coeficientes
         run: |
           set -euxo pipefail
           python codigo/Parte2_PeoesCarros/diagnostico_pares.py --ansr "$PACD_ANSR" --cache "$RUNNER_TEMP/diagnostico-cache.pkl" --saida outputs/validacao/diagnostico_pares

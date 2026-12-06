@@ -12,6 +12,7 @@ from scipy.stats import norm
 from threadpoolctl import threadpool_limits
 
 from dados_modelos import nomes_municipios
+from firth_pares import ajusta_firth, testes_sinteticos
 from preparacao import carrega
 from sensibilidade import (
     AJUSTE_CONDUTORES, covariaveis_condutor, discordantes,
@@ -73,7 +74,27 @@ def diagnostica(nome, base, termos, resumo, colunas, resultados, dependencias):
            "singulares_normalizados": json.dumps(s.tolist())}
     resumo.append(row)
     print(json.dumps(row, ensure_ascii=False), flush=True)
-    if not rank or sep != "não detetada":
+    if not rank:
+        raise ValueError(f'Matriz sem posto completo: {nome}')
+    df = pd.DataFrame(d, columns=termos)
+    fa, fb = ajusta_firth(df, 'BFGS'), ajusta_firth(df, 'L-BFGS-B')
+    np.testing.assert_allclose(fa.params, fb.params, rtol=1e-4, atol=1e-4)
+    np.testing.assert_allclose(fa.bse, fb.bse, rtol=1e-4, atol=1e-4)
+    assert np.isfinite(fa.bse).all() and fa.pacd_score < 1e-4
+    for r in (fa, fb):
+        for t in termos:
+            resultados.append({'modelo': nome, 'otimizador': 'Firth '+r.pacd_metodo,
+                'termo': t, 'sucesso_otimizador': r.pacd_convergiu,
+                'logverosimilhanca': r.llf, 'logverosimilhanca_penalizada': r.penalized_llf,
+                'max_score_absoluto': r.pacd_score, 'condicao_informacao': r.pacd_condicao_info,
+                'validacao_numerica': True, 'coeficiente': r.params[t], 'erro_padrao': r.bse[t],
+                'OR': np.exp(r.params[t]), 'IC95_inf': np.exp(r.conf_int().loc[t,0]),
+                'IC95_sup': np.exp(r.conf_int().loc[t,1]), 'valor_p': r.pvalues[t]})
+    print('FIRTH VALIDADO', nome, 'n', n, 'score', fa.pacd_score, 'condição informação', fa.pacd_condicao_info,
+          'OR idade', fa.params.get('Idade10', np.nan), 'exp', np.exp(fa.params.get('Idade10', np.nan)),
+          'IC idade', np.exp(fa.conf_int().loc['Idade10']).tolist() if 'Idade10' in termos else None,
+          'interação p', fa.pvalues.get('Idade x índice', np.nan), flush=True)
+    if sep != 'não detetada':
         return
 
     # Escalas RMS, não centradas: centrar alteraria a verosimilhança sem constante.
@@ -128,6 +149,7 @@ def main():
     raiz = Path(__file__).resolve().parents[2]
     args.saida.mkdir(parents=True, exist_ok=True)
     with threadpool_limits(limits=4):
+        testes_sinteticos()
         dados = carrega(args.ansr, args.cache)
         assert len(dados["cond"]) == 605188
         lig, _ = ligeiros_com_idade(dados["cond"])
@@ -149,6 +171,9 @@ def main():
         pc = base.assign(Indice=base[ID].map(indice)).dropna(subset=["Indice"]).copy()
         pc["Idade x índice"] = pc.Idade10 * ((pc.Indice - 100) / 25)
         print("Pares com índice:", pc[ID].nunique(), "Municípios/índices distintos:", pc.Indice.nunique(), flush=True)
+        completos = base.loc[~base.Sexo_desc & ~base.Idade_desc].copy()
+        completos = completos.loc[completos.groupby(ID)[ID].transform('size').eq(2)].copy()
+        ajuste_completos = [t for t in AJUSTE_CONDUTORES if t not in ('Sexo_desc', 'Idade_desc')]
         resumo, colunas, resultados, dependencias = [], [], [], []
         for nome, df, termos in [
             ("M1", base, ["Idade10"]),
@@ -157,6 +182,7 @@ def main():
             ("M2 sem idade", base, AJUSTE_CONDUTORES),
             ("M2 subconjunto poder compra", pc, ["Idade10", *AJUSTE_CONDUTORES]),
             ("Interação poder compra", pc, ["Idade10", "Idade x índice", *AJUSTE_CONDUTORES]),
+            ("M2 sexo e idade conhecidos", completos, ["Idade10", *ajuste_completos]),
         ]:
             diagnostica(nome, df, termos, resumo, colunas, resultados, dependencias)
         pd.DataFrame(resumo).to_csv(args.saida/"resumo.csv", index=False)

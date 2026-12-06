@@ -5,7 +5,7 @@ import pandas as pd
 from scipy.stats import chi2
 
 from dados_modelos import CARAC_PASSADEIRAS, NA_PASSADEIRA, colisao_dois_condutores
-from metodos import clogit, em_metros, logistica, nome_termo, vizinho
+from metodos import clogit, em_metros, logistica, nome_termo, vizinho, wald_firth
 
 ID = "Id.Acidente"
 AJUSTE_CONDUTORES = [
@@ -176,7 +176,7 @@ def ajuste_tukey(pares, limite):
         y, grupos = amostra.Grave, amostra[ID]
         modelo = clogit(y, amostra[colunas], grupos)
         sem_idade = clogit(y, amostra[AJUSTE_CONDUTORES], grupos)
-        lr = 2 * (modelo.llf - sem_idade.llf)
+        wald, p_idade = wald_firth(modelo, ['Idade10'])
         termos.append(coeficientes(nome, modelo))
         met.append(
             {
@@ -188,17 +188,19 @@ def ajuste_tukey(pares, limite):
                 "logverosimilhanca": modelo.llf,
                 "logverosimilhanca_sem_idade": sem_idade.llf,
                 "numero_coeficientes": len(colunas),
-                "aic": 2 * (len(colunas) - modelo.llf),
+                "aic": modelo.aic,
+                "estimador": "Firth",
+                "logverosimilhanca_penalizada": modelo.penalized_llf,
             }
         )
         testes.append(
             {
                 "modelo": nome,
-                "teste": "Razão de verosimilhanças para a idade",
+                "teste": "Wald para a idade (Firth)",
                 "hipotese_nula": "Coeficiente da idade igual a zero",
-                "estatistica": lr,
+                "estatistica": wald,
                 "gl": 1,
-                "valor_p": chi2.sf(lr, 1),
+                "valor_p": p_idade,
             }
         )
     return pd.concat(termos, ignore_index=True), pd.DataFrame(met), pd.DataFrame(testes)

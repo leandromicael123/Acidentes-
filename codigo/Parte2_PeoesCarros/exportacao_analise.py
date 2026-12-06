@@ -82,6 +82,8 @@ class ExportacaoAnalise:
                 "grupos_modelo": getattr(res, "n_groups", None),
                 "gl_residuos": getattr(res, "df_resid", None),
                 "logverosimilhanca": llf,
+                "logverosimilhanca_penalizada": getattr(res, "penalized_llf", None),
+                "condicao_informacao": getattr(res, "pacd_condicao_info", None),
                 "aic": getattr(res, "aic", 2 * (len(termos) - llf)),
                 "tipo_covariancia": getattr(res, "cov_type", "verosimilhanca"),
                 "avisos_ajuste": getattr(res, "pacd_avisos", ""),

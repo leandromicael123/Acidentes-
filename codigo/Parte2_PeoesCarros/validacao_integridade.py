@@ -11,7 +11,7 @@ from scipy.stats import binomtest, chi2
 from threadpoolctl import threadpool_limits
 
 from investigacao import descreve_pares, risco_em_pares
-from metodos import clogit
+from metodos import clogit, wald_firth
 from preparacao import ANOS, carrega
 from sensibilidade import (
     AJUSTE_CONDUTORES,
@@ -142,21 +142,26 @@ class ValidacaoIntegridade:
                 r = clogit(base.Grave, base[termos], base["Id.Acidente"])
                 modelos[modelo] = r
                 coef.append(coeficientes(modelo, r).assign(cenario=nome))
-                score = np.asarray(r.model.score(r.params))
+                score = r.pacd_score
                 ajustes.append({
                     "cenario": nome, "modelo": modelo, "pares": n,
                     "condutores": len(base), "n_parametros": len(r.params),
                     "logverosimilhanca": r.llf,
-                    "aic": -2 * r.llf + 2 * len(r.params),
-                    "max_score_absoluto": float(np.abs(score).max()),
+                    "aic": r.aic,
+                    "estimador": "Firth",
+                    "logverosimilhanca_penalizada": r.penalized_llf,
+                    "max_score_absoluto": score,
+                    "convergiu": r.pacd_convergiu,
+                    "condicao_informacao": r.pacd_condicao_info,
+                    "erros_padrao_finitos": bool(np.isfinite(r.bse).all()),
                     "coeficientes_finitos": bool(np.isfinite(r.params).all()),
                 })
-            lr = 2 * (modelos["M2"].llf - modelos["M2 sem idade"].llf)
+            wald, p_idade = wald_firth(modelos["M2"], ["Idade10"])
             testes.append({
-                "cenario": nome, "teste": "Razão de verosimilhanças M2",
+                "cenario": nome, "teste": "Wald M2 (Firth)",
                 "hipotese_nula": "Coeficiente da idade do carro igual a zero",
-                "estatistica": lr, "gl": 1, "n": n,
-                "valor_p": chi2.sf(lr, 1),
+                "estatistica": wald, "gl": 1, "n": n,
+                "valor_p": p_idade,
             })
         self.grava("fluxo_amostras", pd.DataFrame(fluxos))
         self.grava("coeficientes", pd.concat(coef, ignore_index=True))

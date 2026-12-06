@@ -20,7 +20,7 @@ import statsmodels.formula.api as smf
 from pyproj import Transformer
 from scipy import stats
 from scipy.spatial import cKDTree
-from statsmodels.discrete.conditional_models import ConditionalLogit
+from firth_pares import firth_pares, wald_firth
 
 from exportacao_analise import regista_modelo, regista_teste
 
@@ -446,26 +446,9 @@ def quadricula(x, y, lado=1000):
 
 
 def clogit(y, X, grupos):
-    """Regressão logística condicional, um estrato por acidente (como o clogit() do package survival)."""
-    X = pd.DataFrame(X).astype(float)
-    modelo = ConditionalLogit(np.asarray(y, float), X, groups=np.asarray(grupos))
-    with warnings.catch_warnings(record=True) as avisos:
-        warnings.simplefilter("always")
-        res = modelo.fit(disp=0, method="newton", maxiter=100)
-    score = float(np.max(np.abs(modelo.score(np.asarray(res.params)))))
-    res.pacd_score = score
-    res.pacd_avisos = " | ".join(f"{a.category.__name__}: {a.message}" for a in avisos)
-    res.pacd_convergiu = bool(
-        np.isfinite(res.params).all() and np.isfinite(res.bse).all()
-        and np.isfinite(score) and score < 1e-4
-        and not any(a.category.__name__ == "ConvergenceWarning" for a in avisos)
-    )
-    # Identificar o ajuste exato, sem ocultar avisos nem mudar o estimador.
-    for a in avisos:
-        warnings.warn(f"Termos {list(X.columns)}: {a.message}", a.category, stacklevel=2)
-    if not res.pacd_convergiu:
-        warnings.warn(f"Ajuste condicional a rever: {list(X.columns)}; score={score:.6g}", RuntimeWarning, stacklevel=2)
-    return regista_modelo(res, "Logística condicional")
+    """Logística condicional de pares discordantes com redução de viés de Firth."""
+    res = firth_pares(y, X, grupos)
+    return regista_modelo(res, "Logística condicional (Firth)")
 
 
 def tabela_clogit(res):
