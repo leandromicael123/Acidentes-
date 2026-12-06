@@ -1,0 +1,9 @@
+﻿Variável,Modelo 1: só a idade do carro,Modelo 2: com o condutor,Modelo 3: com o papel no acidente
+Idade do carro (por cada 10 anos),"3,10 (2,76 a 3,47)","2,97 (2,64 a 3,34)","2,95 (2,62 a 3,32)"
+Condutora (sexo feminino),,"1,29 (1,08 a 1,55)","1,31 (1,09 a 1,57)"
+Condutor com menos de 25 anos,,"0,91 (0,72 a 1,14)","0,88 (0,70 a 1,11)"
+Condutor com 65 ou mais anos,,"2,23 (1,76 a 2,82)","2,16 (1,70 a 2,74)"
+Sem cinto de segurança,,"7,80 (2,83 a 21,53)","6,68 (2,44 a 18,34)"
+Ligeiro de passageiros (e não de mercadorias ou outro),,"1,73 (1,42 a 2,10)","1,72 (1,41 a 2,09)"
+Infração registada pela polícia,,,"1,64 (1,31 a 2,05)"
+Estava a mudar de direção,,,"1,01 (0,75 a 1,37)"

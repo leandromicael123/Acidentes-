@@ -1,4 +1,4 @@
 modelo,teste,hipotese_nula,estatistica,gl,valor_p
-Com Tukey,Razão de verosimilhanças para a idade,Coeficiente da idade igual a zero,265.3065408730447,1,1.1963573390031527e-59
-"Sem Tukey, mesmos pares",Razão de verosimilhanças para a idade,Coeficiente da idade igual a zero,263.0168258568781,1,3.7751519847839793e-59
-"Sem Tukey, incluindo empates recuperados",Razão de verosimilhanças para a idade,Coeficiente da idade igual a zero,263.0168258568781,1,3.7751519847839793e-59
+Com Tukey,Wald para a idade (Firth),Coeficiente da idade igual a zero,323.85810628009676,1,2.0918841630131989e-72
+"Sem Tukey, mesmos pares",Wald para a idade (Firth),Coeficiente da idade igual a zero,321.03505531341835,1,8.618762319355626e-72
+"Sem Tukey, incluindo empates recuperados",Wald para a idade (Firth),Coeficiente da idade igual a zero,321.03505531341835,1,8.618762319355626e-72

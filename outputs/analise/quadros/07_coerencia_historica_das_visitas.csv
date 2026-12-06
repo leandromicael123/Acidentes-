@@ -1,0 +1,5 @@
+﻿local,via,municipio,no_referencia,acidentes_grupo_2023_2024,grupo_ate_15_m_mapa_atual,acidentes_envolvente_100_m,envolvente_a_mais_de_20_m_mapa_atual,no_compativel_fim_2023,no_compativel_fim_2024,nos_100_m_janeiro_2023,acidentes_20_m_mapa_janeiro_2023,nos_100_m_janeiro_2024,acidentes_20_m_mapa_janeiro_2024,validacao_necessaria,decisao_suportada
+24726,Avenida Dom João II,Lisboa,4090258153,3,3,5,2,False,False,2,0,2,0,Confirmar a posição histórica da travessia antes de a associar aos acidentes,Inspeção do local; obra ainda não determinada
+34542,Rua Morais Soares,Lisboa,3983351000,3,2,3,0,True,True,5,0,5,0,Confirmar configuração e posição à data de cada acidente,Inspeção do local; obra ainda não determinada
+100120,Estrada de Benfica,Lisboa,12825657064,3,3,3,0,False,False,0,0,0,0,Confirmar a posição histórica da travessia antes de a associar aos acidentes,Inspeção do local; obra ainda não determinada
+24424,Avenida das Forças Armadas,Lisboa,2521048077,3,3,5,2,True,True,9,2,6,1,Confirmar configuração e posição à data de cada acidente,Inspeção do local; obra ainda não determinada
