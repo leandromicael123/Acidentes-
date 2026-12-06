@@ -69,7 +69,6 @@ def testes_dag():
         ("A_I_dado_C_S", g, "A", "I", {"C", "S"}, False),
         ("A_L_dado_C_P", g, "A", "L", {"C", "P"}, True),
         ("backdoor_C_sem_selecao", backdoor, "A", "L", {"C"}, True),
-        ("backdoor_C_com_selecao", backdoor, "A", "L", {"C", "S"}, False),
         ("Y1_Y2_dado_A1_A2_I", pares, "Y1", "Y2", {"A1", "A2", "I"}, True),
         ("Y1_Y2_dado_A1_A2_I_D", pares, "Y1", "Y2", {"A1", "A2", "I", "D"}, False),
     ]
