@@ -1,0 +1,108 @@
+name: Recalcular relatório após correção de integridade
+on:
+  push:
+    branches: [Segunda-parte]
+    paths: ['.github/workflows/regenerar-relatorio-integridade.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  recalcular:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      OMP_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar dependências
+        run: |
+          grep -v '^osmium==' codigo/Parte2_PeoesCarros/requirements.txt > /tmp/requirements-pacd.txt
+          python -m pip install -r /tmp/requirements-pacd.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends pandoc libreoffice-writer fonts-liberation poppler-utils
+      - name: Recalcular integridade e sensibilidade
+        run: |
+          set -euxo pipefail
+          C=codigo/Parte2_PeoesCarros
+          CACHE="$PWD/outputs/cache/dados_preparados.pkl"
+          python "$C/validacao_integridade.py" --ansr "$C/dados" --cache "$CACHE"
+          python "$C/validacao_metodologica.py" --cache "$CACHE" --etapa ajustes
+          python "$C/avaliacao_temporal.py" --cache "$CACHE" --pergunta 2
+          python "$C/avaliacao_temporal.py" --cache "$CACHE" --por-local --pergunta ambas --diagnosticos
+      - name: Atualizar todos os quadros e figuras do relatório
+        run: |
+          set -euxo pipefail
+          C=codigo/Parte2_PeoesCarros
+          export PACD_CACHE="$PWD/outputs/cache/dados_preparados.pkl"
+          export PACD_EXPORTACAO="$PWD/outputs/analise"
+          python "$C/relatorio.py" "$C/Parte2_PeoesCarros.qmd"
+          python "$C/resultados_csv.py" --resultados outputs --saida "$PACD_EXPORTACAO"
+          python "$C/atlas_graficos.py" outputs/relatorios/Parte2_PeoesCarros.md outputs/graficos/figuras.pdf
+      - name: Confirmar resultados e consistência
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import pandas as pd
+          import math
+          import re
+          root=Path("outputs")
+          v=root/"validacao/integridade"
+          q=root/"analise/quadros"
+          fluxo=pd.read_csv(v/"fluxo_amostras.csv").iloc[-1]
+          assert int(fluxo.condutores)==605188 and int(fluxo.pares_discordantes)==1885
+          coef=pd.read_csv(v/"coeficientes.csv")
+          m=coef[(coef.cenario.eq("Corrigido; 60–64 inferido")) & (coef.modelo.eq("M2")) & (coef.termo.eq("Idade10"))].iloc[0]
+          riscos=pd.read_csv(v/"riscos_absolutos.csv").iloc[-1]
+          t5=pd.read_csv(q/"15_quadro_5.csv")
+          assert t5.iloc[0,2].startswith(f"{m['or']:.2f}".replace(".",",")), t5.iloc[0,2]
+          t10=pd.read_csv(q/"50_quadro_b10.csv").iloc[0]
+          assert int(t10.Pares)==int(riscos.Pares)
+          for c in ["Antigo (%)","Recente (%)","Diferença (p.p.)"]:
+              assert math.isclose(t10[c],riscos[c],rel_tol=1e-8), c
+          t21=pd.read_csv(q/"29_quadro_b21.csv").iloc[0]
+          assert math.isclose(t21.OR,m["or"],rel_tol=1e-6), t21.OR
+          md=(root/"relatorios/Parte2_PeoesCarros.md").read_text(encoding="utf-8")
+          resumo=md.split("# Resumo executivo",1)[1].split("# 1. Introdução",1)[0]
+          for old in ("74.715","1,55%","0,76%","2,66"):
+              assert old not in resumo, old
+          for new in ("75.664","2,34%","1,17%","2,99"):
+              assert new in resumo, new
+          print("Verificados:", int(fluxo.condutores), int(fluxo.pares_discordantes), m["or"], riscos["Diferença (p.p.)"])
+          PY
+      - name: Publicar resultados agregados recalculados
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add outputs/analise outputs/validacao outputs/graficos outputs/condutores.csv outputs/condutores_diferencas.csv outputs/curvas_condutores.csv outputs/calibracao_condutores.csv outputs/erros_condutores.csv outputs/importancia_condutores.csv outputs/ganhos_locais.csv outputs/erros_locais.csv outputs/importancia_locais.csv
+          git add outputs/relatorios/Parte2_PeoesCarros.md outputs/relatorios/Parte2_PeoesCarros_quadros.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Recalcula quadros, figuras e modelos após correção dos condutores"
+            git push origin HEAD:Segunda-parte
+          fi
+      - name: Renderizar versão técnica para revisão de paginação
+        run: |
+          set -euxo pipefail
+          libreoffice -env:UserInstallation=file:///tmp/lo-pacd --headless --convert-to pdf --outdir outputs/relatorios outputs/relatorios/Parte2_PeoesCarros.docx
+          pdfinfo outputs/relatorios/Parte2_PeoesCarros.pdf
+          pdftotext -layout outputs/relatorios/Parte2_PeoesCarros.pdf /tmp/relatorio.txt
+          python - <<'PY'
+          from pathlib import Path
+          paginas=Path("/tmp/relatorio.txt").read_text().split("\f")
+          for n,p in enumerate(paginas,1):
+              linhas=[s.strip() for s in p.splitlines() if s.strip()]
+              if linhas: print(f"{n}: {linhas[0][:110]}")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-tecnico-recalculado
+          path: |
+            outputs/relatorios/Parte2_PeoesCarros.docx
+            outputs/relatorios/Parte2_PeoesCarros.pdf
+            outputs/relatorios/Parte2_PeoesCarros.md
+          retention-days: 7

@@ -113,13 +113,15 @@ A segunda pergunta é se, numa colisão entre dois automóveis ligeiros, o condu
 
 O diagrama da Secção 2.1 mostra como os registos de acidentes foram ligados ao mapa, aos residentes e ao parque automóvel.
 
-## 1.1 O que os estudos anteriores permitem esperar
+O contributo do Grupo 20 consiste na integração e validação dos registos da ANSR com cartografia contemporânea e histórica, na comparação temporal de listas de inspeção e na análise emparelhada da gravidade das lesões dos condutores. O grupo desenvolveu o código de preparação, os testes de sensibilidade e os produtos cartográficos que permitem reproduzir e verificar estas análises.
+
+## 1.1 Enquadramento na literatura
 
 As funções de desempenho de segurança (*safety performance functions*) estimam quantos acidentes se esperam em locais semelhantes, tendo em conta o volume de peões, o tráfego e as características da via. Miranda-Moreno et al. (2011) estimaram em conjunto os fatores associados ao movimento pedonal e aos acidentes em interseções. O Bayes empírico combina a expectativa do modelo com o histórico do local e reduz a influência de contagens extremas (Hauer et al., 2002). Aqui, a população residente descreve a envolvente; as contagens de peões e do trânsito seriam necessárias para estimar a exposição na travessia.
 
 A sinalização pode alterar o percurso, a espera e a forma como cada pessoa atravessa. Knoblauch et al. (1996) observaram diferenças de comportamento nos atravessamentos por idade e condições da travessia. A hipótese de compensação de risco exigiria medições desse comportamento antes e depois de uma alteração. Para estimar o efeito local da instalação de semáforos, seriam ainda precisos a data da obra, locais comparáveis e o histórico de volumes.
 
-A comparação de condutores da mesma colisão elimina fatores comuns aos dois, como o local e a hora. A razão de chances condicional baseia-se nos pares discordantes; a razão de riscos usa também os pares concordantes (Cummings et al., 2003). A inclusão no boletim depende de quem se magoa. Se características dos carros e força do impacto afetam a probabilidade de inclusão, selecionar só colisões com vítimas pode introduzir viés de colisor. Estudos sobre a frota encontram associações entre a idade do carro e lesões dos condutores (Høye, 2019). Para quem atravessa, a altura da frente do veículo e a velocidade também importam (Monfort et al., 2025).
+A comparação de condutores da mesma colisão elimina fatores comuns aos dois, como o local e a hora. A razão de chances condicional baseia-se nos pares discordantes; a razão de riscos usa também os pares concordantes (Cummings et al., 2003). A inclusão no boletim depende de quem se magoa. Se características dos carros e força do impacto afetam a probabilidade de inclusão, selecionar só colisões com vítimas pode introduzir viés de colisor. Estudos sobre a frota encontram associações entre a idade do carro e lesões dos condutores (Høye, 2019). Para quem atravessa, a altura da frente do veículo e a velocidade também importam (Monfort e Mueller, 2025).
 
 # 2. Dados e preparação
 
@@ -131,7 +133,7 @@ As folhas de 2010–2019 desdobram alguns registos por «Nomeoutrosfactores». C
 
 A coluna 60–64 falta nas dez folhas antigas. Quando todos os outros escalões e o indicador «Não definido» são zero, reconstruímos esse escalão por exclusão, assinalando 26.975 condutores como inferidos. A hipótese de codificação exaustiva é explícita; repetimos o ajuste mantendo estes casos como idade desconhecida. Nos ficheiros recentes, uma linha sem contagem etária permanece desconhecida. Os CSV de integridade guardam as contagens por ano, os testes e os coeficientes de cada cenário.
 
-O OpenStreetMap fornece a localização e os atributos de passadeiras, paragens, escolas, comércio e serviços. A Carta Administrativa Oficial de Portugal (CAOP2025) identifica o concelho de cada local. O INE fornece as estimativas anuais de residentes por concelho e a grelha censitária do JRC e do Eurostat permite estimar a população à volta das passadeiras. O Eurostat também fornece a distribuição dos automóveis ligeiros de passageiros por classe de idade. O Quadro `{python} quadros.n + 1` reúne as fontes.
+O OpenStreetMap fornece a localização e os atributos de passadeiras, paragens, escolas, comércio e serviços (OpenStreetMap contributors, 2026; Geofabrik, s.d.). A Carta Administrativa Oficial de Portugal (CAOP2025) identifica o concelho de cada local. O INE fornece as estimativas anuais de residentes por concelho (INE, 2026) e a grelha censitária do JRC e do Eurostat permite estimar a população à volta das passadeiras (Pigaiani et al., 2024, rev. 2026). O Eurostat (2026) também fornece a distribuição dos automóveis ligeiros de passageiros por classe de idade. O Quadro `{python} quadros.n + 1` reúne as fontes.
 
 ```{python}
 #| label: q-fontes
@@ -1269,15 +1271,15 @@ fig.legend(
 figuras.figura(fig, "fig-rede-viaria", "Densidade de acidentes com peões em 2024 ao longo da rede, com largura de núcleo de 150 m. Classes comuns de um acidente por km; o extremo superior inclui densidades iguais ou superiores a cinco.")
 ```
 
-**Transportes, chuva e sol.** Num dia útil de 2024, a STCP programou 1.225 viagens distintas com pelo menos uma paragem a 100 m da Rua de Júlio Dinis. Na Avenida Dom João II, a Carris programou 102 a 100 m e 1.944 a 250 m num dia útil de 2026. A Carris Metropolitana acrescentou oferta no raio mais largo. A distância e o ano do horário mudam a leitura. Estes números medem oferta programada. Faltaram embarques e contagens de peões. A oferta de 2026 ficou fora do modelo de acidentes de 2024.
+**Transportes, chuva e sol.** Num dia útil de 2024, a STCP (Município do Porto, 2024) programou 1.225 viagens distintas com pelo menos uma paragem a 100 m da Rua de Júlio Dinis. Na Avenida Dom João II, a Carris programou 102 a 100 m e 1.944 a 250 m num dia útil de 2026. A Carris Metropolitana acrescentou oferta no raio mais largo (Carris, s.d.; Carris Metropolitana, s.d.). A distância e o ano do horário mudam a leitura. Estes números medem oferta programada. Faltaram embarques e contagens de peões. A oferta de 2026 ficou fora do modelo de acidentes de 2024.
 
 Cruzámos os quatro locais com os contadores públicos de Lisboa em 2023. O mais próximo das Forças Armadas fica a `{python} fi(cont_forcas["Distância (m)"])` m, na mesma avenida, e mediu uma média de `{python} fi(round(cont_forcas["Veículos por dia completo"]))` veículos por dia nos `{python} fi(cont_forcas["Dias completos em 2023"])` dias com 24 horas de observação. Nos outros locais, o contador com dias completos mais próximo ficava noutra via e a mais de 1 km. Mesmo nas Forças Armadas, o volume entre cruzamentos pode mudar. A informação disponível não permite calcular uma taxa por veículo nos quatro locais nem um TMDA representativo do ano inteiro.
 
 Em Lisboa e no Porto, usando a precipitação diária de uma reanálise meteorológica, a razão ajustada de contagens entre dias com pelo menos 1 mm e os restantes foi `{python} f(rr_chuva["rr"],2)` (IC 95% `{python} f(rr_chuva["inferior"],2)`–`{python} f(rr_chuva["superior"],2)`). Ajustámos por cidade, mês e dia da semana. A série pública do IPMA consultada não cobria essas datas. Na análise por hora, juntámos os acidentes à precipitação estimada na mesma janela, com ajuste adicional pela hora do dia. A razão de contagens para pelo menos 0,1 mm foi `{python} f(rr_hora['rr'],2)` (IC 95% `{python} f(rr_hora['inferior'],2)`–`{python} f(rr_hora['superior'],2)`). A grelha meteorológica aproxima a chuva no concelho, com variações possíveis entre ruas. Entre os pontos ligados a um troço e com hora válida, apenas `{python} fi(q_sol.loc[q_sol.Janela.ne("Outras horas"),"Alinhado"].sum())` de `{python} fi(q_sol.loc[q_sol.Janela.ne("Outras horas"),"Acidentes"].sum())` casos das 8 h e das 18 h tinham sol de baixa altura (0°–10°) alinhado com o eixo (±20°). Desconhecemos o sentido efetivo do veículo, as sombras e a nebulosidade no local. O alinhamento descreve uma possibilidade de encandeamento.
 
-**Idade dos residentes.** Em Sintra, cruzámos os pontos de 2023–2024 com as subsecções estatísticas dos Censos. Abrangeram-se `{python} fi(liga_idosos["atribuidos"])` de `{python} fi(liga_idosos["acidentes"])` acidentes com ponto válido. A frequência por 10 mil residentes foi de `{python} f(por_idosos.loc["Até 15%","Por 10 mil residentes"],1)` nas subsecções com até 15% de residentes de 65 ou mais anos e de `{python} f(por_idosos.loc["Mais de 25%","Por 10 mil residentes"],1)` naquelas acima de 25%. A idade dos moradores caracteriza o local. A idade de quem atravessa e os seus percursos continuam por medir.
+**Idade dos residentes.** Em Sintra, cruzámos os pontos de 2023–2024 com as subsecções estatísticas dos Censos (INE, 2021). Abrangeram-se `{python} fi(liga_idosos["atribuidos"])` de `{python} fi(liga_idosos["acidentes"])` acidentes com ponto válido. A frequência por 10 mil residentes foi de `{python} f(por_idosos.loc["Até 15%","Por 10 mil residentes"],1)` nas subsecções com até 15% de residentes de 65 ou mais anos e de `{python} f(por_idosos.loc["Mais de 25%","Por 10 mil residentes"],1)` naquelas acima de 25%. A idade dos moradores caracteriza o local. A idade de quem atravessa e os seus percursos continuam por medir.
 
-**Primeiras vistorias.** Comparámos imagens da DGT de 2015, 2018 e 2023. Na Avenida Dom João II, a estrutura elevada cobre parte da área a confirmar. Na Rua Morais Soares, os veículos junto aos braços do cruzamento tornam pertinente medir a distância de visibilidade a partir da travessia. Em Benfica vêem-se marcações nos dois braços da via lateral em 2018 e 2023. Nas Forças Armadas, a marcação da caixa do cruzamento é visível nessas duas datas. As imagens aéreas permitem verificar a configuração da envolvente e orientar as visitas. A iluminação noturna, a legalidade do estacionamento e o estado atual das marcas exigem observação ao nível da rua.
+**Primeiras vistorias.** Comparámos imagens da DGT de 2015, 2018 e 2023 (Direção-Geral do Território, s.d.). Na Avenida Dom João II, a estrutura elevada cobre parte da área a confirmar. Na Rua Morais Soares, os veículos junto aos braços do cruzamento tornam pertinente medir a distância de visibilidade a partir da travessia. Em Benfica vêem-se marcações nos dois braços da via lateral em 2018 e 2023. Nas Forças Armadas, a marcação da caixa do cruzamento é visível nessas duas datas. As imagens aéreas permitem verificar a configuração da envolvente e orientar as visitas. A iluminação noturna, a legalidade do estacionamento e o estado atual das marcas exigem observação ao nível da rua.
 
 # 4. Idade do automóvel e lesão grave do condutor
 
@@ -1610,7 +1612,7 @@ quadros.quadro(m_pc.reset_index(), "Associação com a idade em função do pode
 
 Os cenários acrescentam acidentes que a base deixaria de fora. Se um número igual ao de pares observados tivesse ambos os condutores ilesos, as frequências baixariam de `{python} f(risco_global["Antigo (%)"],2)`% e `{python} f(risco_global["Recente (%)"],2)`% para `{python} f(risco_global["Antigo (%)"]/2,2)`% e `{python} f(risco_global["Recente (%)"]/2,2)`%. A razão de riscos ficaria em `{python} f(risco_global["Antigo (%)"]/risco_global["Recente (%)"],2)` e a comparação condicional manter-se-ia, porque os pares acrescentados têm o mesmo desfecho nos dois carros. As frequências simuladas dependem do denominador escolhido. O exercício deixa em aberto outros mecanismos de seleção, como diferenças na comunicação de acidentes leves.
 
-O Regulamento (CE) n.º 661/2009 introduziu o controlo eletrónico de estabilidade em novembro de 2011 para novos tipos de ligeiros e em novembro de 2014 para as novas matrículas abrangidas. Testámos se duas categorias de primeira matrícula (2011–2014 e desde 2015) acrescentavam informação à idade contínua, com o mesmo ajuste e os mesmos pares (teste conjunto, p = `{python} f(p_coortes, 3)`). O contraste é inconclusivo para um degrau no período de adoção. O ano da matrícula indica a época do veículo de forma aproximada. A base não identifica o equipamento instalado nem a data de homologação. Para `{python} fi(m_pares)` pares discordantes de ligeiros de passageiros, ambos com matrículas entre 2002 e 2018, juntámos a massa média da frota nova em Portugal no ano da primeira matrícula. No mesmo subconjunto, a razão de chances da idade passou de `{python} f(or_idade_restrita,2)` para `{python} f(or_idade_massa["OR"],2)` (IC 95% `{python} f(or_idade_massa["IC_inf"],2)`–`{python} f(or_idade_massa["IC_sup"],2)`) com essa variável. A média nacional distingue coortes de matrícula. Para separar a proteção oferecida ao condutor da força transmitida ao outro carro, seriam necessárias as massas individuais.
+O Regulamento (CE) n.º 661/2009 introduziu o controlo eletrónico de estabilidade em novembro de 2011 para novos tipos de ligeiros e em novembro de 2014 para as novas matrículas abrangidas. Testámos se duas categorias de primeira matrícula (2011–2014 e desde 2015) acrescentavam informação à idade contínua, com o mesmo ajuste e os mesmos pares (teste conjunto, p = `{python} f(p_coortes, 3)`). O contraste é inconclusivo para um degrau no período de adoção. O ano da matrícula indica a época do veículo de forma aproximada. A base não identifica o equipamento instalado nem a data de homologação. Para `{python} fi(m_pares)` pares discordantes de ligeiros de passageiros, ambos com matrículas entre 2002 e 2018, juntámos a massa média da frota nova em Portugal no ano da primeira matrícula (Agência Europeia do Ambiente, 2018, 2020). No mesmo subconjunto, a razão de chances da idade passou de `{python} f(or_idade_restrita,2)` para `{python} f(or_idade_massa["OR"],2)` (IC 95% `{python} f(or_idade_massa["IC_inf"],2)`–`{python} f(or_idade_massa["IC_sup"],2)`) com essa variável. A média nacional distingue coortes de matrícula. Para separar a proteção oferecida ao condutor da força transmitida ao outro carro, seriam necessárias as massas individuais.
 
 O índice de poder de compra do INE de 2021 ficou disponível para `{python} fi(poder_q2["Id.Acidente"].nunique())` pares discordantes. Como o concelho é o mesmo para os dois condutores, testámos se a associação com a idade variava com o índice (p = `{python} f(p_pc, 3)`). O local do acidente caracteriza o contexto, com alcance limitado para estudar rendimento, manutenção ou local de residência de cada condutor.
 
@@ -1661,7 +1663,7 @@ Antes de decidir obras, as equipas podem observar quem atravessa e em que horár
 
 Entre as `{python} fi(risco_global["Pares"])` colisões com carros de idades diferentes, a lesão grave atingiu `{python} f(risco_global["Antigo (%)"], 2)`% dos condutores no carro mais antigo e `{python} f(risco_global["Recente (%)"], 2)`% no mais recente. Essa diferença é relevante para avaliar a segurança da frota. Os dados juntam, contudo, carros de épocas diferentes e impactos de força desigual, por isso não permitem dizer quanto se deve ao desgaste ao longo dos anos.
 
-O valor por década na logística condicional representa a comparação dos dois condutores dado um único caso grave. Para avaliar o tamanho da diferença, interessam também as frequências absolutas e os 225 pares com dois casos graves. A simulação mostra quanto as frequências descem se houver mais colisões sem vítimas.
+O valor por década na logística condicional representa a comparação dos dois condutores dado um único caso grave. Para avaliar o tamanho da diferença, interessam também as frequências absolutas e os `{python} fi(risco_global["Ambos"])` pares com dois casos graves. A simulação mostra quanto as frequências descem se houver mais colisões sem vítimas.
 
 Entre os peões, a associação ajustada foi pequena e ficou imprecisa em 2023–2024. Evitar atropelamentos e reduzir a gravidade quando ocorrem são efeitos diferentes. Para separar idade, construção e equipamento dos automóveis, o próximo estudo precisaria de registar modelo, massa e altura da frente do veículo, direção e força do impacto e velocidade. A comparação de condutores beneficiaria ainda de dados sobre colisões sem vítimas e de um identificador do veículo no registo do peão.
 
@@ -1761,7 +1763,7 @@ criterios = [
      "concelho. Testes a 10, 20, 50, 100, 500 e 1.000 m. A ordenação usa os dois últimos."),
     ("Dependência espacial", "Erros-padrão agrupados por quadrícula de 1 km. Cruzamentos formados por "
      "encadeamento de passadeiras a 20 m e, na análise de sensibilidade, a 30 m."),
-    ("Idade do carro", "Aceitámos matrículas entre 1900 e o ano do acidente. Aplicámos o limite de Tukey às idades altas e recalculámos o limite em cada treino."),
+    ("Idade do carro", "Aceitámos matrículas entre 1900 e o ano do acidente. Aplicámos winsorização superior pelo limite de Tukey às idades altas e recalculámos o limite em cada treino."),
     ("Pares de condutores", "Dois ligeiros, com as duas idades e os dois desfechos registados. O ajuste condicional compara os pares com um caso grave."),
     ("Avaliação anual", "Escolha pelos resultados de 2023 e teste em 2024, com reajuste nos anos disponíveis "
      "até 2023. O acidente é a unidade de separação e de reamostragem na tarefa de lesão grave."),
@@ -1776,9 +1778,11 @@ quadros.quadro(q, "Critérios de preparação e avaliação.", numero="A1", alig
 
 ## Configurações dos modelos
 
-No Bayes empírico, a contagem média esperada, μ (mu), vem de uma regressão binomial negativa com as características do local e o concelho. A estimativa é **w × μ + (1 − w) × y**, em que y é a contagem observada e w = 1/(1 + μ/θ), com dispersão θ (teta). A variância é μ + μ²/θ. O excesso subtrai μ à estimativa. O peso da referência aumenta quando a contagem esperada diminui.
+As implementações de HGB e regressão regularizada usam scikit-learn (Pedregosa et al., 2011); as comparações de modelos incluem CatBoost (Prokhorenkova et al., 2018) e XGBoost (Chen e Guestrin, 2016). Os Quadros A1 e A2 documentam as regras de preparação e as configurações.
 
-Na logística condicional, o termo comum à colisão cancela-se. η (eta) é a soma dos produtos de cada coeficiente pela diferença correspondente entre os condutores ou os veículos. Dado um único caso grave, a probabilidade de ocorrer no primeiro condutor é **1/(1 + exp(−η))**. A idade entra em décadas. Se b é o coeficiente da idade, exp(b) é a razão de chances por dez anos.
+No Bayes empírico, a contagem média esperada $\mu$ vem de uma regressão binomial negativa com as características do local e o concelho. A estimativa é $w\mu+(1-w)y$, em que $y$ é a contagem observada e $w=1/(1+\mu/\theta)$, com dispersão $\theta$. A variância é $\mu+\mu^2/\theta$. O excesso subtrai $\mu$ à estimativa. O peso da referência aumenta quando a contagem esperada diminui.
+
+Na logística condicional, o termo comum à colisão cancela-se. O termo $\eta$ é a soma dos produtos de cada coeficiente pela diferença correspondente entre os condutores ou os veículos. Dado um único caso grave, a probabilidade de ocorrer no primeiro condutor é $P_1 = 1/(1+\exp(-\eta))$. A idade entra em décadas. Se $b$ é o coeficiente da idade, $\exp(b)$ é a razão de chances por dez anos.
 
 ```{python}
 #| label: q-configuracoes
@@ -1828,13 +1832,15 @@ nq_variaveis = quadros.quadro(variaveis, 'Variáveis principais e escalas de med
 
 # Anexo B. Quadros e figuras complementares
 
+Os quadros e figuras deste anexo complementam as análises do corpo do relatório. O Quadro B21 apresenta a análise de sensibilidade à winsorização da idade; o Quadro B1 descreve os valores omissos.
+
 ```{python}
 #| label: q-tukey-sensibilidade
 #| anexo: nao
 q_tukey = tukey_idade.reset_index()[["modelo", "or", "or_ic95_inf", "or_ic95_sup", "z_wald", "valor_p"]]
 q_tukey["valor_p"] = q_tukey.valor_p.map(lambda p: f"{p:.2e}")
 q_tukey.columns = ["Modelo", "OR", "IC inf.", "IC sup.", "Wald z", "Valor-p"]
-quadros.quadro(q_tukey, "Sensibilidade do ajuste à truncagem da idade, por década.", numero="B21", casas=2)
+quadros.quadro(q_tukey, "Sensibilidade do ajuste à winsorização superior da idade, por década.", numero="B21", casas=2)
 ```
 
 ```{python}
@@ -2432,18 +2438,46 @@ fig = figura_classificacao(curvas, calibracao, prevalencia, (AZUL, TURQUESA))
 figuras.figura(fig, "suplemento-classificacao-condutores", "Avaliação histórica dos classificadores em 2024.", numero="S3")
 ```
 
+```{=openxml}
+<w:p><w:r><w:br w:type="page"/></w:r></w:p>
+```
+
+# Anexo C. Glossário técnico
+
+**Bayes empírico:** estimativa que combina a contagem observada e a frequência esperada em locais comparáveis.
+
+**Chances (odds) e OR:** a chance é a razão entre a probabilidade de ocorrência e a de não ocorrência; o OR compara duas chances.
+
+**Pares discordantes:** colisões em que apenas um dos dois condutores sofreu lesão grave ou mortal.
+
+**Winsorização superior:** substituição de valores acima de um limite pelo próprio limite, sem eliminar as observações.
+
+**DBSCAN:** agrupamento espacial por densidade de pontos.
+
+**HGB:** Histogram Gradient Boosting, modelo de árvores sequenciais.
+
+**Exposição:** volume de circulação de peões ou veículos sujeito à possibilidade de acidente.
+
+**AP:** precisão média na curva precisão–sensibilidade.
+
+**IC 95%:** intervalo de confiança de 95%.
+
 <!-- resumo-inicio -->
 
 # Resumo executivo
 
 | `{python} fi(num_pais)` | `{python} f(conc_3["pct_passadeiras"],1)`% / `{python} f(conc_3["pct_atropelamentos"],1)`% | +`{python} f(risco_global["Diferença (p.p.)"],2)` p.p. |
 |:---:|:---:|:---:|
-| Acidentes com peões em 2023–2024 | Passadeiras e casos atribuídos nos nove anos disponíveis | Diferença de lesão grave no carro mais antigo |
+| Acidentes com peões em 2023–2024 | Passadeiras e casos atribuídos | Diferença de lesão grave ou mortal no carro mais antigo |
 
-Em 2024, a ANSR contou 595 mortos e 2.455 feridos graves a 30 dias em Portugal Continental. Usámos os registos de 2010 a 2019 e de 2023 a 2024 para estudar onde concentrar as vistorias a passadeiras e o que acontece a quem conduz o carro mais antigo numa colisão.
+Analisámos a concentração dos atropelamentos e a relação entre a idade dos automóveis e a gravidade das lesões, com dados da ANSR de 2010 a 2019 e de 2023 a 2024, complementados por informação cartográfica e populacional.
 
-Na análise junto a passadeiras nos 21 concelhos com maior concordância cartográfica, Lisboa contou mais atropelamentos do que o Porto, embora o Porto ficasse à frente por residente. Para escolher as primeiras visitas, demos prioridade à gravidade e à repetição dos acidentes. A Avenida Dom João II, a Rua Morais Soares, a Estrada de Benfica e a Avenida das Forças Armadas tiveram, cada uma, três casos em dois anos e um caso grave. As contagens de peões e do trânsito são necessárias para distinguir maior movimento de maior risco por travessia. A comparação com mapas históricos mostrou que a versão do mapa altera parte das ligações.
+Para assegurar observações suficientes e reduzir erros de associação espacial, restringimos a análise aos concelhos com pelo menos 50 peões registados em passagens sinalizadas e 70% dos pontos até 20 m de uma passadeira cartografada. A regra resultou em `{python} len(area)` concelhos e `{python} fi(len(pa))` passadeiras. Destas, `{python} f(conc_3["pct_passadeiras"],1)`% concentraram `{python} f(conc_3["pct_atropelamentos"],1)`% dos atropelamentos atribuídos. Dos `{python} fi(locais_recentes.Recorrente.sum())` grupos com pelo menos três casos e ocorrências em ambos os anos de 2023 e 2024, `{python} fi(len(prioridades))` passaram a verificação geográfica. Quatro locais de Lisboa destacaram-se pela recorrência e gravidade, cada um com três acidentes e um caso grave ou mortal; em Dom João II e Benfica é necessário confirmar a configuração histórica das travessias antes de decidir obras.
 
-Quando comparamos os dois condutores da mesma colisão, a lesão grave atingiu 1,55% dos condutores no carro mais antigo e 0,76% no mais recente. A massa dos veículos e a força do impacto ajudariam a explicar essa diferença. Nos atropelamentos com um ligeiro de passageiros registado, dez anos adicionais de idade do carro estiveram associados a uma diferença ajustada de `{python} f(marg_pe['diferenca'],2)` pontos percentuais na gravidade da lesão do peão. O intervalo para os dois anos recentes inclui ausência de associação.
+Entre os `{python} fi(qa.loc[2024,"Acidentes"])` acidentes de 2024 avaliados, a utilização do mapa atual em vez do de janeiro de 2024 alterou a associação a uma travessia em `{python} fi(qa.loc[2024,"Alteram ligação"])` casos (`{python} f(100*qa.loc[2024,"Alteram ligação"]/qa.loc[2024,"Acidentes"],1)`%). Na avaliação com cartografia histórica, nenhum modelo demonstrou vantagem estatisticamente significativa sobre a contagem histórica.
+
+Nas `{python} fi(risco_global["Pares"])` colisões entre veículos de idades diferentes, a frequência de lesão grave ou mortal foi de `{python} f(risco_global["Antigo (%)"],2)`% no condutor do automóvel mais antigo e de `{python} f(risco_global["Recente (%)"],2)`% no mais recente. Na mesma colisão, dez anos adicionais de idade do automóvel estiveram associados a chances `{python} f(r2.OR.iloc[0],2)` vezes superiores de lesão grave ou mortal, após ajuste pelas características dos condutores e pelo tipo de veículo. Nos atropelamentos, a diferença estimada entre automóveis de cinco e 15 anos foi de `{python} f(marg_pe['diferenca'],2)` pontos percentuais na probabilidade de lesão grave ou mortal do peão; a associação não foi conclusiva em 2023–2024.
+
+Os resultados orientam inspeções, mas a falta de volumes de atravessamentos impede estimar o risco por travessia. A associação com a idade dos automóveis não demonstra causalidade.
 
 <!-- resumo-fim -->
