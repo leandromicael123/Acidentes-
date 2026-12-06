@@ -54,6 +54,9 @@ jobs:
           echo "PACD_ANSR=$ANSR" >> "$GITHUB_ENV"
       - name: Testar implementação Firth
         run: python codigo/Parte2_PeoesCarros/firth_pares.py
+      - name: Testar e validar modelos de peões
+        run: |
+          python codigo/Parte2_PeoesCarros/valida_peoes.py --ansr "$PACD_ANSR" --cache "$PWD/outputs/cache/dados_preparados.pkl" --saida outputs/validacao/peoes_firth
       - name: Recalcular integridade e sensibilidade
         run: |
           set -euxo pipefail
@@ -119,6 +122,15 @@ jobs:
           suspeitos=auditoria.loc[auditoria.convergiu.astype(str).str.lower().eq("false") | ~auditoria.coeficientes_finitos | ~auditoria.erros_padrao_finitos]
           suspeitos.to_csv(root/"validacao/integridade/ajustes_a_rever.csv",index=False)
           print("Ajustes a rever:",len(suspeitos))
+          peoes=auditoria.loc[auditoria.bloco.eq("p2-peao-veiculo")]
+          assert len(peoes)==6 and peoes.convergiu.astype(str).str.lower().eq("true").all() and peoes.coeficientes_finitos.all() and peoes.erros_padrao_finitos.all(), peoes
+          recentes=peoes.loc[peoes.familia.eq("Logística por peão (Firth)")]
+          assert len(recentes)==2 and recentes.max_score_absoluto.lt(1e-4).all(), recentes
+          validacao=pd.read_csv(root/"validacao/peoes_firth/modelos.csv")
+          exportado=quadro("Gravidade peão e idade")
+          assert list(exportado["Análise"])==list(validacao["Análise"])
+          for c in ["Peões","Graves","OR por 10 anos","IC inf.","IC sup."]:
+              assert all(math.isclose(float(a),float(b),rel_tol=1e-6) for a,b in zip(exportado[c],validacao[c])), c
           if len(suspeitos):
               print(suspeitos[["id_modelo","familia","formula_ou_termos","max_score_absoluto","avisos_ajuste"]].to_string(index=False))
           # Atualizar links antigos nos README publicados, usando nomes em vez de posições.
@@ -139,7 +151,7 @@ jobs:
           git add outputs/relatorios/Parte2_PeoesCarros.md outputs/relatorios/Parte2_PeoesCarros_quadros.json outputs/relatorios/README.md
           if [ -f outputs/README.md ]; then git add outputs/README.md; fi
           if ! git diff --cached --quiet; then
-            git commit -m "Recalcula quadros, figuras e modelos após correção dos condutores"
+            git commit -m "Recalcula quadros e modelos com correção da inferência dos peões"
             git push origin HEAD:Segunda-parte
           fi
       - name: Renderizar versão técnica para revisão de paginação

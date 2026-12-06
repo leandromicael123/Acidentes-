@@ -132,8 +132,19 @@ def ajusta(formula, d, nome):
     from exportacao_analise import regista_modelo
 
     modelo = smf.glm(formula, data=d, family=sm.families.Binomial())
-    res = modelo.fit(cov_type="cluster", cov_kwds={"groups": d[ID]})
-    return regista_modelo(res, "Logística por peão", especificacao=f"{nome}. {formula}")
+    if nome in ("Apenas 2023–2024", "Apenas 2024"):
+        from firth_peoes import ajusta_firth_peoes
+        # A separação nos níveis raros torna inválida a inferência ML recente.
+        # Mantêm-se todos os fatores e o agrupamento por acidente.
+        try:
+            res = ajusta_firth_peoes(modelo, d[ID])
+        except RuntimeError:
+            res = ajusta_firth_peoes(modelo, d[ID], "trust-exact")
+        familia = "Logística por peão (Firth)"
+    else:
+        res = modelo.fit(cov_type="cluster", cov_kwds={"groups": d[ID]})
+        familia = "Logística por peão"
+    return regista_modelo(res, familia, especificacao=f"{nome}. {formula}")
 
 
 def linha_or(nome, ajuste, termo, d):
