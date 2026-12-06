@@ -1,0 +1,41 @@
+name: Validar DAG causal
+on:
+  push:
+    branches: [Segunda-parte]
+    paths:
+      - 'codigo/Parte2_PeoesCarros/dag_causal.py'
+      - '.github/workflows/validar-dag.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: validar-dag-segunda-parte
+  cancel-in-progress: true
+jobs:
+  validar:
+    if: github.ref == 'refs/heads/Segunda-parte'
+    runs-on: ubuntu-latest
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install networkx==3.4.2 pandas matplotlib
+      - run: |
+          python -m py_compile codigo/Parte2_PeoesCarros/dag_causal.py codigo/Parte2_PeoesCarros/validacao_metodologica.py
+          python codigo/Parte2_PeoesCarros/dag_causal.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dag-validado
+          path: outputs/validacao/dag_*
+      - name: Publicar resultados agregados
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add outputs/validacao/dag_*
+          if ! git diff --cached --quiet; then
+            git commit -m "Regenera os grafos e testes de d-separação"
+            git push origin HEAD:Segunda-parte
+          fi
