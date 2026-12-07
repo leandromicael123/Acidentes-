@@ -156,7 +156,7 @@ def figura_dag(pares=False):
             linestyle=(0, (4, 2.5)) if incompleto else "-", zorder=2,
         ))
         ax.text(x, y, rotulo, ha="center", va="center", linespacing=1.05,
-                fontsize=8.5, fontfamily="DejaVu Serif", color="black", zorder=5)
+                fontsize=9, fontfamily="DejaVu Sans", color="black", zorder=5)
 
     # Pontas explícitas, exteriores às caixas: não dependem da máscara
     # de uma anotação de texto nem podem ficar tapadas pelo fundo do nó.

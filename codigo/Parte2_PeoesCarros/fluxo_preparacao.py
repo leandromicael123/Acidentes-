@@ -1,0 +1,67 @@
+"""Fluxo de preparação: duas análises, com fontes contextuais separadas."""
+from pathlib import Path
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle, FancyArrowPatch
+
+def figura_fluxo():
+    fig, ax = plt.subplots(figsize=(6.1, 6.0))
+    fig.subplots_adjust(0, 0, 1, 1)
+    ax.set(xlim=(0, 10), ylim=(0, 10))
+    ax.axis("off")
+    cor = ["#E2EFEC", "#F2EDE3"]
+    ax.text(2.5, 9.75, "Pergunta 1 | Passadeiras", ha="center", weight="bold", fontsize=10)
+    ax.text(7.5, 9.75, "Pergunta 2 | Idade dos automóveis", ha="center", weight="bold", fontsize=10)
+    def caixa(x, y, w, h, texto, fundo):
+        ax.add_patch(Rectangle((x-w/2, y-h/2), w, h, facecolor=fundo, edgecolor="#50605E", linewidth=.8))
+        ax.text(x, y, texto, ha="center", va="center", fontsize=8.1, linespacing=1.2)
+    def seta(x, y, xx, yy, tracejada=False):
+        ax.add_patch(FancyArrowPatch((x,y),(xx,yy), arrowstyle="-|>", mutation_scale=10,
+                     linewidth=.85, color="#505D67", linestyle="--" if tracejada else "-"))
+    # As fontes cartográficas não entram na regressão emparelhada.
+    caixa(1.35, 8.95, 2.35, .9, "ANSR\nAcidentes e peões", "white")
+    caixa(3.75, 8.95, 2.05, .9, "OSM e CAOP\nTravessias e limites", "white")
+    caixa(6.65, 8.95, 3.15, .9, "ANSR\nAcidentes, condutores e peões", "white")
+    caixa(9.1, 8.95, 1.45, .9, "Eurostat\nParque", "white")
+    caixa(1.35, 7.55, 2.35, 1.1, "Consolidar registos\nCorrigir coordenadas\nProjetar PT-TM06", cor[0])
+    caixa(3.75, 7.55, 2.05, 1.1, "Filtrar e agrupar\nnós até 5 m\nAtribuir concelho", cor[0])
+    caixa(6.65, 7.55, 3.15, 1.1, "Consolidar registos\nLigar pelo ID do acidente\nValidar matrículas e lesões", cor[1])
+    caixa(9.1, 7.55, 1.45, 1.1, "Comparação\ndescritiva\nda frota", "white")
+    for x in (1.35,3.75,6.65): seta(x,8.5,x,8.1)
+    seta(9.1,8.5,9.1,8.1,True)
+    caixa(2.5, 5.95, 4.5, 1.05, "Selecionar concelhos com concordância\nAtribuir acidente à passadeira mais próxima (≤20 m)", cor[0])
+    for x in (1.35,3.75): seta(x,7,x,6.475)
+    caixa(1.35, 4.35, 2.35, 1.1, "Contagens e atributos\nComércio, vias,\nparagens e escolas", cor[0])
+    caixa(3.75, 4.35, 2.05, 1.1, "Agrupar travessias\nValidar localização\ne recorrência", cor[0])
+    for x in (1.35,3.75): seta(x,5.425,x,4.9)
+    caixa(1.35, 2.75, 2.35, 1.1, "Modelos de contagem\nBayes empírico e HGB\nAvaliação temporal", cor[0])
+    caixa(3.75, 2.75, 2.05, 1.1, "Listas prioritárias\nContagens e taxas", cor[0])
+    for x in (1.35,3.75): seta(x,3.8,x,3.3)
+    caixa(3.75, 1.15, 2.05, .9, "INE e JRC/Eurostat\nPopulação residente", "white")
+    seta(3.75,1.6,3.75,2.2,True)
+    caixa(6.2, 5.95, 2.0, 1.05, "Pares de condutores\nna mesma colisão", cor[1])
+    caixa(8.65, 5.95, 2.15, 1.05, "Peões atropelados\npor um só ligeiro", cor[1])
+    # Ramificação ortogonal a partir da preparação comum.
+    ax.plot([6.65,6.65],[7,6.72],color="#505D67",lw=.85)
+    ax.plot([6.2,8.65],[6.72,6.72],color="#505D67",lw=.85)
+    for x in (6.2,8.65): seta(x,6.72,x,6.475)
+    caixa(6.2, 4.35, 2.0, 1.1, "Idade e lesões\nAjustar atributos\ndos condutores", cor[1])
+    caixa(8.65, 4.35, 2.15, 1.1, "Idade do veículo\nAtributos do peão\ne do acidente", cor[1])
+    caixa(6.2, 2.75, 2.0, 1.1, "Logística condicional\ncom correção de Firth\nRiscos emparelhados", cor[1])
+    caixa(8.65, 2.75, 2.15, 1.1, "Regressão logística\nGravidade dos peões", cor[1])
+    for x in (6.2,8.65):
+        seta(x,5.425,x,4.9)
+        seta(x,3.8,x,3.3)
+    caixa(7.45, 1.15, 4.5, .9, "Análises de sensibilidade e validação", cor[1])
+    for x in (6.2,8.65): seta(x,2.2,x,1.6)
+    return fig
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--saida", type=Path, required=True)
+    destino = parser.parse_args().saida
+    destino.mkdir(parents=True, exist_ok=True)
+    fig = figura_fluxo()
+    fig.savefig(destino / "fig-etapas.png", dpi=300)
+    fig.savefig(destino / "fig-etapas.svg")
+    plt.close(fig)

@@ -99,7 +99,7 @@ def figura_ganhos(dados, cores):
         )
     ax.axvline(20, color="0.7", ls=":", lw=0.8)
     ax.set(xlabel="Visitas", ylabel="Acidentes abrangidos")
-    ax.legend(loc="upper left", fontsize=8)
+    ax.legend(loc="upper left", fontsize=9)
     return fig
 
 

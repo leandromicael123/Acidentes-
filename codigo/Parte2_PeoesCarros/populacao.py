@@ -337,7 +337,7 @@ def figura_concelhos_portugal(taxas, amostra, cor, destaque):
             color=c,
             marker=marcador,
             s=12,
-            alpha=0.8,
+            alpha=0.38 if z == 2 else 0.85,
             label=rotulo,
             zorder=z,
         )

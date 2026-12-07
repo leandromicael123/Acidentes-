@@ -155,37 +155,9 @@ O ZIP que acompanha o relatório reúne o código Python, os extratos públicos 
 ```{python}
 #| label: fig-etapas
 #| anexo: codigo
-from matplotlib.patches import FancyBboxPatch
-fig, ax = plt.subplots(figsize=(5.8, 2.05))
-ax.set_xlim(0, 5.8); ax.set_ylim(0, 2.05); ax.axis("off"); fig.subplots_adjust(0, 0, 1, 1)     # 1 unidade = 1 polegada
-def caixa(x, y, w, h, texto, cor=AZUL_CLARO, negrito=None, lista=False):
-    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.05", fc=cor, ec=AZUL, lw=0.8))
-    if negrito:
-        ax.text(x + w / 2, y + h - 0.07, negrito, ha="center", va="top", fontweight="bold")
-        ax.text(x + w / 2, y + h - 0.27, texto, ha="center", va="top", linespacing=1.15)
-    elif lista:
-        ax.text(x + 0.1, y + h / 2, texto, ha="left", va="center", linespacing=1.2)
-    else:
-        ax.text(x + w / 2, y + h / 2, texto, ha="center", va="center")
-def seta(x0, y0, x1, y1):
-    ax.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle="-|>", color=AZUL, lw=0.9, shrinkA=0, shrinkB=0))
-COL = {"f": (0.03, 1.14), "p": (1.38, 1.27), "i": (2.86, 1.5), "a": (4.57, 1.2)}   # início e largura de cada coluna (com folga nas margens)
-TOPO, BASE = 1.76, 0.03
-for k, t in [("f", "Fontes"), ("p", "Preparação"), ("i", "Integração"), ("a", "Análise")]:
-    x, w = COL[k]; ax.text(x + w / 2, 2.04, t, ha="center", va="top", fontweight="bold", color=AZUL)
-x, w = COL["f"]
-for i, t in enumerate(["ANSR", "OpenStreetMap", "CAOP2025", "INE e Eurostat"]):
-    y = TOPO - 0.32 - i * 0.48
-    caixa(x, y, w, 0.32, t, cor="white")
-    seta(x + w, y + 0.16, COL["p"][0], 0.89)
-x, w = COL["p"]; caixa(x, BASE, w, TOPO - BASE, "• totais oficiais\n• coordenadas\n   da GNR\n• omissos\n• matrículas\n• passadeiras", lista=True)
-seta(x + w, 0.89, COL["i"][0], 0.89)
-x, w = COL["i"]; caixa(x, BASE, w, TOPO - BASE, "• passadeira\n• paragem\n• escola\n• pares de\n   condutores\n• residentes\n• parque automóvel", lista=True)
-seta(x + w, 1.2, COL["a"][0], 1.32); seta(x + w, 0.58, COL["a"][0], 0.44)
-x, w = COL["a"]
-caixa(x, 0.94, w, TOPO - 0.94, "contagens, taxas,\nlistas anuais", negrito="Pergunta 1")
-caixa(x, BASE, w, 0.82, "condutores e\nlesão dos peões", negrito="Pergunta 2")
-nf_etapas = figuras.figura(fig, "fig-etapas", 'Fontes, preparação dos dados e análises de atropelamentos e de lesão grave.')
+from fluxo_preparacao import figura_fluxo
+fig = figura_fluxo()
+nf_etapas = figuras.figura(fig, "fig-etapas", "Fluxo de preparação e integração dos dados da ANSR e das fontes complementares.")
 ```
 
 ## 2.2 Variáveis e desfechos
@@ -354,14 +326,16 @@ Entre os `{python} fi(len(pe))` peões registados no Continente nos anos dispon�
 ```{python}
 #| label: fig-descricao-inicial
 #| anexo: nao
-fig, (a, b) = plt.subplots(1, 2, figsize=(5.8, 1.95), layout="constrained")
+fig, (a, b) = plt.subplots(1, 2, figsize=(5.8, 2.25), layout="constrained")
+a.set_title("(a) Idade dos automóveis", loc="left")
+b.set_title("(b) Distribuição horária", loc="left")
 a.plot(idade_med.loc[:2019], color=AZUL, marker="o", ms=3)
 a.plot(idade_med.loc[2023:], color=AZUL, marker="o", ms=3)
 a.set(xlabel="Ano", ylabel="Idade mediana (anos)", xticks=[2010, 2015, 2019, 2024])
 b.plot(hora_util, color=AZUL, label="Dias úteis")
 b.plot(hora_fds, color=TURQUESA, linestyle="--", label="Fim de semana")
 b.set(xlabel="Hora do acidente", ylabel="Peões atropelados (%)", xticks=[0, 6, 12, 18, 23])
-b.legend(fontsize=7)
+b.legend(fontsize=8)
 figuras.figura(fig, "fig-contexto", "Idade dos ligeiros de passageiros envolvidos em acidentes e distribuição horária dos registos de peões atropelados no Continente.")
 ```
 
@@ -602,7 +576,7 @@ ax.minorticks_off()
 ax.set_xticks(x, [str(v) for v in range(6)] + ["6 ou mais"])
 for xi, v, e in zip(x, dist_obs.to_numpy(), esp_fig):          # o rótulo fica por cima da barra e do ponto
     ax.text(xi, max(v, 0.5, e) * 1.45, fi(v), ha="center", va="bottom")
-ax.set_xlabel("Atropelamentos na passadeira (9 anos)"); ax.set_ylabel("N.º de passadeiras"); ax.legend(loc="upper right")
+ax.set_xlabel("Atropelamentos na passadeira (9 anos)"); ax.set_ylabel("N.º de passadeiras (escala log.)"); ax.legend(loc="upper right")
 fig.tight_layout()
 nf_conc = figuras.figura(fig, "fig-concentracao", 'Número de atropelamentos por passadeira na área de estudo e referência pela distribuição de Poisson com média comum. Eixo vertical em escala logarítmica.')
 ```
@@ -1233,9 +1207,9 @@ rampa_rede = ListedColormap(
 normalizador = BoundaryNorm(limites, rampa_rede.N, extend="max")
 
 fig, eixos = plt.subplots(
-    1, 2, figsize=(7.4, 3.65), gridspec_kw={"width_ratios": [1, 1.15]}
+    1, 2, figsize=(6.2, 4.65), gridspec_kw={"width_ratios": [1, 1.15]}
 )
-fig.subplots_adjust(left=.025, right=.84, bottom=.14, top=.86, wspace=.06)
+fig.subplots_adjust(left=.02, right=.82, bottom=.12, top=.88, wspace=.04)
 for ax, cidade in zip(eixos, ["Lisboa", "Porto"]):
     tr, den = mapas_rede[cidade]
     arr = get_coordinates(tr).reshape(-1, 2, 2)
@@ -1257,12 +1231,13 @@ for ax, cidade in zip(eixos, ["Lisboa", "Porto"]):
              ha="center", va="center", fontsize=12, fontweight="semibold")
     ax.set_axis_off()
 
-barra = fig.add_axes([.875, .22, .025, .57])
+barra = fig.add_axes([.855, .23, .035, .55])
 fig.colorbar(
     ScalarMappable(norm=normalizador, cmap=rampa_rede),
     cax=barra, extend="max", ticks=limites, spacing="uniform",
     drawedges=True, label="Acidentes por km de rede",
 )
+barra.tick_params(labelsize=9)
 fig.legend(
     handles=[Line2D([0], [0], color="#D4D4D4", linewidth=1.5,
                     label="Rede sem densidade estimada")],
@@ -1480,7 +1455,9 @@ A lesão grave foi cerca de duas vezes mais frequente no carro mais antigo do qu
 ```{python}
 #| label: fig-pares
 #| anexo: codigo
-fig, (a1, a2) = plt.subplots(1, 2, figsize=(5.8, 2.35))
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(5.8, 2.65))
+a1.set_title("(a) Pares discordantes", loc="left")
+a2.set_title("(b) OR ajustados", loc="left")
 x = np.arange(len(por_dif))
 a1.bar(x, por_dif.Pct, color=AZUL, width=0.7)
 a1.errorbar(x, por_dif.Pct, yerr=[por_dif.Pct - por_dif.IC_inf, por_dif.IC_sup - por_dif.Pct], fmt="none", ecolor="#4D4D4D", capsize=2, linewidth=0.8)
@@ -1496,7 +1473,7 @@ a2.plot(x, or_classe.OR, "o", color=AZUL, ms=4)
 a2.axhline(1, linestyle="--", color="#7F7F7F", linewidth=0.8)
 a2.set_yscale("log"); a2.minorticks_off(); a2.set_ylim(min(0.8, or_classe.IC_inf.min()), or_classe.IC_sup.max() * 1.1)
 eixo(a2, "y", [1, 2, 4, 8, 16]); a2.set_xticks(x, ["0-4", "5-9", "10-14", "15-19", "20+"]); a2.set_xlim(-0.5, len(or_classe) - 0.5)
-a2.set_xlabel("Idade do carro (anos)"); a2.set_ylabel("Razão de chances")
+a2.set_xlabel("Idade do carro (anos)"); a2.set_ylabel("Razão de chances (OR)")
 fig.tight_layout()
 nf_pares = figuras.figura(fig, "fig-pares", 'Comparação dentro da mesma colisão. À esquerda, percentagem de casos no carro mais antigo entre colisões com um único condutor com lesão grave. À direita, razões de chances ajustadas, tomando como referência os carros de 0 a 4 anos. Intervalos de confiança de 95%.')
 ```
@@ -2116,7 +2093,7 @@ quadros.quadro(q, "Previsão do condutor com lesão grave, dado um único caso g
 cont_lx = caop[caop.municipio == "Lisboa"].to_crs(3763)
 lx = ac[ac.Concelho == "Lisboa"]
 lx = lx[gpd.GeoSeries(gpd.points_from_xy(lx.X, lx.Y), crs=3763).intersects(cont_lx.geometry.iloc[0]).to_numpy()]   # só os pontos dentro do concelho
-fig, ax = plt.subplots(figsize=(5.8, 3.5))
+fig, ax = plt.subplots(figsize=(5.8, 3.8))
 cont_lx.boundary.plot(ax=ax, color="#7F7F7F", linewidth=0.8)
 ax.scatter(plx.X, plx.Y, s=0.4, color="#B3B3B3", linewidths=0)
 centros_lx = lx[lx.Zona.gt(0)].groupby("Zona").agg(X=("X", "mean"), Y=("Y", "mean"), N=("X", "size"))
@@ -2140,7 +2117,7 @@ for n, xd, yd, (x, y) in zip(t10.Lugar_EB, t10.X, t10.Y, no_papel):
               if not any(toca((x + r * dx - meia[0], y + r * dy - meia[1], x + r * dx + meia[0], y + r * dy + meia[1]), o_) for o_ in ocupado)]
     dx, dy = livres[0] if livres else (14, 0)
     ocupado.append((x + dx - meia[0], y + dy - meia[1], x + dx + meia[0], y + dy + meia[1]))
-    ax.annotate(str(n), (xd, yd), xytext=(dx, dy), textcoords="offset points", fontsize=8.5, color=RISCO, fontweight="bold", ha="center", va="center", zorder=5,
+    ax.annotate(str(n), (xd, yd), xytext=(dx, dy), textcoords="offset points", fontsize=9, color=RISCO, fontweight="bold", ha="center", va="center", zorder=5,
                 bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor=RISCO, linewidth=0.5),
                 arrowprops=dict(arrowstyle="-", color=RISCO, linewidth=0.6, shrinkA=0, shrinkB=2.5))
 nf_lisboa = figuras.figura(fig, "fig-lisboa", 'Zonas de atropelamentos em Lisboa. Os círculos assinalam o centro aproximado dos agrupamentos, com tamanho proporcional à contagem. Os triângulos são as dez passadeiras de Lisboa mais bem classificadas na lista histórica.', numero="B1")
@@ -2163,7 +2140,7 @@ for j, (ent, col, cor, rot) in enumerate(barras):
     for xi, a in zip(x, alt):
         ax.text(xi, a + 1, f(a, 0), ha="center", va="bottom")
 ax.set_xticks(np.arange(len(ordem)) * 5 + 1.5, rot_a); ax.set_ylim(0, 100); eixo(ax, "y", range(0, 101, 20))
-ax.set_ylabel("% a 20 m ou menos"); ax.legend(loc="upper right")
+ax.set_ylabel("% a 20 m ou menos"); ax.legend(loc="upper right", fontsize=8.5)
 fig.tight_layout()
 nf_val = figuras.figura(fig, "fig-validacao", 'Proximidade do registo do atropelamento a uma passadeira, antes e depois de deslocar o ponto 150 m.', numero="B2")
 ```
@@ -2390,7 +2367,7 @@ Ordenámos também pelo **excesso ajustado**, a diferença entre a estimativa de
 ```{python}
 #| label: q-ortofotos
 #| anexo: nao
-fig, ax = plt.subplots(figsize=(5.8, 7.4), layout="constrained")
+fig, ax = plt.subplots(figsize=(6.1, 7.65), layout="constrained")
 ax.imshow(plt.imread(pasta_cruzamentos / "imagens" / "ortos_contacto.jpg"))
 ax.set_axis_off()
 figuras.figura(fig, "fig-ortos-dgt", "Primeiros locais a visitar em Lisboa, em imagens de 2015, 2018 e 2023. O círculo indica o ponto aproximado de referência. Fonte: DGT e serviço OrtoSat 2023 do Município de Lisboa.", numero="B5")

@@ -298,7 +298,7 @@ def figura_locais(prioridade, pontos, vias, rua_curta, cor, destaque):
     from matplotlib.lines import Line2D
     from matplotlib.patches import Circle
 
-    fig, eixos = plt.subplots(2, 2, figsize=(5.8, 4.75))
+    fig, eixos = plt.subplots(2, 2, figsize=(5.8, 5.85))
     cores = {
         "Outras passadeiras": "#677887",
         "Paragens": cor,
@@ -329,7 +329,7 @@ def figura_locais(prioridade, pontos, vias, rua_curta, cor, destaque):
                 x,
                 y,
                 color="#D8E2EA" if peonal else "#A9BCCB",
-                lw=0.52 if peonal else 1.45,
+                lw=0.35 if peonal else 1.25,
                 zorder=1.5,
             )
         xy_grupo = perto["passadeiras"][perto["grupo"]]
@@ -404,8 +404,8 @@ def figura_locais(prioridade, pontos, vias, rua_curta, cor, destaque):
                 textwrap.wrap(f"{pos}. {rua_curta(row.via_nome, row.Municipio)}", 31)
             ),
             loc="left",
-            fontsize=8,
-            pad=3,
+            fontsize=9,
+            pad=4,
         )
         ax.annotate("N ↑", (92, 82), ha="right", color=TEXTO, fontsize=8)
         ax.plot([-100, -50], [-96, -96], color=TEXTO, lw=1)
@@ -482,12 +482,12 @@ def figura_locais(prioridade, pontos, vias, rua_curta, cor, destaque):
         handles=marcadores,
         loc="lower center",
         ncol=3,
-        fontsize=7.4,
-        columnspacing=1.0,
+        fontsize=8.2,
+        columnspacing=0.7,
         handletextpad=0.28,
     )
     fig.subplots_adjust(
-        left=0.09, right=0.96, bottom=0.145, top=0.92, wspace=0.3, hspace=0.37
+        left=0.045, right=0.975, bottom=0.15, top=0.93, wspace=0.10, hspace=0.28
     )
     return fig
 

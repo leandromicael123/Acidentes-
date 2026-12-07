@@ -1,0 +1,24 @@
+flowchart TB
+  subgraph P1["Pergunta 1: passadeiras"]
+    direction TB
+    A["ANSR: acidentes e peões"] --> B["Consolidação; coordenadas; PT-TM06"]
+    C["OSM e CAOP"] --> D["Filtrar e agrupar nós até 5 m; concelho"]
+    B --> E["Concordância por concelho; associação até 20 m"]
+    D --> E
+    E --> F["Contagens e atributos da envolvente"]
+    E --> G["Agrupamento e validação dos locais"]
+    F --> H["Modelos de contagem; Bayes empírico; HGB; avaliação temporal"]
+    G --> I["Listas prioritárias; contagens e taxas"]
+    J["INE e JRC/Eurostat: residentes"] -.-> I
+  end
+  subgraph P2["Pergunta 2: idade dos automóveis"]
+    direction TB
+    K["ANSR: acidentes, condutores e peões"] --> L["Consolidar; ligar ID; validar matrículas e lesões"]
+    L --> M["Pares na mesma colisão"]
+    L --> N["Peões atropelados por um só ligeiro"]
+    M --> O["Logística condicional Firth; riscos emparelhados"]
+    N --> P["Logística de gravidade dos peões"]
+    O --> Q["Sensibilidade e validação"]
+    P --> Q
+    R["Eurostat: parque"] -.-> S["Comparação descritiva"]
+  end
