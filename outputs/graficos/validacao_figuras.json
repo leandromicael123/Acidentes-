@@ -1,0 +1,135 @@
+[
+  {
+    "figura": "fig-area-absoluto",
+    "largura": 1276,
+    "altura": 726,
+    "dpi": 220,
+    "sha256": "925aa017150e7010255216c2e25a8cd2ea51ba109c63c9882c615d87ac24332f"
+  },
+  {
+    "figura": "fig-caracterizacao",
+    "largura": 1276,
+    "altura": 770,
+    "dpi": 220,
+    "sha256": "f05c9993be8e665523c8d2ed3ce8f5900c3265a445037fc145ca6c492e093e3b"
+  },
+  {
+    "figura": "fig-concelhos-portugal",
+    "largura": 1276,
+    "altura": 594,
+    "dpi": 220,
+    "sha256": "01343235919ddf18333b2d4967b3cfb5770a600f81a6b7084324b6e439f793e1"
+  },
+  {
+    "figura": "fig-concentracao",
+    "largura": 1276,
+    "altura": 505,
+    "dpi": 220,
+    "sha256": "b15b4bdfc8e8fa58f68c6c1ab550986aefb4eb2d20efcf7764a0d139da9a4292"
+  },
+  {
+    "figura": "fig-contexto",
+    "largura": 1276,
+    "altura": 495,
+    "dpi": 220,
+    "sha256": "bcfeeba6ec0ce9c1bbe2bc02d8b8fe0968dbe1177ef8d844bd406d8d2d33362b"
+  },
+  {
+    "figura": "fig-dag-pares",
+    "largura": 1496,
+    "altura": 643,
+    "dpi": 220,
+    "sha256": "303cdfcacf117a2f1f91f4b43d7f9845c69af6d5dd1222353dc1203387c9188a"
+  },
+  {
+    "figura": "fig-dag-selecao",
+    "largura": 1496,
+    "altura": 765,
+    "dpi": 220,
+    "sha256": "1aef93e66d3063e8291f6de63b6076a42a1d96a34922fd14dd4612bf101a3dfd"
+  },
+  {
+    "figura": "fig-etapas",
+    "largura": 1342,
+    "altura": 1320,
+    "dpi": 220,
+    "sha256": "2fdcbb1072a980ceb3ad9844ade37a3011a7a3d59377919e2a030cd3820cb34c"
+  },
+  {
+    "figura": "fig-ganhos",
+    "largura": 1276,
+    "altura": 505,
+    "dpi": 220,
+    "sha256": "8944072b08a6af5caae7326c5fb49977f5067f48f7c72667a8b37e94e094d56a"
+  },
+  {
+    "figura": "fig-lisboa",
+    "largura": 1276,
+    "altura": 836,
+    "dpi": 220,
+    "sha256": "fe9b62e6ed0f444b521be478dbe5f3a371fdbf82be945160459395f47fa20a07"
+  },
+  {
+    "figura": "fig-ortos-dgt",
+    "largura": 1342,
+    "altura": 1947,
+    "dpi": 220,
+    "sha256": "c8df82b50a74369aa4896c8d28e450cde800014bdb15ff10e8919102df08f537"
+  },
+  {
+    "figura": "fig-pares",
+    "largura": 1276,
+    "altura": 583,
+    "dpi": 220,
+    "sha256": "17f64cc6969b2fbb0d693999119f657e15586ec0e4e7d81a9c1a979c7106c2b2"
+  },
+  {
+    "figura": "fig-primeiras-visitas",
+    "largura": 1276,
+    "altura": 1287,
+    "dpi": 220,
+    "sha256": "2c13b27df8a6d77b384d178c7449af53590935e732697f2837d5b7958b36690b"
+  },
+  {
+    "figura": "fig-rede-viaria",
+    "largura": 1364,
+    "altura": 1023,
+    "dpi": 220,
+    "sha256": "ccbb51c0f51c9f40c0fb34b40aa82dd80de7c94079878e4739e15ce2005820ef"
+  },
+  {
+    "figura": "fig-riscos-em-pares",
+    "largura": 1276,
+    "altura": 550,
+    "dpi": 220,
+    "sha256": "4be3b5044dfcae59e7dfdb80865051385e0b6ece512a68a991483422cd04e0f4"
+  },
+  {
+    "figura": "fig-validacao",
+    "largura": 1276,
+    "altura": 539,
+    "dpi": 220,
+    "sha256": "cbff50a5d5042f7429ac9d90660f6a6fb9071c44aee1b1b27f24a8a8dc8eb754"
+  },
+  {
+    "figura": "suplemento-classificacao-condutores",
+    "largura": 1276,
+    "altura": 539,
+    "dpi": 220,
+    "sha256": "184bce04a15d65182d9fe7091843f573909e87ed526eda427eb82885d208cc07"
+  },
+  {
+    "figura": "suplemento-contagens-taxas",
+    "largura": 1276,
+    "altura": 693,
+    "dpi": 220,
+    "sha256": "e25acce782b6aeb9e47c93f40f0b2d03be2a6c95e80f9629ad3cd974365ad5a0"
+  },
+  {
+    "figura": "suplemento-importancia-modelos",
+    "largura": 1276,
+    "altura": 737,
+    "dpi": 220,
+    "sha256": "eb82ea356a6a3edf66a6a939b8ab5ba9d3da19ec8a86ca9640d0fc35733391ca"
+  }
+]
