@@ -1,0 +1,114 @@
+name: Validar e regenerar figuras
+on:
+  push:
+    branches: [Segunda-parte]
+    paths:
+      - '.github/workflows/validar-figuras.yml'
+      - 'codigo/Parte2_PeoesCarros/fluxo_preparacao.*'
+      - 'codigo/Parte2_PeoesCarros/Parte2_PeoesCarros.qmd'
+      - 'codigo/Parte2_PeoesCarros/validar_figuras.py'
+      - 'codigo/Parte2_PeoesCarros/dag_causal.py'
+      - 'codigo/Parte2_PeoesCarros/investigacao.py'
+      - 'codigo/Parte2_PeoesCarros/populacao.py'
+      - 'codigo/Parte2_PeoesCarros/diagnosticos_modelos.py'
+      - 'codigo/Parte2_PeoesCarros/estilo_graficos.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: validar-figuras-segunda-parte
+  cancel-in-progress: true
+jobs:
+  diagramas:
+    runs-on: ubuntu-latest
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install matplotlib==3.10.1 pandas==2.2.3 networkx==3.4.2 pillow
+      - name: Compilar código e verificar diagramas
+        run: |
+          C=codigo/Parte2_PeoesCarros
+          python -m compileall -q "$C"
+          python "$C/fluxo_preparacao.py" --saida "$RUNNER_TEMP/diagramas"
+          python "$C/dag_causal.py" --saida "$RUNNER_TEMP/diagramas"
+          python "$C/validar_figuras.py" --rapido --pasta "$RUNNER_TEMP/diagramas" --saida "$RUNNER_TEMP/diagramas/validacao.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diagramas-validados
+          path: ${{ runner.temp }}/diagramas
+  relatorio:
+    needs: diagramas
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      MPLBACKEND: Agg
+      OMP_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      FIGURAS_300DPI: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar dependências
+        run: |
+          grep -v '^osmium==' codigo/Parte2_PeoesCarros/requirements.txt > /tmp/requirements-pacd.txt
+          pip install -r /tmp/requirements-pacd.txt pillow
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends pandoc libreoffice-writer fonts-liberation poppler-utils
+      - name: Restaurar fontes existentes e conferir SHA-256
+        run: |
+          set -euxo pipefail
+          SOURCE=48dfa22eb579db2487250472046b5cc3cbd86442
+          ANSR="$RUNNER_TEMP/pacd-ansr"
+          mkdir -p "$ANSR"
+          git fetch --no-tags --depth=1 origin "$SOURCE"
+          python - "$ANSR" "$SOURCE" <<'PY'
+          import hashlib, json, subprocess, sys
+          from pathlib import Path
+          pasta = Path(sys.argv[1])
+          manifesto = json.loads(Path("outputs/validacao/integridade/manifesto.json").read_text())
+          esperadas = [r for r in manifesto if r["ficheiro"].endswith(".xlsx")]
+          assert len(esperadas) == 11
+          for r in esperadas:
+              p = pasta / r["ficheiro"]
+              with p.open("wb") as f:
+                  subprocess.run(["git", "show", f"{sys.argv[2]}:codigo/Parte2_PeoesCarros/dados/{p.name}"], stdout=f, check=True)
+              with p.open("rb") as f:
+                  assert hashlib.file_digest(f, "sha256").hexdigest() == r["sha256"], p.name
+          PY
+          echo "PACD_ANSR=$ANSR" >> "$GITHUB_ENV"
+      - name: Regenerar gráficos com os dados originais
+        run: |
+          set -euxo pipefail
+          C=codigo/Parte2_PeoesCarros
+          export PACD_CACHE="$RUNNER_TEMP/dados_preparados.pkl"
+          export PACD_EXPORTACAO="$PWD/outputs/analise"
+          rm -f outputs/graficos/png/*.png
+          python "$C/relatorio.py" "$C/Parte2_PeoesCarros.qmd"
+          python "$C/resultados_csv.py" --resultados outputs --saida "$PACD_EXPORTACAO"
+          python "$C/atlas_graficos.py" outputs/relatorios/Parte2_PeoesCarros.md outputs/graficos/figuras.pdf
+          python "$C/validar_figuras.py" --pasta outputs/graficos/png --saida outputs/graficos/validacao_figuras.json
+      - name: Exportar diagramas do DAG
+        run: |
+          python codigo/Parte2_PeoesCarros/dag_causal.py --saida "$RUNNER_TEMP/dag"
+          python codigo/Parte2_PeoesCarros/fluxo_preparacao.py --saida "$RUNNER_TEMP/fluxo"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: graficos-recalculados-validados
+          path: |
+            outputs/graficos/png/
+            outputs/graficos/figuras.pdf
+            outputs/graficos/validacao_figuras.json
+            ${{ runner.temp }}/dag/*.svg
+            ${{ runner.temp }}/dag/*.png
+            ${{ runner.temp }}/fluxo/*.svg
+          if-no-files-found: error
+      - name: Eliminar fontes privadas
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/pacd-ansr" "$RUNNER_TEMP/dados_preparados.pkl" outputs/cache
