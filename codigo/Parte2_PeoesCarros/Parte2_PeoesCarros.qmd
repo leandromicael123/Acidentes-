@@ -2367,9 +2367,8 @@ Ordenámos também pelo **excesso ajustado**, a diferença entre a estimativa de
 ```{python}
 #| label: q-ortofotos
 #| anexo: nao
-fig, ax = plt.subplots(figsize=(6.1, 7.65), layout="constrained")
-ax.imshow(plt.imread(pasta_cruzamentos / "imagens" / "ortos_contacto.jpg"))
-ax.set_axis_off()
+from figuras_cartograficas import figura_ortos
+fig = figura_ortos(pasta_cruzamentos / "imagens" / "ortos_contacto.jpg")
 figuras.figura(fig, "fig-ortos-dgt", "Primeiros locais a visitar em Lisboa, em imagens de 2015, 2018 e 2023. O círculo indica o ponto aproximado de referência. Fonte: DGT e serviço OrtoSat 2023 do Município de Lisboa.", numero="B5")
 ```
 

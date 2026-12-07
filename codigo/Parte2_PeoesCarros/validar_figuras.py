@@ -39,7 +39,7 @@ def main():
     parser.add_argument("--saida", type=Path, required=True)
     parser.add_argument("--rapido", action="store_true")
     args = parser.parse_args()
-    nomes = {"fig-etapas", "dag_selecao", "dag_pares"} if args.rapido else NOMES
+    nomes = {"fig-etapas", "dag_selecao", "dag_pares", "fig-ortos-dgt"} if args.rapido else NOMES
     linhas = verifica(args.pasta, nomes)
     if not args.rapido:
         # Os CSV de quadros/modelos já publicados não podem mudar numa revisão gráfica.

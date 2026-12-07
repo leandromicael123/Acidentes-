@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/validar-figuras.yml'
       - 'codigo/Parte2_PeoesCarros/fluxo_preparacao.*'
+      - 'codigo/Parte2_PeoesCarros/figuras_cartograficas.py'
+      - 'dados/imagens/ortos_contacto.jpg'
       - 'codigo/Parte2_PeoesCarros/Parte2_PeoesCarros.qmd'
       - 'codigo/Parte2_PeoesCarros/validar_figuras.py'
       - 'codigo/Parte2_PeoesCarros/dag_causal.py'
@@ -35,6 +37,7 @@ jobs:
           python -m compileall -q "$C"
           python "$C/fluxo_preparacao.py" --saida "$RUNNER_TEMP/diagramas"
           python "$C/dag_causal.py" --saida "$RUNNER_TEMP/diagramas"
+          python "$C/figuras_cartograficas.py" --origem dados/imagens/ortos_contacto.jpg --saida "$RUNNER_TEMP/diagramas"
           python "$C/validar_figuras.py" --rapido --pasta "$RUNNER_TEMP/diagramas" --saida "$RUNNER_TEMP/diagramas/validacao.json"
       - uses: actions/upload-artifact@v4
         with:
