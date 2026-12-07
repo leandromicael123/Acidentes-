@@ -2374,6 +2374,12 @@ figuras.figura(fig, "fig-ortos-dgt", "Primeiros locais a visitar em Lisboa, em i
 ```
 
 ```{python}
+#| label: fig-dag-pares
+#| anexo: nao
+figuras.figura(figura_dag(pares=True), "fig-dag-pares", "Seleção dos pares discordantes: as idades dos veículos e a intensidade do embate podem influenciar os dois desfechos; D = 1 quando apenas um é grave ou mortal.", numero="B6")
+```
+
+```{python}
 #| label: q-diagnosticos-agregados
 #| anexo: nao
 q = erros_locais[erros_locais["Graves fora do top 20"].gt(0)].sort_values(["Modelo", "Graves fora do top 20"], ascending=[True, False])

@@ -10,7 +10,7 @@ from PIL import Image, ImageChops
 NOMES = {
     "fig-etapas", "fig-contexto", "fig-concelhos-portugal", "fig-concentracao",
     "fig-primeiras-visitas", "fig-ganhos", "fig-riscos-em-pares", "fig-pares",
-    "fig-dag-selecao", "fig-lisboa", "fig-validacao", "fig-caracterizacao",
+    "fig-dag-selecao", "fig-dag-pares", "fig-lisboa", "fig-validacao", "fig-caracterizacao",
     "fig-area-absoluto", "fig-ortos-dgt", "fig-rede-viaria",
     "suplemento-contagens-taxas", "suplemento-importancia-modelos",
     "suplemento-classificacao-condutores",

@@ -1,8 +1,5 @@
 name: Recalcular relatório após correção de integridade
 on:
-  push:
-    branches: [Segunda-parte]
-    paths: ['.github/workflows/regenerar-relatorio-integridade.yml']
   workflow_dispatch:
 concurrency:
   group: recalcular-relatorio-segunda-parte
@@ -45,11 +42,11 @@ jobs:
           pasta = Path(sys.argv[1])
           manifesto = json.loads(Path("outputs/validacao/integridade/manifesto.json").read_text())
           esperadas = [r for r in manifesto if r["ficheiro"].endswith(".xlsx")]
-          assert len(esperadas) == 11
+          assert len(esperadas) == 12
           for r in esperadas:
               with (pasta / r["ficheiro"]).open("rb") as f:
                   assert hashlib.file_digest(f, "sha256").hexdigest() == r["sha256"], r["ficheiro"]
-          print("11 fontes verificadas por SHA-256.")
+          print("12 fontes verificadas por SHA-256.")
           PY
           echo "PACD_ANSR=$ANSR" >> "$GITHUB_ENV"
       - name: Testar implementação Firth

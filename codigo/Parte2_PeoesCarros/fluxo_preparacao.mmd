@@ -8,8 +8,9 @@ flowchart TB
     E --> F["Contagens e atributos da envolvente"]
     E --> G["Agrupamento e validação dos locais"]
     F --> H["Modelos de contagem; Bayes empírico; HGB; avaliação temporal"]
-    G --> I["Listas prioritárias; contagens e taxas"]
-    J["INE e JRC/Eurostat: residentes"] -.-> I
+    G --> I["Listas prioritárias; recorrência e gravidade"]
+    F --> T["Taxas por residentes"]
+    J["INE e JRC/Eurostat: residentes"] -.-> T
   end
   subgraph P2["Pergunta 2: idade dos automóveis"]
     direction TB

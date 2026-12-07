@@ -74,7 +74,7 @@ jobs:
           pasta = Path(sys.argv[1])
           manifesto = json.loads(Path("outputs/validacao/integridade/manifesto.json").read_text())
           esperadas = [r for r in manifesto if r["ficheiro"].endswith(".xlsx")]
-          assert len(esperadas) == 11
+          assert len(esperadas) == 12, len(esperadas)
           for r in esperadas:
               p = pasta / r["ficheiro"]
               with p.open("wb") as f:
