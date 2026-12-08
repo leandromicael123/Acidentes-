@@ -20,7 +20,7 @@ jobs:
       - name: Instalar LaTeX e ferramentas de validação
         run: |
           apt-get update -qq
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git ca-certificates texlive-latex-extra texlive-lang-european texlive-fonts-recommended lmodern poppler-utils python3
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git ca-certificates texlive-latex-extra texlive-lang-european texlive-lang-portuguese texlive-fonts-recommended lmodern poppler-utils python3
       - uses: actions/checkout@v4
       - name: Compilar PDF
         working-directory: relatorio/latex
@@ -29,7 +29,7 @@ jobs:
           pdflatex -interaction=nonstopmode -halt-on-error -output-directory=.. relatorio.tex
           pdflatex -interaction=nonstopmode -halt-on-error -output-directory=.. relatorio.tex
           test "$(pdfinfo ../relatorio.pdf | awk '/^Pages:/ {print $2}')" = 15
-          ! grep -F 'Overfull \\hbox' ../relatorio.log
+          if grep -F 'Overfull \hbox' ../relatorio.log; then exit 1; fi
       - name: Conferir versão final validada
         run: |
           python3 - <<'PY'
