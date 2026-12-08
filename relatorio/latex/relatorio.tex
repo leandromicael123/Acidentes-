@@ -98,7 +98,8 @@ Cada linha da folha dos acidentes é um acidente com vítimas, identificado pela
 
 Cada linha da folha dos peões corresponde a um peão envolvido num acidente. Há 5.734 registos em 2019 e 5.113 em 2023. Como o ficheiro de peões de 2023 não inclui o distrito nem o concelho, os peões de Leiria foram identificados através da ligação às ocorrências na folha dos acidentes pela coluna Id. Acidente. O mesmo procedimento foi aplicado aos dois anos. Em 2019, a seleção direta pelo distrito e a ligação pelo identificador coincidem (214 peões).
 
-Qualidade dos dados. Nas variáveis analisadas não há valores em falta nos acidentes de Leiria, e o dia da semana registado coincide sempre com o da data. Comparámos os totais dos ficheiros com os do relatório anual da ANSR de 2024 (ANSR, 2026, Quadros III.1 e III.14). Em 2019 os totais de Leiria são iguais. Em 2023 são iguais os acidentes e os feridos ligeiros, mas o ficheiro tem 35 mortos e 154 feridos graves e o relatório tem 38 e 151; a soma é a mesma, 189. No Continente, o ficheiro de 2023 tem menos 55 mortos, mais 50 feridos graves e mais 5 feridos ligeiros do que o relatório, com o mesmo total de vítimas. Segundo o manual do BEAV, o número de mortos a 30 dias só se torna definitivo no prazo de seis meses após o acidente (ANSR, s.d., p. 6). Uma explicação possível é que o ficheiro de 2023 tenha sido extraído antes da consolidação definitiva dos dados. Por essa razão, interpretámos com cautela os números de mortos e feridos graves de 2023 apresentados separadamente. Demos maior destaque ao número de acidentes graves: uma simples reclassificação de ferido grave para morto no mesmo acidente não altera esta classificação. A igualdade da soma das vítimas graves não demonstra, contudo, que todos os acidentes conservaram a sua classificação.
+{\color{subblue}\bfseries Qualidade dos dados}\par\nopagebreak
+Nas variáveis analisadas não há valores em falta nos acidentes de Leiria, e o dia da semana registado coincide sempre com o da data. Comparámos os totais dos ficheiros com os do relatório anual da ANSR de 2024 (ANSR, 2026, Quadros III.1 e III.14). Em 2019 os totais de Leiria são iguais. Em 2023 são iguais os acidentes e os feridos ligeiros, mas o ficheiro tem 35 mortos e 154 feridos graves e o relatório tem 38 e 151; a soma é a mesma, 189. No Continente, o ficheiro de 2023 tem menos 55 mortos, mais 50 feridos graves e mais 5 feridos ligeiros do que o relatório, com o mesmo total de vítimas. Segundo o manual do BEAV, o número de mortos a 30 dias só se torna definitivo no prazo de seis meses após o acidente (ANSR, s.d., p. 6). Uma explicação possível é que o ficheiro de 2023 tenha sido extraído antes da consolidação definitiva dos dados. Por essa razão, interpretámos com cautela os números de mortos e feridos graves de 2023 apresentados separadamente. Demos maior destaque ao número de acidentes graves: uma simples reclassificação de ferido grave para morto no mesmo acidente não altera esta classificação. A igualdade da soma das vítimas graves não demonstra, contudo, que todos os acidentes conservaram a sua classificação.
 
 \Needspace{4\baselineskip}\subsection{Definição dos indicadores}
 
@@ -218,7 +219,7 @@ A sexta-feira foi o «pior dia» em quatro meses e as 18 h a «pior hora» em se
 
 \Needspace{8\baselineskip}\section{Comparação entre 2019 e 2023}
 
-Comparamos os dois anos pelos totais (Quadro 4) e por indicadores em percentagem, que permitem comparar Leiria com o Continente (Quadro 5). Para avaliar se as diferenças observadas são estatisticamente significativas, aplicámos o teste do qui-quadrado, considerando um nível de significância de 5\%, e medimos a força da associação com o V de Cramér, uma medida de associação que varia de 0 (sem associação) a 1 (Quadro 6). Os testes foram calculados com o SciPy (Virtanen et al., 2020).
+Comparamos os dois anos pelos totais e por indicadores em percentagem, que permitem comparar Leiria com o Continente. Para avaliar se as diferenças observadas são estatisticamente significativas, aplicámos o teste do qui-quadrado, considerando um nível de significância de 5\%, e medimos a força da associação com o V de Cramér, uma medida de associação que varia de 0 (ausência de associação) a 1 (associação perfeita). Os testes foram calculados com o SciPy (Virtanen et al., 2020).
 
 \Needspace{4\baselineskip}\subsection{Totais e gravidade}
 
@@ -247,7 +248,7 @@ Acidentes em curva com peões (curva e peoes\textgreater{}0) & 22 & 21 & \textmi
 
 \nota{Com os totais oficiais de 2023 (38 mortos e 151 feridos graves; secção 2.1), a variação dos mortos é de \textminus{}15,6\% e a dos feridos graves de +22,8\%.}
 
-O número de acidentes quase não mudou de 2019 para 2023: desceu 1,1\%, de 1.822 para 1.802, e os feridos ligeiros desceram 0,7\% (Quadro 4). A principal diferença observada foi a proporção de acidentes graves. Os acidentes graves passaram de 143 para 170, e o seu peso no total de 7,8\% para 9,4\% (Quadro 5).
+
 
 \par\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Indicadores de Leiria e do Continente em 2019 e em 2023}
@@ -266,6 +267,28 @@ Peões mortos ou feridos graves (\% dos peões) & 13,6 & 13,0 & 9,5 & 8,6 \\
 \endgroup\end{minipage}\par
 
 \nota{Valores calculados com os ficheiros. Com os mortos oficiais de 2023 (secção 2.1), os mortos por 100 acidentes são 2,1 em Leiria e 1,8 no Continente.}
+
+\par\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Associação entre o ano (2019 ou 2023) e a distribuição dos acidentes do distrito de Leiria: V de Cramér e valor-p do teste do qui-quadrado}
+\centering\begingroup\fontsize{10}{12}\selectfont\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\linewidth}{@{}Y R{3cm} R{3cm}@{}}
+\qrule\rowcolor{headfill}
+\qh{Distribuição dos acidentes} & \qh{V de Cramér} & \qh{Valor-p} \\
+\qrule
+Mês (12 meses) & 0,067 & 0,136 \\
+Dia da semana (7 dias) & 0,038 & 0,502 \\
+Hora do dia (24 horas) & 0,077 & 0,547 \\
+Condições de aderência (4 classes) & 0,084 & \textless{}0,001 \\
+Acidente em curva (sim ou não) & 0,014 & 0,401 \\
+Acidente grave (sim ou não) & 0,027 & 0,101 \\
+Acidente com peões (sim ou não) & 0,025 & 0,128 \\
+\qrule
+\end{tabularx}
+\endgroup\end{minipage}\par
+
+\nota{Condições de aderência em 4 classes: «Seco e limpo», «Molhado», «Húmido» e as outras cinco opções do BEAV juntas, por terem poucos acidentes. Com duas classes (sim ou não), o teste leva a correção de continuidade de Yates.}
+
+O número de acidentes quase não mudou de 2019 para 2023: desceu 1,1\%, de 1.822 para 1.802, e os feridos ligeiros desceram 0,7\% (Quadro 4). A principal diferença observada foi a proporção de acidentes graves. Os acidentes graves passaram de 143 para 170, e o seu peso no total de 7,8\% para 9,4\% (Quadro 5).
 
 A interpretação desta diferença exige três ressalvas. A diferença não é estatisticamente significativa (valor-p de 0,101; Quadro 6), o que não demonstra que a proporção se manteve constante. A comparação separada dos mortos e dos feridos graves exige cautela devido à discrepância entre fontes em 2023 (secção 2.1 e nota do Quadro 4). O total conjunto aumentou de 168 para 189. Além disso, 2019 apresentou a menor percentagem de acidentes graves entre os 12 anos analisados (Figura C1, Anexo C). Nos outros 11 anos, os valores situaram-se entre 8,3\% e 10,8\%. A percentagem de 2023 encontra-se dentro desse intervalo. A diferença relativamente a 2019 não constitui, por si só, evidência de um agravamento da sinistralidade.
 
@@ -299,43 +322,21 @@ A Figura 1 mostra os acidentes e os acidentes graves de cada mês. Julho, agosto
 
 O Quadro 6 testa se estas distribuições mudaram de um ano para o outro. A associação com o ano é sempre fraca (V de Cramér entre 0,014 e 0,084), e nem os meses, nem os dias da semana, nem as horas têm diferenças estatisticamente significativas. A diferença entre as horas de maior frequência observadas nos dois anos não constitui, por si só, evidência de uma alteração da distribuição horária dos acidentes.
 
-\par\noindent\begin{minipage}{\linewidth}
-\captionof{table}{Associação entre o ano (2019 ou 2023) e a distribuição dos acidentes do distrito de Leiria: V de Cramér e valor-p do teste do qui-quadrado}
-\centering\begingroup\fontsize{10}{12}\selectfont\renewcommand{\arraystretch}{1.16}
-\begin{tabularx}{\linewidth}{@{}Y R{3cm} R{3cm}@{}}
-\qrule\rowcolor{headfill}
-\qh{Distribuição dos acidentes} & \qh{V de Cramér} & \qh{Valor-p} \\
-\qrule
-Mês (12 meses) & 0,067 & 0,136 \\
-Dia da semana (7 dias) & 0,038 & 0,502 \\
-Hora do dia (24 horas) & 0,077 & 0,547 \\
-Condições de aderência (4 classes) & 0,084 & \textless{}0,001 \\
-Acidente em curva (sim ou não) & 0,014 & 0,401 \\
-Acidente grave (sim ou não) & 0,027 & 0,101 \\
-Acidente com peões (sim ou não) & 0,025 & 0,128 \\
-\qrule
-\end{tabularx}
-\endgroup\end{minipage}\par
 
-\nota{Condições de aderência em 4 classes: «Seco e limpo», «Molhado», «Húmido» e as outras cinco opções do BEAV juntas, por terem poucos acidentes. Com duas classes (sim ou não), o teste leva a correção de continuidade de Yates.}
 
 Entre as distribuições comparadas no Quadro 6, apenas as condições de aderência apresentaram uma diferença estatisticamente significativa, ao nível nominal de 5\%, sem ajuste dos valores-p para comparações múltiplas. Os acidentes com piso «Molhado» desceram de 17,1\% para 12,5\%, mas os de piso «Húmido» subiram de 5,5\% para 8,7\%, e os de piso «Seco e limpo» ficaram quase na mesma (75,1\% e 76,5\%). Juntando «Molhado» e «Húmido», a diferença entre os dois anos deixa de ser significativa (22,6\% e 21,3\%; valor-p de 0,594). No Continente o «Molhado» também desceu, de 17,0\% para 12,4\%, mas o «Húmido» quase não mudou (5,4\% e 5,5\%). O manual do BEAV lista estas opções sem dizer como se distingue «Húmido» de «Molhado» (ANSR, s.d., p. 25). Os dados não permitem determinar se esta diferença resulta das condições meteorológicas ou de diferenças nos critérios de preenchimento do boletim.
 
-\clearpage\section{Conclusões}
+\Needspace{5\baselineskip}\section{Conclusões}
 
-\begin{enumerate}[leftmargin=*,itemsep=4pt,topsep=2pt]
+Em Leiria houve praticamente o mesmo número de acidentes com vítimas nos dois anos, cerca de 1.800. A percentagem de acidentes graves aumentou de 7,8\% para 9,4\%, mas a diferença não foi estatisticamente significativa. Além disso, 2019 apresentou a menor percentagem entre os 12 anos analisados, pelo que esta comparação isolada não permite concluir que houve um agravamento da sinistralidade.
 
-\item Em Leiria houve praticamente o mesmo número de acidentes com vítimas nos dois anos, cerca de 1.800. A percentagem de acidentes graves aumentou de 7,8\% para 9,4\%, mas a diferença não foi estatisticamente significativa. Além disso, 2019 apresentou a menor percentagem entre os 12 anos analisados, pelo que esta comparação isolada não permite concluir que houve um agravamento da sinistralidade.
+Nos dois anos, a percentagem de acidentes com pelo menos um morto ou ferido grave foi superior em Leiria à do Continente. Em 2023, a diferença relativamente ao resto do Continente foi estatisticamente significativa.
 
-\item Nos dois anos, a percentagem de acidentes com pelo menos um morto ou ferido grave foi superior em Leiria à do Continente. Em 2023, a diferença relativamente ao resto do Continente foi estatisticamente significativa.
+Não foram identificadas diferenças estatisticamente significativas na distribuição dos acidentes por mês, dia da semana ou hora do dia entre 2019 e 2023. Nos dois anos houve mais acidentes de julho a setembro e ao fim da tarde, com um pico menor às 8 h. As colunas «pior dia» e «pior hora» são insuficientes para comparar as distribuições dos dois anos, porque em 13 das 48 células o valor foi escolhido por desempate.
 
-\item Não foram identificadas diferenças estatisticamente significativas na distribuição dos acidentes por mês, dia da semana ou hora do dia entre 2019 e 2023. Nos dois anos houve mais acidentes de julho a setembro e ao fim da tarde, com um pico menor às 8 h. As colunas «pior dia» e «pior hora» são insuficientes para comparar as distribuições dos dois anos, porque em 13 das 48 células o valor foi escolhido por desempate.
+Entre as distribuições comparadas no Quadro 6, apenas as condições de aderência apresentaram uma diferença estatisticamente significativa ao nível nominal de 5\% (sem ajuste para comparações múltiplas): diminuiu a proporção de acidentes registados com piso molhado e aumentou a proporção com piso húmido. Os dados não permitem determinar se a diferença resulta das condições meteorológicas ou dos critérios de registo.
 
-\item Entre as distribuições comparadas no Quadro 6, apenas as condições de aderência apresentaram uma diferença estatisticamente significativa ao nível nominal de 5\% (sem ajuste para comparações múltiplas): diminuiu a proporção de acidentes registados com piso molhado e aumentou a proporção com piso húmido. Os dados não permitem determinar se a diferença resulta das condições meteorológicas ou dos critérios de registo.
-
-\item Em Leiria há proporcionalmente menos acidentes com peões do que no Continente, mas os peões envolvidos ficaram mais vezes mortos ou feridos graves nos dois anos, embora com poucos casos. A Parte 2 do projeto continua este tema e estuda onde se concentram os atropelamentos.
-
-\end{enumerate}
+Em Leiria há proporcionalmente menos acidentes com peões do que no Continente, mas os peões envolvidos ficaram mais vezes mortos ou feridos graves nos dois anos, embora com poucos casos. A Parte 2 do projeto continua este tema e estuda onde se concentram os atropelamentos.
 
 \clearpage\phantomsection\section*{Referências bibliográficas}\addcontentsline{toc}{section}{Referências bibliográficas}
 

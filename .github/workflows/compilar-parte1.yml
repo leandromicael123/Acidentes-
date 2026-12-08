@@ -1,0 +1,54 @@
+name: Compilar relatório da Parte 1
+on:
+  push:
+    branches: [Primeira-parte]
+    paths:
+      - 'relatorio/latex/**'
+      - '.github/workflows/compilar-parte1.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: relatorio-primeira-parte
+  cancel-in-progress: false
+jobs:
+  compilar:
+    if: github.ref == 'refs/heads/Primeira-parte'
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - name: Instalar LaTeX e ferramentas de validação
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git ca-certificates texlive-latex-extra texlive-lang-european texlive-fonts-recommended lmodern poppler-utils python3
+      - uses: actions/checkout@v4
+      - name: Compilar PDF
+        working-directory: relatorio/latex
+        run: |
+          set -eu
+          pdflatex -interaction=nonstopmode -halt-on-error -output-directory=.. relatorio.tex
+          pdflatex -interaction=nonstopmode -halt-on-error -output-directory=.. relatorio.tex
+          test "$(pdfinfo ../relatorio.pdf | awk '/^Pages:/ {print $2}')" = 15
+          ! grep -F 'Overfull \\hbox' ../relatorio.log
+      - name: Conferir versão final validada
+        run: |
+          python3 - <<'PY'
+          import hashlib, subprocess
+          from pathlib import Path
+          tex=Path("relatorio/latex/relatorio.tex").read_bytes()
+          sha=hashlib.sha1(b"blob "+str(len(tex)).encode()+b"\x00"+tex).hexdigest()
+          if sha=="597a4195944098a48d8baddaa8deff35c21cd080":
+              texto=subprocess.check_output(["pdftotext","-layout","relatorio/relatorio.pdf","-"],text=True)
+              assert hashlib.sha256(" ".join(texto.split()).encode()).hexdigest()=="d73717c6b0a2592aee4dfa990db736d4836e3ce91344e0b480e7437001ca9716", "O conteúdo ou a paginação difere do PDF de referência"
+          PY
+      - name: Publicar apenas o PDF
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f relatorio/relatorio.pdf
+          if ! git diff --cached --quiet; then
+            git commit -m "Atualiza PDF final da Parte 1"
+            git push origin HEAD:refs/heads/Primeira-parte
+          fi
