@@ -2,14 +2,15 @@ flowchart TB
   subgraph P1["Pergunta 1: passadeiras"]
     direction TB
     A["ANSR: acidentes e peões"] --> B["Consolidação; coordenadas; PT-TM06"]
-    C["OSM e CAOP"] --> D["Filtrar e agrupar nós até 5 m; concelho"]
+    C["OSM e CAOP"] --> D["Filtrar e agrupar pontos até 5 m; concelho"]
     B --> E["Concordância por concelho; associação até 20 m"]
     D --> E
     E --> F["Contagens e atributos da envolvente"]
     E --> G["Agrupamento e validação dos locais"]
     F --> H["Modelos de contagem; Bayes empírico; HGB; avaliação temporal"]
-    G --> I["Listas prioritárias; recorrência e gravidade"]
-    F --> T["Taxas por residentes"]
+    G --> I["Listas de inspeção; por método ou por recorrência e gravidade"]
+    H --> I
+    F --> T["Taxas por residentes; indicadores territoriais"]
     J["INE e JRC/Eurostat: residentes"] -.-> T
   end
   subgraph P2["Pergunta 2: idade dos automóveis"]
@@ -17,9 +18,10 @@ flowchart TB
     K["ANSR: acidentes, condutores e peões"] --> L["Consolidar; ligar ID; validar matrículas e lesões"]
     L --> M["Pares na mesma colisão"]
     L --> N["Peões atropelados por um só ligeiro"]
-    M --> O["Logística condicional Firth; riscos emparelhados"]
+    M --> O["Logística condicional Firth; razões de chances condicionais"]
     N --> P["Logística de gravidade dos peões"]
     O --> Q["Sensibilidade e validação"]
     P --> Q
-    R["Eurostat: parque"] -.-> S["Comparação descritiva"]
+    R["Eurostat: parque"] -.-> S["Comparar frota com a ANSR"]
+    S -.-> U["Contextualizar idade da frota"]
   end
