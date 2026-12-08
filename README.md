@@ -2,43 +2,18 @@
 
 Projeto Aplicado em Ciência de Dados, ISCTE-IUL, 2026/27 — Grupo 20.
 
-Análise dos acidentes com vítimas em Leiria em 2019 e 2023, com os 13 indicadores mensais do enunciado, comparação com o Continente e contextualização histórica. O relatório tem oito páginas de corpo principal.
+## Estrutura
 
-## 1. Estrutura
+- `relatorio/relatorio.pdf`: relatório final (8 páginas de corpo principal, 16 no total).
+- `relatorio/latex/relatorio.tex`: fonte LaTeX.
+- `codigo/parte1_leiria.ipynb`: preparação, análise, testes de robustez, gráficos, exportação e validação.
+- `codigo/requirements.txt`: dependências.
+- `dados/`: colocar aqui os 12 Excel originais, de acesso reservado; não incluídos no ZIP de submissão.
+- `resultados/`: quadros Excel, CSV agregados, figuras vetoriais, tabelas LaTeX e registos de validação.
 
-```text
-Acidentes-/
-├── codigo/
-│   ├── parte1_leiria.ipynb
-│   └── requirements.txt
-├── dados/
-│   └── README.md
-├── relatorio/
-│   ├── relatorio.pdf
-│   └── latex/
-│       └── relatorio.tex
-├── resultados/
-│   ├── Parte1_Leiria_2019_2023_quadros.xlsx
-│   ├── *.csv
-│   ├── figuras/
-│   ├── tabelas/
-│   └── validacao/
-├── .gitignore
-└── README.md
-```
+## Dados
 
-## 2. Obter e colocar os dados
-
-Os dados originais da ANSR foram disponibilizados pela equipa docente no âmbito da UC. Obter os ficheiros através do [Moodle do ISCTE](https://moodle.iscte-iul.pt/) ou solicitá-los à equipa docente por via institucional. Não existe neste repositório uma ligação pública de descarga autorizada.
-
-Clonar o branch (ou extrair o ZIP de submissão mantendo a estrutura):
-
-```bash
-git clone --branch Primeira-parte --single-branch https://github.com/leandromicael123/Acidentes-.git
-cd Acidentes-
-```
-
-Se os dados estiverem num ZIP, extrair os 12 Excel originais e copiá-los diretamente para `dados/`, ao lado do README. Não colocar a pasta de origem inteira dentro de `dados/`, não copiar o ZIP e não alterar os nomes, as folhas ou o conteúdo dos Excel.
+Obter os dados originais da ANSR através da UC no [Moodle do ISCTE](https://moodle.iscte-iul.pt/) ou solicitá-los à equipa docente. Extrair o arquivo recebido, se necessário, e copiar os 12 Excel diretamente para `dados/`, sem renomear, sem modificar folhas, sem criar subpastas e sem colocar o ZIP original nessa pasta.
 
 ```text
 dados/
@@ -57,80 +32,53 @@ dados/
 └── acidentes-2024.xlsx
 ```
 
-Dimensão total dos ficheiros originais utilizados: 216 251 675 bytes (216,25 MB; aproximadamente 206,23 MiB). Não existem ficheiros de 2020–2022 neste conjunto. Os anos 2019 e 2023 são usados na análise principal; os restantes são necessários para reproduzir o Anexo C.
-
-Conferir a lista e a integridade SHA-256 com o manifesto em [`resultados/validacao/sha256_dados.csv`](resultados/validacao/sha256_dados.csv). O notebook calcula os hashes antes e depois de executar para verificar que os dados não foram modificados; a comparação com o manifesto de referência deve ser feita antes da execução.
-
-Em Windows PowerShell, na raiz do projeto:
+Total: 216 251 675 bytes (216,25 MB). Não há ficheiros de 2020–2022 neste conjunto. 2019 e 2023 suportam a análise principal, os restantes anos a série histórica. Conferir os ficheiros com o manifesto `resultados/validacao/sha256_dados.csv` antes de executar. Em PowerShell, na raiz:
 
 ```powershell
 $manifesto = Import-Csv .\resultados\validacao\sha256_dados.csv
 foreach ($r in $manifesto) {
     $p = Join-Path .\dados $r.ficheiro
     if (!(Test-Path -LiteralPath $p -PathType Leaf)) { throw "Falta: $p" }
-    $hash = (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash
-    if ($hash -ne $r.sha256) { throw "SHA-256 diferente: $p" }
+    if ((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne $r.sha256) { throw "SHA-256 diferente: $p" }
 }
-Write-Host '12 ficheiros ANSR conferidos.'
 ```
 
-Se existir uma divergência, confirmar com o docente a versão dos dados. Não substituir silenciosamente o manifesto nem os resultados.
+## Reprodução
 
-## 3. Executar o notebook
+1. Extrair o ZIP mantendo a estrutura e colocar os dados como indicado. Usar Python 3.13.5 (versão de execução validada).
+2. A partir da raiz, criar um ambiente e instalar as dependências. Em Windows PowerShell:
 
-É necessário Python (versão registada no notebook: 3.13.5). As dependências estão listadas em `codigo/requirements.txt`; não estão fixadas por versão. A partir da raiz:
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -r codigo/requirements.txt
+   .\.venv\Scripts\python.exe -m jupyter notebook codigo/parte1_leiria.ipynb
+   ```
 
-```bash
-python -m venv .venv
-```
+   Em Linux/macOS, substituir `.\.venv\Scripts\python.exe` por `.venv/bin/python`.
+3. Executar **Restart Kernel and Run All Cells**. Guardar previamente uma cópia dos resultados de referência e conferir os hashes dos dados; para testar a reprodução, pode remover a pasta `resultados/`. O notebook gera os diretórios e os resultados diretamente dos dados originais e verifica que os 12 XLSX não foram modificados.
+4. Para recompilar o relatório, instalar uma distribuição LaTeX com `pdflatex`, Latin Modern e suporte `babel` para português (em Debian: `texlive-lang-portuguese`, `texlive-latex-extra`, `texlive-fonts-recommended` e `lmodern`). Após a geração dos resultados, a partir da raiz:
 
-Ativar o ambiente em Windows PowerShell:
+   ```bash
+   cd relatorio/latex
+   pdflatex -interaction=nonstopmode -halt-on-error -output-directory=.. relatorio.tex
+   pdflatex -interaction=nonstopmode -halt-on-error -output-directory=.. relatorio.tex
+   ```
 
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
+   O PDF fica em `relatorio/relatorio.pdf`. As quatro figuras e as sete tabelas LaTeX dos anexos B–E são geradas pelo notebook; o texto e os quadros principais estão definidos no LaTeX.
 
-Em Linux/macOS, usar `source .venv/bin/activate`. Se o PowerShell bloquear a ativação, pode usar diretamente `.\.venv\Scripts\python.exe` em vez de `python`, sem alterar a política de execução.
+## Resultados novos e robustez
 
-```bash
-python -m pip install -r codigo/requirements.txt
-python -m jupyter notebook codigo/parte1_leiria.ipynb
-```
+- `holm_distribuicoes.csv`: sete testes entre anos, ajuste de Holm.
+- `holm_regionais.csv`: oito testes regionais, ajuste de Holm e sensibilidade com variância agrupada por acidente para a gravidade dos peões.
+- `intervalos_diferencas.csv`: 11 diferenças de proporções em pontos percentuais, com IC95 individuais (Newcombe-Wilson para acidentes; Wald agrupado por acidente para peões).
+- `gravidade_localizacao_or.csv`: quatro razões de chances (OR), diferenças de proporções e respetivos IC95, estratificados por ano e localização.
+- `interacao_localizacao.csv`: dois testes de Wald da razão de OR dentro/fora das localidades, ajustados por Holm.
+- `Parte1_Leiria_2019_2023_quadros.xlsx`: os resultados anteriores e cinco novas folhas de robustez.
 
-No Jupyter, selecionar o kernel do ambiente instalado e executar **Restart Kernel and Run All Cells**. O notebook pode ser aberto a partir da raiz ou da pasta `codigo/` e procura a raiz que contém `dados/` e `codigo/`. Não necessita de editar caminhos absolutos.
+Os testes de Holm usam famílias distintas de sete testes temporais, oito regionais e dois testes de interação. Os IC95 são individuais, não simultâneos. A sensibilidade agrupada por acidente usa uma variante da família regional com oito valores-p. Os resultados pressupõem independência entre acidentes; não se modelou dependência espacial ou temporal residual. Não sustentam interpretações causais nem demonstram uma alteração da interação entre anos.
 
-O notebook gera os diretórios de resultados quando não existem. Para testar a reprodução, guardar uma cópia dos resultados de referência, verificar os dados com o manifesto e só depois remover a pasta `resultados/`. Não apagar `dados/` durante a execução.
+Os valores oficiais da ANSR permanecem os transcritos no código original. A verificação das 65 células de referência foi confrontada com o enunciado de 28 de outubro de 2026. A comparação independente em `resultados/validacao/comparacao_versao_anterior.txt` documenta uma auditoria anterior, não é uma dependência e não é recriada pelo notebook.
 
-## 4. Resultados e validação
+## Entrega
 
-- `quadro_mensal_2019.csv` e `quadro_mensal_2023.csv`: 13 indicadores por mês, 312 células no total.
-- `testes_distribuicoes.csv` e `testes_regionais.csv`: sete comparações entre anos e oito comparações regionais.
-- `historico_ansr.csv`, `gravidade_categorias.csv`, `gravidade_concelhos.csv`, `indicadores_regionais.csv`, `peoes_mensal.csv`, `correlacoes_mensais.csv`, `totais_ansr.csv` e `totais_leiria.csv`: análises complementares.
-- `Parte1_Leiria_2019_2023_quadros.xlsx`: resultados consolidados.
-- `figuras/`: quatro gráficos vetoriais em PDF.
-- `tabelas/`: três tabelas LaTeX dos anexos B, C e D.
-- `validacao/`: hashes dos dados, registo de execução e identificação de empates; `comparacao_versao_anterior.txt` documenta uma comparação independente anterior e não é uma dependência nem é recriada pelo notebook.
-
-O código gera gráficos e quadros a partir dos dados originais, sem importar gráficos ou resultados previamente calculados. A validação verifica as 65 células de referência do enunciado, a coerência das contagens, os 12 anos históricos e a integridade dos Excel.
-
-Os valores-p apresentados usam o nível nominal de 5%, sem ajuste para comparações múltiplas. A ausência de significância não demonstra igualdade. Os valores oficiais publicados pela ANSR são os transcritos no código original; as diferenças relativamente aos ficheiros de 2023 são discutidas na secção 2.1 do relatório.
-
-## 5. Compilar o relatório
-
-Instalar uma distribuição LaTeX com `pdflatex`, Latin Modern e suporte `babel` para português (em Debian: `texlive-lang-portuguese`, `texlive-latex-extra`, `texlive-fonts-recommended` e `lmodern`). Após a geração dos resultados, a partir da raiz:
-
-```bash
-cd relatorio/latex
-pdflatex -interaction=nonstopmode -halt-on-error -output-directory=.. relatorio.tex
-pdflatex -interaction=nonstopmode -halt-on-error -output-directory=.. relatorio.tex
-```
-
-O PDF fica em `relatorio/relatorio.pdf`. As figuras e os anexos B, C e D são lidos de `resultados/`; o texto e os quadros principais estão definidos no LaTeX. Confirmar o índice, as 15 páginas totais (oito de corpo principal) e a consistência com os resultados do notebook. O workflow de compilação também verifica a paginação antes de publicar o PDF.
-
-## 6. Entrega e proteção dos dados
-
-De acordo com o enunciado, entregar o relatório PDF e o código num ficheiro ZIP através do Moodle, no grupo correspondente. Não incluir os 12 Excel originais da ANSR, nem cópias, caches ou ficheiros temporários contendo microdados. Como são os dados propostos pela equipa docente, a sua obtenção é feita pelo canal institucional, não por uma ligação pública.
-
-O `.gitignore` exclui `dados/` (exceto o README) e ficheiros temporários de execução. Não utilizar `git add -f` para forçar a inclusão dos dados. Os dados devem ser utilizados exclusivamente no âmbito da UC e totalmente eliminados no final do semestre, nos termos do enunciado. Evitar a disponibilização pública do trabalho a outros grupos durante a avaliação.
-
-Antes de submeter, conferir que o PDF corresponde à versão final, que o notebook foi executado sem erros e que o ZIP não contém microdados.
+Entregar o relatório e o código num ZIP através do Moodle. Não incluir os 12 Excel originais, caches ou ficheiros que contenham microdados. Utilizar os dados exclusivamente no âmbito da UC e eliminá-los no final do semestre. Não forçar a inclusão no GitHub com `git add -f`. Os dados originais não são distribuídos neste pacote.

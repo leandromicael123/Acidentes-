@@ -1,0 +1,12 @@
+Comparação,Indicador,Diferença (p.p.),IC95 inferior,IC95 superior,Método
+2023 − 2019,Acidentes graves,1.5854441521860705,-0.24649990119267953,3.4249003487226393,Newcombe-Wilson
+Leiria − resto (2019),Acidentes graves,1.125184188347614,-0.05456513631770885,2.476218828176097,Newcombe-Wilson
+Leiria − resto (2023),Acidentes graves,2.165784282720823,0.8695951572211054,3.6289575265386222,Newcombe-Wilson
+2023 − 2019,Acidentes em curva,-1.298654623293305,-4.197072995603461,1.603766444156958,Newcombe-Wilson
+Leiria − resto (2019),Acidentes em curva,-0.484078176399777,-2.5547062560996547,1.675628306103484,Newcombe-Wilson
+Leiria − resto (2023),Acidentes em curva,-2.060601502169507,-4.1111299046359155,0.08523502045838863,Newcombe-Wilson
+2023 − 2019,Acidentes com peões,-1.5966525789737216,-3.5842158934512773,0.3895818554213188,Newcombe-Wilson
+Leiria − resto (2019),Acidentes com peões,-4.362204696858751,-5.780481446282169,-2.787971354645844,Newcombe-Wilson
+Leiria − resto (2023),Acidentes com peões,-4.029751500034863,-5.355162105471878,-2.5404751007158497,Newcombe-Wilson
+Leiria − resto (2019),Peões mortos ou feridos graves,4.239807666260327,-0.3757039298422311,8.855319262362885,Wald agrupado por acidente
+Leiria − resto (2023),Peões mortos ou feridos graves,4.566374959485113,-0.37160169094819295,9.504351609918418,Wald agrupado por acidente
