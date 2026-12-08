@@ -1,0 +1,29 @@
+categoria,acidentes,graves,percentagem,variavel,ano,regiao
+Dentro das localidades,1417,99,6.986591390261115,Localizações,2019,Leiria
+Fora das localidades,405,44,10.864197530864198,Localizações,2019,Leiria
+Curva,510,43,8.431372549019608,Traçado 1,2019,Leiria
+Recta,1312,100,7.621951219512195,Traçado 1,2019,Leiria
+Dentro das localidades,27898,1543,5.530862427414151,Localizações,2019,Continente
+Fora das localidades,7806,878,11.247758134768127,Localizações,2019,Continente
+Curva,10158,764,7.521165583776334,Traçado 1,2019,Continente
+NÃO DEFINIDO,28,0,0.0,Traçado 1,2019,Continente
+Recta,25518,1657,6.49345559996865,Traçado 1,2019,Continente
+Dentro das localidades,26481,1444,5.452966277708546,Localizações,2019,Resto do Continente
+Fora das localidades,7401,834,11.268747466558573,Localizações,2019,Resto do Continente
+Curva,9648,721,7.473051409618574,Traçado 1,2019,Resto do Continente
+NÃO DEFINIDO,28,0,0.0,Traçado 1,2019,Resto do Continente
+Recta,24206,1557,6.432289514996282,Traçado 1,2019,Resto do Continente
+Dentro das localidades,1442,132,9.153952843273231,Localizações,2023,Leiria
+Fora das localidades,360,38,10.555555555555555,Localizações,2023,Leiria
+Curva,481,42,8.731808731808732,Traçado 1,2023,Leiria
+Recta,1321,128,9.689629068887207,Traçado 1,2023,Leiria
+Dentro das localidades,27644,1713,6.196643032846187,Localizações,2023,Continente
+Fora das localidades,7330,868,11.84174624829468,Localizações,2023,Continente
+Curva,10019,753,7.515720131749676,Traçado 1,2023,Continente
+NÃO DEFINIDO,21,0,0.0,Traçado 1,2023,Continente
+Recta,24934,1828,7.331354776610251,Traçado 1,2023,Continente
+Dentro das localidades,26202,1581,6.033890542706664,Localizações,2023,Resto do Continente
+Fora das localidades,6970,830,11.908177905308465,Localizações,2023,Resto do Continente
+Curva,9538,711,7.4543929544977985,Traçado 1,2023,Resto do Continente
+NÃO DEFINIDO,21,0,0.0,Traçado 1,2023,Resto do Continente
+Recta,23613,1700,7.199424046076314,Traçado 1,2023,Resto do Continente

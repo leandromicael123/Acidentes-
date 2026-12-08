@@ -1,0 +1,519 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=19mm,top=19mm,bottom=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[portuguese]{babel}
+\usepackage{microtype}
+\usepackage{graphicx,tabularx,array,booktabs,caption,titlesec,needspace,ragged2e,enumitem,fancyhdr}
+\usepackage[table]{xcolor}
+\usepackage[hidelinks,plainpages=false,pdfpagelabels]{hyperref}
+\usepackage{xurl}
+\definecolor{navy}{HTML}{17365D}
+\definecolor{subblue}{HTML}{365F91}
+\definecolor{ink}{HTML}{262626}
+\definecolor{headfill}{HTML}{EAF0F6}
+\definecolor{groupfill}{HTML}{DCE6F0}
+\definecolor{totalfill}{HTML}{F2F5F8}
+\definecolor{stripefill}{HTML}{F7F9FB}
+\definecolor{rulegray}{HTML}{D9E1E8}
+\color{ink}
+\titleformat{\section}{\Large\bfseries\color{navy}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\large\bfseries\color{subblue}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.2ex plus .3ex}{0.7ex}
+\titlespacing*{\subsection}{0pt}{1.15ex plus .3ex}{0.6ex}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.19}
+\addto\captionsportuguese{\renewcommand{\tablename}{Quadro}}
+\captionsetup{font=small,labelfont=bf,labelsep=period,hypcap=false,justification=raggedright,singlelinecheck=false,skip=5pt}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\RaggedLeft\arraybackslash}p{#1}}
+\newcolumntype{T}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcommand{\qh}[1]{\textcolor{navy}{\textbf{#1}}}
+\newcommand{\qhead}[1]{\qh{\shortstack[c]{#1}}}
+\newcommand{\qgroup}[2]{\multicolumn{#1}{c}{\cellcolor{groupfill}\qh{#2}}}
+\newcommand{\nota}[1]{{\fontsize{9}{11}\selectfont #1\par}}
+\newcommand{\qrule}{\arrayrulecolor{rulegray}\hline}
+\setlength{\headheight}{13pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[L]{\footnotesize Projeto Aplicado em Ciência de Dados | Parte 1}
+\fancyfoot[R]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.3pt}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\raggedbottom
+\begin{document}
+\pagenumbering{roman}\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{1.4cm}
+{\large\color{subblue} ISCTE-IUL\par}
+{\large Licenciatura em Ciência de Dados\par}
+\vspace{2.1cm}
+{\Huge\bfseries\color{navy} Acidentes rodoviários\par no distrito de Leiria\par}
+\vspace{0.3cm}
+{\LARGE\color{subblue} 2019 e 2023\par}
+\vspace{0.6cm}
+{\color{rulegray}\rule{\textwidth}{1pt}}\par
+\vspace{0.5cm}
+{\large Projeto Aplicado em Ciência de Dados\par 2026/27 | Projeto, Parte 1\par}
+\vfill
+{\large\bfseries Grupo 20\par}
+\vspace{0.2cm}
+125293 -- Leandro Bernardo\\
+130667 -- Tiago Oeber da Fonseca\\
+43905 -- Paula Relvas\\
+130668 -- Pedro Gonçalves\\
+130584 -- Inês Alves Poeira\par
+\vspace{1.2cm}
+Dezembro de 2026
+\end{titlepage}
+\thispagestyle{empty}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}\hypersetup{pageanchor=true}
+
+
+\Needspace{4\baselineskip}\section{Introdução}
+
+A sinistralidade rodoviária no distrito de Leiria é analisada através dos acidentes com vítimas registados em 2019 e 2023. A comparação considera o número de acidentes, a sua gravidade, a distribuição temporal e as condições em que ocorreram, com particular atenção aos acidentes que envolveram peões. A comparação com o Continente permite contextualizar os indicadores do distrito.
+
+Os dados provêm dos ficheiros da Autoridade Nacional de Segurança Rodoviária (ANSR) e correspondem aos acidentes com vítimas registados pela GNR e pela PSP no Boletim Estatístico de Acidentes de Viação (BEAV; ANSR, s.d., p. 5).
+
+Leiria é um distrito do litoral centro, com 16 concelhos, atravessado por autoestradas e itinerários complementares como a A1, a A8, a A17, o IC2 e o IC8. Nos dois anos foi o sétimo dos 18 distritos do Continente com mais acidentes com vítimas: cerca de 1.800 por ano, 5\% do total do Continente.
+
+\Needspace{4\baselineskip}\section{Dados e metodologia}
+
+\Needspace{4\baselineskip}\subsection{Dados}
+
+Foram analisados os ficheiros acidentes-2019.xlsx e acidentes-2023.xlsx, utilizando duas folhas de cada ficheiro: «30 Dias \_ Acidentes» e «30 Dias\_Peões» em 2019, «30dias\_acV» e «30dias\_peao» em 2023. Os ficheiros foram importados e tratados em Python com a biblioteca pandas (McKinney, 2010). Em 2019, o cabeçalho está na primeira linha; em 2023, a primeira linha e a primeira coluna estão vazias. Os nomes das três colunas de vítimas de 2023 foram uniformizados, retirando o sufixo « SUM».
+
+Para contextualizar os resultados, consultámos também os ficheiros de 2010 a 2018 e de 2024. A percentagem anual de acidentes graves corresponde ao número de acidentes com pelo menos um morto ou ferido grave dividido pelo total de acidentes com vítimas do ano. Os anos adicionais foram utilizados apenas na análise histórica, não nos indicadores mensais de 2019 e 2023. A série histórica segue a mesma regra de classificação e foi recalculada nos ficheiros originais (Anexo C).
+
+Cada linha da folha dos acidentes é um acidente com vítimas, identificado pela coluna Id. Acidente, que não tem valores repetidos. O ficheiro de 2019 tem 35.704 acidentes, todos no Continente, dos quais 1.822 no distrito de Leiria. O de 2023 tem 36.595: 1.621 nas ilhas dos Açores e da Madeira, que não entram nas comparações com o Continente, e 34.974 no Continente, dos quais 1.802 em Leiria.
+
+Cada linha da folha dos peões corresponde a um peão envolvido num acidente. Há 5.734 registos em 2019 e 5.113 em 2023. Como o ficheiro de peões de 2023 não inclui o distrito nem o concelho, os peões de Leiria foram identificados através da ligação às ocorrências na folha dos acidentes pela coluna Id. Acidente. O mesmo procedimento foi aplicado aos dois anos. Em 2019, a seleção direta pelo distrito e a ligação pelo identificador coincidem (214 peões).
+
+{\color{subblue}\bfseries Qualidade dos dados}\par\nopagebreak
+Nas variáveis analisadas não há valores em falta nos acidentes de Leiria, e o dia da semana registado coincide sempre com o da data. Comparámos os totais dos ficheiros com os do relatório anual da ANSR de 2024 (ANSR, 2026, Quadros III.1 e III.14). Em 2019 os totais de Leiria são iguais. Em 2023 são iguais os acidentes e os feridos ligeiros, mas o ficheiro tem 35 mortos e 154 feridos graves e o relatório tem 38 e 151; a soma é a mesma, 189. No Continente, o ficheiro de 2023 tem menos 55 mortos, mais 50 feridos graves e mais 5 feridos ligeiros do que o relatório, com o mesmo total de vítimas. Segundo o manual do BEAV, o número de mortos a 30 dias só se torna definitivo no prazo de seis meses após o acidente (ANSR, s.d., p. 6). Uma explicação possível é que o ficheiro de 2023 tenha sido extraído antes da consolidação definitiva dos dados. Por essa razão, interpretámos com cautela os números de mortos e feridos graves de 2023 apresentados separadamente. Demos maior destaque ao número de acidentes graves: uma simples reclassificação de ferido grave para morto no mesmo acidente não altera esta classificação. A igualdade da soma das vítimas graves não demonstra, contudo, que todos os acidentes conservaram a sua classificação.
+
+\Needspace{4\baselineskip}\subsection{Definição dos indicadores}
+
+O Quadro 1 apresenta os indicadores utilizados na análise, as respetivas definições e os critérios de cálculo.
+
+\par\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Indicadores mensais: definição e critérios de cálculo}
+\centering\begingroup\fontsize{10}{12}\selectfont\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}p{2.55cm}YY@{}}
+\qrule\rowcolor{headfill}
+\qh{Coluna} & \qh{Definição} & \qh{Critério de cálculo} \\
+\qrule
+month & corresponde a cada um dos meses do ano & mês da coluna Datahora \\
+acidentes & número de acidentes ocorridos durante o mês & número de linhas da folha dos acidentes \\
+mortos & número de mortos ocorridos durante o mês & soma de Num. Mortos a 30 dias \\
+feridos graves & número de feridos graves ocorridos durante o mês & soma de Num. Feridos graves a 30 dias \\
+feridos ligeiros & número de feridos ligeiros & soma de Num. Feridos ligeiros a 30 dias \\
+\qrule
+pior dia & dia da semana com maior número de acidentes ocorridos nesse mês & valor mais frequente de Dia da Semana \\
+pior hora & hora do dia com maior número de acidentes ocorridos nesse mês & hora mais frequente de Datahora \\
+condicoes & situação mais comum verificada nas condições de aderência do piso & valor mais frequente de Cond Aderência \\
+acidentes em curva & número de acidentes que ocorreram em curvas & acidentes com Traçado 1 igual a «Curva» \\
+acidentes graves & número de acidentes que envolveram feridos graves ou mortos & acidentes com algum morto ou ferido grave a 30 dias \\
+\qrule
+peoes & número de peões envolvidos & linhas da folha dos peões ligadas aos acidentes do mês \\
+peoes\textgreater{}0 & número de acidentes envolvendo pelo menos um peão & acidentes com alguma linha na folha dos peões \\
+curva e peoes\textgreater{}0 & número de acidentes em curvas, que envolveram pelo menos um peão & acidentes em curva com alguma linha na folha dos peões \\
+\qrule
+\end{tabularx}
+\endgroup\end{minipage}\par
+
+O mês e a hora foram extraídos da coluna Datahora, porque as colunas Mês e Hora não têm o mesmo formato nos dois anos (o mês, por exemplo, surge como data em 2019 e como texto em 2023). A coluna Traçado 1 descreve o traçado da via em planta, que no BEAV tem duas opções, reta e curva (ANSR, s.d., p. 22). As colunas Traçado 2 a Traçado 4 descrevem o perfil da via, a berma e o local do acidente na via, e não entram na contagem.
+
+Nos meses em que duas ou mais categorias apresentaram a mesma frequência máxima, foi aplicado um critério de desempate uniforme: selecionou-se a hora mais tardia ou o último dia da semana, considerando a sequência de segunda-feira a domingo. O critério para as horas coincide com os valores de referência de 2019 (secção 2.3); para os dias da semana, foi adotado por coerência, uma vez que não há empates nos meses de referência. Nas condições de aderência não houve empates.
+
+\Needspace{4\baselineskip}\subsection{Validação dos indicadores}
+
+Os resultados foram confrontados com os valores de referência disponibilizados para cinco meses de 2019: janeiro, fevereiro, março, novembro e dezembro (Equipa docente de PACD, 2026). As 65 células coincidem, abrangendo os 13 indicadores mensais.
+
+Em fevereiro e novembro, as horas com frequência máxima estavam empatadas (17 h e 19 h; 17 h e 18 h, respetivamente). A seleção da hora mais tardia reproduz os valores de referência. O procedimento foi aplicado sem alterações aos dados de 2023.
+
+\clearpage\section{Resultados de 2019 e 2023}
+
+
+
+\Needspace{4\baselineskip}\subsection{Sinistralidade em 2019}
+
+\par\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Distrito de Leiria, 2019: tabela mensal}
+\centering\begingroup\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.44}
+\begin{tabular}{@{}C{1.08cm}R{.94cm}R{1.21cm}R{1.23cm}R{1.23cm}C{.84cm}R{.91cm}T{2.12cm}R{1.05cm}R{1.14cm}R{.91cm}R{1.41cm}R{1.43cm}@{}}
+\qrule\rowcolor{headfill}
+\qhead{month} & \qhead{Acid.} & \qhead{Mortos} & \qhead{Feridos\\graves} & \qhead{Feridos\\ligeiros} & \qhead{Pior\\dia} & \qhead{Pior\\hora} & \qhead{condicoes} & \qhead{Acid.\\curva} & \qhead{Acid.\\graves} & \qhead{peoes} & \qhead{peoes\\\textgreater{}0} & \qhead{Curva e\\peoes\textgreater{}0} \\
+\qrule
+1 & 157 & 5 & 12 & 180 & Qui & 8 & Seco e limpo & 41 & 15 & 24 & 24 & 3 \\
+2 & 127 & 6 & 8 & 154 & Seg & 19* & Seco e limpo & 31 & 8 & 14 & 14 & 0 \\
+3 & 139 & 1 & 10 & 164 & Sex & 17 & Seco e limpo & 38 & 9 & 17 & 16 & 1 \\
+4 & 111 & 5 & 11 & 134 & Sex* & 18* & Seco e limpo & 42 & 11 & 12 & 11 & 2 \\
+5 & 155 & 2 & 6 & 178 & Qui & 17 & Seco e limpo & 38 & 8 & 16 & 16 & 2 \\
+6 & 122 & 7 & 8 & 133 & Sáb & 17* & Seco e limpo & 36 & 15 & 13 & 13 & 1 \\
+7 & 179 & 2 & 9 & 207 & Qui & 17* & Seco e limpo & 48 & 11 & 19 & 18 & 1 \\
+8 & 179 & 2 & 13 & 210 & Sáb & 17* & Seco e limpo & 59 & 14 & 22 & 19 & 1 \\
+9 & 176 & 4 & 13 & 202 & Seg & 18* & Seco e limpo & 55 & 14 & 23 & 20 & 2 \\
+10 & 184 & 3 & 12 & 221 & Qui & 17 & Seco e limpo & 51 & 12 & 17 & 16 & 5 \\
+11 & 156 & 2 & 9 & 188 & Sex & 18* & Molhado & 38 & 9 & 23 & 22 & 2 \\
+12 & 137 & 6 & 12 & 161 & Sáb & 18 & Seco e limpo & 33 & 17 & 14 & 14 & 2 \\
+\qrule
+\end{tabular}
+\endgroup\end{minipage}\par
+
+\nota{Acid. = acidentes; Acid. curva = acidentes em curva; Curva e peoes\textgreater{}0 = acidentes em curva com pelo menos um peão. Dias: Seg, Ter, Qua, Qui, Sex, Sáb e Dom. * Valor escolhido por desempate. Empates: fevereiro (17 h e 19 h); abril (quinta-feira e sexta-feira; 15 h, 17 h e 18 h); junho (15 h e 17 h); julho (13 h e 17 h); agosto (16 h e 17 h); setembro (16 h e 18 h); novembro (17 h e 18 h).}
+
+Em 2019, registaram-se 1.822 acidentes com vítimas no distrito de Leiria, em média 152 por mês, dos quais 143 foram classificados como graves (7,8\%). Estes acidentes resultaram em 45 mortos, 123 feridos graves e 2.132 feridos ligeiros (Quadro 2).
+
+Abril registou o menor número de acidentes (111), enquanto outubro apresentou o máximo anual (184). Entre julho e outubro, todos os meses ultrapassaram os 175 acidentes, concentrando os quatro valores mensais mais elevados do ano.
+
+A distribuição mensal dos acidentes graves não coincidiu com a dos acidentes totais. Dezembro registou o maior número de acidentes graves (17), apesar de apresentar apenas 137 acidentes com vítimas.
+
+Os acidentes em curva foram 510 (28,0\% do total). Registaram-se 214 peões envolvidos em 203 acidentes, dos quais 22 ocorreram em curva. O número de peões envolvidos variou entre 12 em abril e 24 em janeiro. A condição de aderência mais frequente foi «Seco e limpo» em 11 dos 12 meses; novembro foi a exceção, com «Molhado».
+
+A quinta-feira foi o «pior dia» em quatro meses e as 17 h a «pior hora» em seis. Contudo, houve empates na hora em sete meses e no dia em um. Estes indicadores, isoladamente, não caracterizam adequadamente a distribuição anual dos acidentes, pelo que a secção 4.2 analisa as distribuições completas.
+
+\clearpage\subsection{Sinistralidade em 2023}
+
+\par\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Distrito de Leiria, 2023: tabela mensal}
+\centering\begingroup\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.44}
+\begin{tabular}{@{}C{1.08cm}R{.94cm}R{1.21cm}R{1.23cm}R{1.23cm}C{.84cm}R{.91cm}T{2.12cm}R{1.05cm}R{1.14cm}R{.91cm}R{1.41cm}R{1.43cm}@{}}
+\qrule\rowcolor{headfill}
+\qhead{month} & \qhead{Acid.} & \qhead{Mortos} & \qhead{Feridos\\graves} & \qhead{Feridos\\ligeiros} & \qhead{Pior\\dia} & \qhead{Pior\\hora} & \qhead{condicoes} & \qhead{Acid.\\curva} & \qhead{Acid.\\graves} & \qhead{peoes} & \qhead{peoes\\\textgreater{}0} & \qhead{Curva e\\peoes\textgreater{}0} \\
+\qrule
+1 & 135 & 3 & 5 & 164 & Seg & 17* & Seco e limpo & 27 & 7 & 17 & 17 & 2 \\
+2 & 115 & 4 & 12 & 126 & Sex & 18 & Seco e limpo & 31 & 14 & 16 & 14 & 3 \\
+3 & 127 & 1 & 8 & 147 & Sex & 18 & Seco e limpo & 41 & 9 & 7 & 6 & 0 \\
+4 & 126 & 5 & 16 & 141 & Sáb & 17 & Seco e limpo & 30 & 17 & 15 & 13 & 1 \\
+5 & 152 & 6 & 12 & 178 & Qua & 18 & Seco e limpo & 40 & 15 & 16 & 16 & 0 \\
+6 & 148 & 1 & 15 & 158 & Sex & 18* & Seco e limpo & 59 & 16 & 4 & 4 & 2 \\
+7 & 171 & 4 & 15 & 199 & Sáb & 19 & Seco e limpo & 36 & 18 & 19 & 17 & 3 \\
+8 & 186 & 0 & 21 & 250 & Seg & 18 & Seco e limpo & 47 & 20 & 11 & 11 & 2 \\
+9 & 191 & 4 & 12 & 236 & Sáb* & 18 & Seco e limpo & 50 & 14 & 25 & 22 & 0 \\
+10 & 135 & 4 & 6 & 165 & Ter & 19 & Seco e limpo & 42 & 9 & 11 & 11 & 1 \\
+11 & 158 & 2 & 16 & 172 & Qua & 16* & Seco e limpo & 40 & 16 & 24 & 23 & 2 \\
+12 & 158 & 1 & 16 & 181 & Sex* & 18 & Seco e limpo & 38 & 15 & 19 & 18 & 5 \\
+\qrule
+\end{tabular}
+\endgroup\end{minipage}\par
+
+\nota{Acid. = acidentes; Acid. curva = acidentes em curva; Curva e peoes\textgreater{}0 = acidentes em curva com pelo menos um peão. Dias: Seg, Ter, Qua, Qui, Sex, Sáb e Dom. * Valor escolhido por desempate. Empates: janeiro (8 h e 17 h); junho (15 h e 18 h); setembro (segunda-feira e sábado); novembro (8 h e 16 h); dezembro (quinta-feira e sexta-feira).}
+
+Em 2023, registaram-se 1.802 acidentes com vítimas, em média 150 por mês, dos quais 170 foram graves (9,4\%). O ficheiro regista 35 mortos, 154 feridos graves e 2.117 feridos ligeiros (Quadro 3; ver secção 2.1).
+
+Julho, agosto e setembro apresentaram os valores mensais mais elevados, com o máximo em setembro (191 acidentes). Fevereiro registou o mínimo anual (115). O maior número de acidentes graves ocorreu em agosto (20), e não no mês com mais acidentes.
+
+Dos acidentes registados, 481 ocorreram em curva (26,7\%). A condição de aderência mais frequente foi «Seco e limpo» em todos os meses. Registaram-se 184 peões envolvidos em 172 acidentes, dos quais 21 ocorreram em curva. Setembro teve mais peões envolvidos (25) e junho menos (4).
+
+A sexta-feira foi o «pior dia» em quatro meses e as 18 h a «pior hora» em sete. Houve empates na hora em três meses e no dia em dois, pelo que a análise comparativa recorre às distribuições completas.
+
+\Needspace{8\baselineskip}\section{Comparação entre 2019 e 2023}
+
+Comparamos os dois anos pelos totais e por indicadores em percentagem, que permitem comparar Leiria com o Continente. Para avaliar se as diferenças observadas são estatisticamente significativas, aplicámos o teste do qui-quadrado, considerando um nível de significância de 5\%, e medimos a força da associação com o V de Cramér, uma medida de associação que varia de 0 (ausência de associação) a 1 (associação perfeita). Os testes foram calculados com o SciPy (Virtanen et al., 2020). A robustez foi avaliada por ajuste de Holm, intervalos de confiança individuais de 95\% (IC95) e interação entre região e localização (Anexo E).
+
+\Needspace{4\baselineskip}\subsection{Totais e gravidade}
+
+\par\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Distrito de Leiria: totais de 2019 e de 2023 e variação}
+\centering\begingroup\fontsize{10}{12}\selectfont\renewcommand{\arraystretch}{1.13}
+\begin{tabularx}{\linewidth}{@{}Y R{2.1cm} R{2.1cm} R{2.5cm}@{}}
+\qrule\rowcolor{headfill}
+\qh{Indicador} & \qh{2019} & \qh{2023} & \qh{Variação (\%)} \\
+\qrule
+\textbf{Acidentes com vítimas} & \textbf{1.822} & \textbf{1.802} & \textbf{\textminus{}1,1} \\
+\qrule
+Mortos & 45 & 35 & \textminus{}22,2 \\
+Feridos graves & 123 & 154 & +25,2 \\
+Mortos e feridos graves & 168 & 189 & +12,5 \\
+Feridos ligeiros & 2.132 & 2.117 & \textminus{}0,7 \\
+\textbf{Acidentes graves} & \textbf{143} & \textbf{170} & \textbf{+18,9} \\
+Acidentes em curva & 510 & 481 & \textminus{}5,7 \\
+\qrule
+Peões envolvidos (peoes) & 214 & 184 & \textminus{}14,0 \\
+\textbf{Acidentes com peões (peoes\textgreater{}0)} & \textbf{203} & \textbf{172} & \textbf{\textminus{}15,3} \\
+Acidentes em curva com peões (curva e peoes\textgreater{}0) & 22 & 21 & \textminus{}4,5 \\
+\qrule
+\end{tabularx}
+\endgroup\end{minipage}\par
+
+\nota{Com os totais oficiais de 2023 (38 mortos e 151 feridos graves; secção 2.1), a variação dos mortos é de \textminus{}15,6\% e a dos feridos graves de +22,8\%.}
+
+
+
+\par\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Indicadores de Leiria e do Continente em 2019 e em 2023}
+\centering\begingroup\fontsize{10}{12}\selectfont\renewcommand{\arraystretch}{1.17}
+\begin{tabularx}{\linewidth}{@{}Y R{1.75cm} R{1.75cm}@{\hspace{12pt}} R{1.75cm} R{1.75cm}@{}}
+\qrule\rowcolor{groupfill} & \qgroup{2}{Leiria} & \qgroup{2}{Continente} \\
+\rowcolor{headfill}\qh{Indicador} & \qh{2019} & \qh{2023} & \qh{2019} & \qh{2023} \\
+\qrule
+Acidentes graves (\% dos acidentes) & 7,8 & 9,4 & 6,8 & 7,4 \\
+Mortos por 100 acidentes & 2,5 & 1,9 & 1,8 & 1,6 \\
+Acidentes em curva (\% dos acidentes) & 28,0 & 26,7 & 28,5 & 28,6 \\
+Acidentes com peões (\% dos acidentes) & 11,1 & 9,5 & 15,3 & 13,4 \\
+Peões mortos ou feridos graves (\% dos peões) & 13,6 & 13,0 & 9,5 & 8,6 \\
+\qrule
+\end{tabularx}
+\endgroup\end{minipage}\par
+
+\nota{Valores calculados com os ficheiros. Com os mortos oficiais de 2023 (secção 2.1), os mortos por 100 acidentes são 2,1 em Leiria e 1,8 no Continente.}
+
+\par\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Associação entre o ano (2019 ou 2023) e a distribuição dos acidentes do distrito de Leiria: V de Cramér e valor-p do teste do qui-quadrado}
+\centering\begingroup\fontsize{10}{12}\selectfont\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\linewidth}{@{}Y R{2.25cm} R{2.0cm} R{2.25cm}@{}}
+\qrule\rowcolor{headfill}
+\qh{Distribuição dos acidentes} & \qh{V de Cramér} & \qh{Valor-p} & \qh{Holm} \\
+\qrule
+Mês (12 meses) & 0,067 & 0,136 & 0,638 \\
+Dia da semana (7 dias) & 0,038 & 0,502 & 1,000 \\
+Hora do dia (24 horas) & 0,077 & 0,547 & 1,000 \\
+Condições de aderência (4 classes) & 0,084 & \textless{}0,001 & \textless{}0,001 \\
+Acidente em curva (sim ou não) & 0,014 & 0,401 & 1,000 \\
+Acidente grave (sim ou não) & 0,027 & 0,101 & 0,606 \\
+Acidente com peões (sim ou não) & 0,025 & 0,128 & 0,638 \\
+\qrule
+\end{tabularx}
+\endgroup\end{minipage}\par
+
+\nota{Condições de aderência em 4 classes: «Seco e limpo», «Molhado», «Húmido» e as outras cinco opções do BEAV juntas, por terem poucos acidentes. Com duas classes, aplicou-se a correção de Yates. Holm: ajuste dos sete valores-p.}
+
+O número de acidentes quase não mudou de 2019 para 2023: desceu 1,1\%, de 1.822 para 1.802, e os feridos ligeiros desceram 0,7\% (Quadro 4). A principal diferença observada foi a proporção de acidentes graves. Os acidentes graves passaram de 143 para 170, e o seu peso no total de 7,8\% para 9,4\% (Quadro 5).
+
+A diferença de 1,59 pontos percentuais (IC95: [\textminus{}0,25; 3,42]) não é estatisticamente significativa (Quadro 6). A comparação separada de mortos e feridos graves exige cautela devido à discrepância entre fontes em 2023 (secção 2.1); o total conjunto subiu de 168 para 189. Além disso, 2019 apresentou a menor percentagem de acidentes graves dos 12 anos analisados (Figura C1). Nos outros anos, as percentagens variaram entre 8,3\% e 10,8\%. A comparação isolada com 2019 não demonstra um agravamento da sinistralidade.
+
+\clearpage
+Nos dois anos, a percentagem de acidentes graves de Leiria ficou acima da do Continente (Quadro 5). A diferença face ao resto do Continente (sem Leiria) em 2023 foi de 2,17 pontos percentuais (IC95: [0,87; 3,63]; valor-p ajustado de 0,0044); em 2019 não foi significativa (Anexo E). Em todos os anos analisados, a percentagem em Leiria foi superior à do Continente, embora a diferença tenha variado (Figura C1). O número de mortos por 100 acidentes também foi superior nos dois anos. O Quadro D1 apresenta a distribuição por concelho.
+
+Dentro das localidades, a percentagem de acidentes graves foi superior em Leiria à do Continente; fora, foi inferior (Quadro B1). Face ao resto do Continente, a razão de chances (OR) de gravidade em 2023 foi de 1,57 dentro e 0,87 fora das localidades. A interação entre região e localização foi significativa em 2023 (valor-p de Holm: 0,0066), mas não em 2019 (Anexo E). Esta associação não estabelece causalidade.
+
+A proporção de acidentes em curva é semelhante em Leiria e no Continente, um pouco acima de um quarto. A diferença relativamente ao resto do Continente não é estatisticamente significativa em nenhum dos anos (valores-p de 0,675 e 0,063).
+
+Os acidentes com peões pesam menos em Leiria (11,1\% e 9,5\%, contra 15,3\% e 13,4\% no Continente). A diferença face ao resto do Continente é significativa nos dois anos após Holm. Os peões envolvidos desceram de 214 para 184, mas a descida da proporção de acidentes com peões não foi significativa (Quadro 6). A proporção de peões mortos ou feridos graves foi superior em Leiria (13,6\% e 13,0\%, contra 9,5\% e 8,6\%). Porém, as diferenças regionais não são significativas após Holm (0,2128 em ambos os anos), nem em testes que consideram o agrupamento dos peões por acidente (Anexo E).
+
+Entre os acidentes com peões, 22 em 203 (10,8\%) ocorreram em curva em 2019 e 21 em 172 (12,2\%) em 2023, abaixo dos 28,0\% e 26,7\% de acidentes em curva no conjunto dos acidentes. O número de acidentes com peões diminuiu de 203 para 172, mas a sua proporção em curva foi ligeiramente superior em 2023. As maiores frequências mensais foram janeiro de 2019 (24) e novembro de 2023 (23); a menor foi junho de 2023 (4). A distribuição mensal dos acidentes com peões não permite identificar um padrão sazonal consistente nos dois anos analisados. O traçado também não permite inferir localização urbana (Quadro A1 e Figura A1, Anexo A).
+
+\Needspace{4\baselineskip}\subsection{Meses, dias da semana, horas e estado do piso}
+
+A Figura 1 mostra os acidentes e os acidentes graves de cada mês. Julho, agosto e setembro estão entre os meses com mais acidentes nos dois anos (secção 3). A maior diferença mensal em número absoluto entre os dois anos está em outubro, com 184 acidentes em 2019 e 135 em 2023, mas no conjunto a distribuição dos acidentes pelos meses não é significativamente diferente (Quadro 6).
+
+\par\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.96\linewidth]{../../resultados/figuras/figura1_mensal.pdf}
+\captionof{figure}{Acidentes com vítimas e acidentes graves por mês no distrito de Leiria, 2019 e 2023}
+\end{minipage}\par
+
+\begin{samepage}Os acidentes graves de cada mês nem sempre acompanham o número de acidentes. Em 2019 quase não há relação entre as duas colunas (coeficiente de correlação de Pearson de 0,10): dezembro teve o máximo de acidentes graves, 17, com menos acidentes do que a média mensal. Em 2023 a relação é mais forte (0,53): agosto teve o máximo de acidentes graves, 20, e foi o segundo mês com mais acidentes. Com apenas 12 meses, nenhuma das duas correlações é estatisticamente significativa (valores-p de 0,764 e 0,079).\par\end{samepage}
+
+\begin{samepage}A Figura 2 mostra como os acidentes de cada ano se repartem pelos dias da semana e pelas horas. Os dias da semana são parecidos entre si: todos têm entre 12,9\% e 16,1\% dos acidentes. O dia com mais acidentes foi o sábado em 2019 e a sexta-feira em 2023, e o domingo foi o dia com menos nos dois anos. Ao longo do dia há dois picos, um às 8 h e outro maior ao fim da tarde, às 17 h em 2019 e às 18 h em 2023.\par\end{samepage}
+
+\par\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.96\linewidth]{../../resultados/figuras/figura2_dia_hora.pdf}
+\captionof{figure}{Distribuição dos acidentes com vítimas de cada ano pelos dias da semana e pelas horas do dia (\% dos acidentes do ano), distrito de Leiria, 2019 e 2023}
+\end{minipage}\par
+
+O Quadro 6 testa se estas distribuições mudaram de um ano para o outro. A associação com o ano é sempre fraca (V de Cramér entre 0,014 e 0,084), e nem os meses, nem os dias da semana, nem as horas têm diferenças estatisticamente significativas. A diferença entre as horas de maior frequência observadas nos dois anos não constitui, por si só, evidência de uma alteração da distribuição horária dos acidentes.
+
+
+
+Entre as distribuições comparadas no Quadro 6, apenas as condições de aderência apresentaram uma diferença estatisticamente significativa, mesmo após o ajuste de Holm (valor-p de 0,000081). Os acidentes com piso «Molhado» desceram de 17,1\% para 12,5\%, mas os de piso «Húmido» subiram de 5,5\% para 8,7\%, e os de piso «Seco e limpo» ficaram quase na mesma (75,1\% e 76,5\%). Juntando «Molhado» e «Húmido», a diferença entre os dois anos deixa de ser significativa (22,6\% e 21,3\%; valor-p de 0,594). No Continente o «Molhado» também desceu, de 17,0\% para 12,4\%, mas o «Húmido» quase não mudou (5,4\% e 5,5\%). O manual do BEAV lista estas opções sem dizer como se distingue «Húmido» de «Molhado» (ANSR, s.d., p. 25). Os dados não permitem determinar se esta diferença resulta das condições meteorológicas ou de diferenças nos critérios de preenchimento do boletim.
+
+\Needspace{5\baselineskip}\section{Conclusões}
+
+Em Leiria houve praticamente o mesmo número de acidentes com vítimas nos dois anos, cerca de 1.800. A percentagem de acidentes graves aumentou de 7,8\% para 9,4\%, mas a diferença não foi estatisticamente significativa. Além disso, 2019 apresentou a menor percentagem entre os 12 anos analisados, pelo que esta comparação isolada não permite concluir que houve um agravamento da sinistralidade.
+
+Nos dois anos, a percentagem de acidentes com pelo menos um morto ou ferido grave foi superior em Leiria à do Continente. Em 2023, a diferença face ao resto do Continente manteve-se significativa após Holm; a associação com a gravidade foi mais forte dentro das localidades.
+
+Não foram identificadas diferenças estatisticamente significativas na distribuição dos acidentes por mês, dia da semana ou hora do dia entre 2019 e 2023. Nos dois anos houve mais acidentes de julho a setembro e ao fim da tarde, com um pico menor às 8 h. As colunas «pior dia» e «pior hora» são insuficientes para comparar as distribuições dos dois anos, porque em 13 das 48 células o valor foi escolhido por desempate.
+
+Entre as distribuições comparadas no Quadro 6, apenas as condições de aderência apresentaram uma diferença estatisticamente significativa após o ajuste de Holm: diminuiu a proporção de acidentes registados com piso molhado e aumentou a proporção com piso húmido. Os dados não permitem determinar se a diferença resulta das condições meteorológicas ou dos critérios de registo.
+
+Em Leiria há proporcionalmente menos acidentes com peões do que no Continente, e a proporção de peões mortos ou feridos graves foi superior nos dois anos. Esta última diferença regional não é significativa após Holm. A Parte 2 do projeto continua este tema e estuda onde se concentram os atropelamentos.
+
+\clearpage\phantomsection\section*{Referências bibliográficas}\addcontentsline{toc}{section}{Referências bibliográficas}
+
+\begingroup\small\setlength{\parindent}{0pt}\setlength{\parskip}{9pt}
+
+ANSR, Autoridade Nacional de Segurança Rodoviária (2026). Relatório anual de sinistralidade a 30 dias, fiscalização e contraordenações rodoviárias 2024. ANSR. \url{https://observatorioansr.pt/wp-content/uploads/2026/04/Relatorio-Anual-de-Sinistralidade-a-30-dias-fiscalizacao-e-contraordenacoes-rodoviarias-2024.pdf}\par
+
+ANSR, Autoridade Nacional de Segurança Rodoviária (s.d.). Manual de preenchimento: Boletim Estatístico de Acidentes de Viação. ANSR. Documento disponibilizado na UC.\par
+
+Equipa docente de PACD (2026). Enunciado do projeto, versão 1.0 de 28 de outubro de 2026. ISCTE-IUL (Moodle).\par
+
+Holm, S. (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics, 6(2), 65--70.\par
+
+McKinney, W. (2010). Data structures for statistical computing in Python. Em Proceedings of the 9th Python in Science Conference (pp. 56-61). \url{https://doi.org/10.25080/Majora-92bf1922-00a}\par
+
+Newcombe, R. G. (1998). Interval estimation for the difference between independent proportions: comparison of eleven methods. Statistics in Medicine, 17(8), 873--890.\par
+
+Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., Reddy, T., Cournapeau, D., et al. (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods, 17(3), 261-272. \url{https://doi.org/10.1038/s41592-019-0686-2}\par
+
+\endgroup
+
+\clearpage\appendix\renewcommand{\thesection}{Anexo \Alph{section}}
+
+\renewcommand{\thetable}{\Alph{section}\arabic{table}}\renewcommand{\thefigure}{\Alph{section}\arabic{figure}}\renewcommand{\theHtable}{anexo.\Alph{section}.\arabic{table}}\renewcommand{\theHfigure}{anexo.\Alph{section}.\arabic{figure}}
+
+\setcounter{section}{1}\phantomsection\section*{Anexo A. Acidentes com peões por mês}\addcontentsline{toc}{section}{Anexo A. Acidentes com peões por mês}\setcounter{table}{0}\setcounter{figure}{0}
+
+O Quadro A1 reúne os três indicadores relativos aos peões para os dois anos e acrescenta a proporção mensal de acidentes com peões no total de acidentes do mês. A Figura A1 representa as contagens mensais, sem inferir sazonalidade.
+
+\par\noindent\begin{minipage}{\linewidth}
+
+\captionof{table}{Indicadores mensais dos peões e percentagem de acidentes com peões no total do mês}
+
+\centering\begingroup\fontsize{9.5}{11.5}\selectfont\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.25}
+
+\begin{tabularx}{\linewidth}{@{}Y R{1.05cm} R{1.85cm} R{1.40cm} R{1.50cm}@{\hspace{12pt}} R{1.05cm} R{1.85cm} R{1.40cm} R{1.50cm}@{}}
+
+\qrule\rowcolor{groupfill} & \qgroup{4}{2019} & \qgroup{4}{2023} \\
+
+\rowcolor{headfill}\qh{Mês} & \qh{Peões} & \qhead{Acidentes\\com peões} & \qhead{Em\\curva} & \qhead{\% do\\mês} & \qh{Peões} & \qhead{Acidentes\\com peões} & \qhead{Em\\curva} & \qhead{\% do\\mês} \\
+
+\qrule
+
+Jan & 24 & 24 & 3 & 15,3 & 17 & 17 & 2 & 12,6 \\
+
+Fev & 14 & 14 & 0 & 11,0 & 16 & 14 & 3 & 12,2 \\
+
+Mar & 17 & 16 & 1 & 11,5 & 7 & 6 & 0 & 4,7 \\
+
+Abr & 12 & 11 & 2 & 9,9 & 15 & 13 & 1 & 10,3 \\
+
+Mai & 16 & 16 & 2 & 10,3 & 16 & 16 & 0 & 10,5 \\
+
+Jun & 13 & 13 & 1 & 10,7 & 4 & 4 & 2 & 2,7 \\
+
+Jul & 19 & 18 & 1 & 10,1 & 19 & 17 & 3 & 9,9 \\
+
+Ago & 22 & 19 & 1 & 10,6 & 11 & 11 & 2 & 5,9 \\
+
+Set & 23 & 20 & 2 & 11,4 & 25 & 22 & 0 & 11,5 \\
+
+Out & 17 & 16 & 5 & 8,7 & 11 & 11 & 1 & 8,1 \\
+
+Nov & 23 & 22 & 2 & 14,1 & 24 & 23 & 2 & 14,6 \\
+
+Dez & 14 & 14 & 2 & 10,2 & 19 & 18 & 5 & 11,4 \\
+
+\qrule
+
+\rowcolor{totalfill}\textbf{Total} & \textbf{214} & \textbf{203} & \textbf{22} & \textbf{11,1} & \textbf{184} & \textbf{172} & \textbf{21} & \textbf{9,5} \\
+
+\qrule\end{tabularx}\endgroup\end{minipage}\par
+
+\nota{Em curva: acidentes em curva com pelo menos um peão. \% do mês: acidentes com peões divididos pelo total de acidentes com vítimas no mês; na última linha, o denominador é o total anual.}
+
+\par\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.96\linewidth]{../../resultados/figuras/figura_A1_peoes.pdf}
+\captionof{figure}{Acidentes mensais com pelo menos um peão, em Leiria, por ano}
+\end{minipage}\par
+
+\clearpage\setcounter{section}{2}\phantomsection\section*{Anexo B. Gravidade dos acidentes dentro e fora das localidades}\addcontentsline{toc}{section}{Anexo B. Gravidade dentro e fora das localidades}\setcounter{table}{0}\setcounter{figure}{0}
+
+A variável «Localizações» tem as mesmas duas categorias em 2019 e 2023, sem valores em falta no Continente. Preferimos esta variável ao traçado, que inclui registos não definidos. A gravidade é determinada pela presença de pelo menos um morto ou ferido grave a 30 dias. A percentagem é calculada sobre o total de acidentes da mesma categoria, região e ano.
+
+\par\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Acidentes com vítimas e acidentes graves por localização, região e ano}
+\centering\begingroup\fontsize{10}{12}\selectfont\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}C{1.15cm}YY R{1.85cm} R{1.5cm} R{1.7cm}@{}}
+\qrule\rowcolor{headfill}\qh{Ano} & \qh{Localização} & \qh{Região} & \qh{Acidentes} & \qh{Graves} & \qh{Graves (\%)} \\
+\qrule
+\input{../../resultados/tabelas/anexo_B_tabela.tex}
+\end{tabularx}\endgroup\end{minipage}\par
+\nota{O Continente inclui Leiria; o resto do Continente exclui o distrito. Os valores percentuais foram arredondados a duas casas decimais.}
+
+Dentro das localidades, a diferença entre Leiria e o Continente passou de 1,46 para 2,96 pontos percentuais. Fora das localidades, as percentagens em Leiria foram inferiores às do Continente (10,86\% contra 11,25\% em 2019; 10,56\% contra 11,84\% em 2023). O Quadro B1 é descritivo; a análise inferencial por localização e o teste de interação são apresentados no Anexo E.
+
+\clearpage\setcounter{section}{3}\phantomsection\section*{Anexo C. Percentagem anual de acidentes graves}\addcontentsline{toc}{section}{Anexo C. Percentagem anual de acidentes graves}\setcounter{table}{0}\setcounter{figure}{0}
+
+A Figura C1 utiliza os 12 anos disponíveis nos ficheiros ANSR. As percentagens de Leiria e do Continente foram recalculadas a partir dos totais anuais de acidentes com vítimas e de acidentes graves (Quadro C1), com a mesma definição utilizada nas tabelas mensais. Não há observações para 2020, 2021 e 2022; por isso, as linhas são interrompidas.
+
+\par\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.98\linewidth]{../../resultados/figuras/figura_C1_historico.pdf}
+\captionof{figure}{Percentagem anual de acidentes com pelo menos um morto ou ferido grave, em Leiria e no Continente (2010–2019, 2023–2024)}
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Totais e percentagens anuais de acidentes graves em Leiria e no Continente}
+\centering\begingroup\fontsize{9.5}{11.5}\selectfont\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}Y R{1.85cm} R{1.55cm} R{1.90cm}@{\hspace{14pt}} R{1.85cm} R{1.55cm} R{1.90cm}@{}}
+\qrule\rowcolor{groupfill} & \qgroup{3}{Leiria} & \qgroup{3}{Continente} \\
+\rowcolor{headfill}\qh{Ano} & \qh{Acidentes} & \qh{Graves} & \qh{Graves (\%)} & \qh{Acidentes} & \qh{Graves} & \qh{Graves (\%)} \\
+\qrule
+\input{../../resultados/tabelas/anexo_C_tabela.tex}
+\end{tabularx}\endgroup\end{minipage}\par
+
+Em Leiria, 2019 teve a menor percentagem dos 12 anos (7,8\%); a de 2023 foi de 9,4\%. O maior valor foi registado em 2024 (10,8\%). A série descreve os anos disponíveis e não estabelece uma tendência temporal.
+
+\clearpage\setcounter{section}{4}\phantomsection\section*{Anexo D. Acidentes e gravidade por concelho}\addcontentsline{toc}{section}{Anexo D. Acidentes e gravidade por concelho}\setcounter{table}{0}\setcounter{figure}{0}
+
+Os 16 concelhos do distrito estão representados nos dois anos. A percentagem de acidentes graves tem como denominador o total de acidentes com vítimas do respetivo concelho e ano.
+
+\par\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Acidentes com vítimas e acidentes graves nos concelhos de Leiria, em 2019 e 2023}
+\centering\begingroup\fontsize{10}{12}\selectfont\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}Y R{1.72cm} R{1.35cm} R{1.75cm}@{\hspace{14pt}} R{1.72cm} R{1.35cm} R{1.75cm}@{}}
+\qrule\rowcolor{groupfill} & \qgroup{3}{2019} & \qgroup{3}{2023} \\
+\rowcolor{headfill}\qh{Concelho} & \qh{Acidentes} & \qh{Graves} & \qh{Graves (\%)} & \qh{Acidentes} & \qh{Graves} & \qh{Graves (\%)} \\
+\qrule
+\input{../../resultados/tabelas/anexo_D_tabela.tex}
+\end{tabularx}\endgroup\end{minipage}\par
+
+O concelho de Leiria registou o maior número de acidentes nos dois anos (559 e 482), seguido de Pombal (216 e 235) e Alcobaça (215 e 231). Em Alcobaça, os acidentes graves passaram de 12 em 215 (5,58\%) para 34 em 231 (14,72\%). A diferença é observada nos registos; não demonstra uma tendência de agravamento. As percentagens nos concelhos com poucos acidentes são particularmente sensíveis à ocorrência de um único acidente grave.
+
+
+\clearpage\setcounter{section}{5}\phantomsection\section*{Anexo E. Robustez das comparações}\addcontentsline{toc}{section}{Anexo E. Robustez das comparações}\setcounter{table}{0}\setcounter{figure}{0}
+
+Aplicou-se Holm (1979) aos sete testes entre anos (Quadro 6), aos oito testes regionais e aos dois testes de interação, como três famílias distintas. Os IC95 para diferenças de proporções de acidentes usam Newcombe (1998), com limites de Wilson; os dos peões usam aproximação normal e variância agrupada por acidente. Os intervalos são individuais, não simultâneos. Todos os testes são bilaterais e pressupõem independência entre acidentes; a dependência espacial ou temporal residual não foi modelada.
+
+\par\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Diferenças de proporções em Leiria: 2023 menos 2019}
+\centering\begingroup\fontsize{10}{12}\selectfont\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}Y R{2.3cm} R{4.0cm}@{}}
+\qrule\rowcolor{headfill}\qh{Indicador} & \qh{Dif. (p.p.)} & \qh{IC95 (p.p.)} \\
+\qrule
+\input{../../resultados/tabelas/anexo_E1_tabela.tex}
+\end{tabularx}\endgroup\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Leiria menos resto do Continente: diferenças de proporções e testes regionais}
+\centering\begingroup\fontsize{9.5}{11.5}\selectfont\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}C{.95cm}Y R{1.05cm} R{2.6cm} R{1.3cm} R{1.3cm} R{1.3cm} R{1.3cm}@{}}
+\qrule\rowcolor{headfill}\qh{Ano} & \qh{Indicador} & \qh{Dif.} & \qh{IC95} & \qh{p} & \qh{Holm} & \qh{p*} & \qh{Holm*} \\
+\qrule
+\input{../../resultados/tabelas/anexo_E2_tabela.tex}
+\end{tabularx}\endgroup\end{minipage}\par
+\nota{Diferenças e IC95 em pontos percentuais. * Para os peões, teste de Wald agrupado por acidente; para os restantes indicadores, mantêm-se os valores-p originais. Holm* ajusta esta segunda família de oito testes.}
+
+\par\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Gravidade dos acidentes: Leiria face ao resto do Continente, por localização}
+\centering\begingroup\fontsize{10}{12}\selectfont\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}C{1.1cm}Y R{1.3cm} R{2.9cm} R{1.8cm} R{3cm}@{}}
+\qrule\rowcolor{headfill}\qh{Ano} & \qh{Localização} & \qh{OR} & \qh{IC95 (OR)} & \qh{Dif. (p.p.)} & \qh{IC95 (p.p.)} \\
+\qrule
+\input{../../resultados/tabelas/anexo_E3_tabela.tex}
+\end{tabularx}\endgroup\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Interação entre região e localização: razão de OR dentro/fora}
+\centering\begingroup\fontsize{10}{12}\selectfont\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}Y R{3cm} R{3.4cm} R{2.4cm} R{2.4cm}@{}}
+\qrule\rowcolor{headfill}\qh{Ano} & \qh{Razão de OR} & \qh{IC95} & \qh{Valor-p} & \qh{Holm} \\
+\qrule
+\input{../../resultados/tabelas/anexo_E4_tabela.tex}
+\end{tabularx}\endgroup\end{minipage}\par
+\nota{OR: razão de chances de acidente grave, Leiria/resto do Continente. O teste de interação de Wald compara os logaritmos das duas OR, usando as contagens dos estratos disjuntos. Em 2023, a associação é mais forte dentro das localidades; não se demonstra um efeito causal nem uma alteração da interação entre anos.}
+
+Os Quadros E1--E4 complementam a análise principal. A diferença regional de gravidade dos peões em 2023 não resiste ao ajuste de Holm; a maior gravidade dos acidentes em Leiria, em 2023, mantém-se significativa.
+
+\end{document}

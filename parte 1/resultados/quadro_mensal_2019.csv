@@ -1,0 +1,13 @@
+month,acidentes,mortos,feridos graves,feridos ligeiros,pior dia,pior hora,condicoes,acidentes em curva,acidentes graves,peoes,peoes>0,curva e peoes>0
+1,157,5,12,180,Qui,8,Seco e limpo,41,15,24,24,3
+2,127,6,8,154,Seg,19*,Seco e limpo,31,8,14,14,0
+3,139,1,10,164,Sex,17,Seco e limpo,38,9,17,16,1
+4,111,5,11,134,Sex*,18*,Seco e limpo,42,11,12,11,2
+5,155,2,6,178,Qui,17,Seco e limpo,38,8,16,16,2
+6,122,7,8,133,Sáb,17*,Seco e limpo,36,15,13,13,1
+7,179,2,9,207,Qui,17*,Seco e limpo,48,11,19,18,1
+8,179,2,13,210,Sáb,17*,Seco e limpo,59,14,22,19,1
+9,176,4,13,202,Seg,18*,Seco e limpo,55,14,23,20,2
+10,184,3,12,221,Qui,17,Seco e limpo,51,12,17,16,5
+11,156,2,9,188,Sex,18*,Molhado,38,9,23,22,2
+12,137,6,12,161,Sáb,18,Seco e limpo,33,17,14,14,2

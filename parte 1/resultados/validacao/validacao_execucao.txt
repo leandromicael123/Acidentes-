@@ -1,0 +1,8 @@
+Validação concluída.
+12 ficheiros originais: SHA-256 antes e depois idênticos.
+65 células de referência: 0 divergências.
+312 células mensais calculadas; 7 testes de distribuições e 8 testes regionais.
+12 anos históricos; 16 concelhos por ano.
+4 gráficos vetoriais e 7 tabelas LaTeX gerados.
+Robustez: 7 testes temporais, 8 regionais, 2 interações, 11 IC95 e 4 OR por localização.
+Valores-p de peões: 2019 = 0.0500648; 2023 = 0.0425628

@@ -1,0 +1,11 @@
+dados/*
+!dados/README.md
+.ipynb_checkpoints/
+__pycache__/
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+.venv/
