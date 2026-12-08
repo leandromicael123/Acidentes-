@@ -20,7 +20,6 @@ jobs:
       OMP_NUM_THREADS: '4'
       OPENBLAS_NUM_THREADS: '4'
       MKL_NUM_THREADS: '4'
-      PACD_VALIDAR_NOTEBOOK: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -55,12 +54,14 @@ jobs:
           print("12 fontes verificadas.")
           PY
           echo "PACD_ANSR=$ANSR" >> "$GITHUB_ENV"
-      - name: Remover gráficos exportados e executar o notebook inteiro
+      - name: Isolar todos os resultados publicados e executar o notebook integral
         run: |
           set -euo pipefail
-          rm -rf outputs/graficos/png outputs/graficos/svg
+          mv outputs "$RUNNER_TEMP/pacd-referencia"
+          export PACD_NOTEBOOK_SAIDA="$RUNNER_TEMP/pacd-notebook-novo"
+          test ! -e outputs
           python - <<'PY'
-          import base64, json
+          import base64, os
           from pathlib import Path
           import nbformat
           from nbclient import NotebookClient
@@ -71,12 +72,47 @@ jobs:
                          resources={"metadata": {"path": str(codigo)}}).execute()
           imgs = [o["data"]["image/png"] for c in notebook.cells if c.cell_type == "code"
                   for o in c.outputs if "image/png" in o.get("data", {})]
-          esperado = len(json.loads(Path("outputs/graficos/validacao_figuras.json").read_text()))
-          assert len(imgs) == esperado == 19, (len(imgs), esperado)
+          assert len(imgs) == 19, len(imgs)
+          assert not Path("outputs").exists(), "O notebook recriou outputs na raiz"
           assert all(base64.b64decode(x).startswith(b"\x89PNG\r\n\x1a\n") for x in imgs)
           assert all(c.execution_count is not None for c in notebook.cells if c.cell_type == "code")
           print(f"Notebook executado de ponta a ponta: {len(imgs)} imagens PNG incorporadas nas células.")
           PY
+      - name: Comparar resultados apenas depois do recálculo
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import pandas as pd
+          ref = Path(os.environ["RUNNER_TEMP"]) / "pacd-referencia"
+          novo = Path(os.environ["RUNNER_TEMP"]) / "pacd-notebook-novo/outputs"
+          ficheiros = [
+              "passadeiras.csv", "locais_previsao.csv", "locais_diferencas.csv",
+              "condutores.csv", "condutores_diferencas.csv",
+              "ganhos_locais.csv", "erros_locais.csv", "importancia_locais.csv",
+              "curvas_condutores.csv", "calibracao_condutores.csv",
+              "erros_condutores.csv", "importancia_condutores.csv",
+              "validacao/omissos_coeficientes.csv", "validacao/omissos_ajustes.csv",
+              "validacao/omissos_testes.csv", "validacao/tukey_coeficientes.csv",
+              "validacao/tukey_ajustes.csv", "validacao/tukey_testes.csv",
+              "validacao/osm_2024_metricas.csv", "validacao/osm_2024_testes.csv",
+          ]
+          for sub in ("analise/quadros", "analise/modelos"):
+              a = {p.name for p in (ref / sub).glob("*.csv")}
+              b = {p.name for p in (novo / sub).glob("*.csv")}
+              assert a == b, (sub, a-b, b-a)
+              ficheiros.extend(f"{sub}/{nome}" for nome in sorted(a))
+          erros = []
+          for nome in ficheiros:
+              try:
+                  pd.testing.assert_frame_equal(pd.read_csv(ref / nome), pd.read_csv(novo / nome),
+                                                check_exact=False, rtol=1e-8, atol=1e-10)
+              except (AssertionError, FileNotFoundError) as exc:
+                  erros.append(nome)
+                  print(f"Divergência: {nome}: {str(exc)[:600]}")
+          print(f"Comparados {len(ficheiros)} CSV; divergências: {len(erros)}")
+          assert not erros, erros
+          PY
       - name: Eliminar fontes privadas
         if: always()
-        run: rm -rf "$RUNNER_TEMP/pacd-ansr" /tmp/pacd-notebook-*
+        run: rm -rf "$RUNNER_TEMP/pacd-ansr" "$RUNNER_TEMP/pacd-notebook-novo" "$RUNNER_TEMP/pacd-referencia" /tmp/pacd-notebook-*
