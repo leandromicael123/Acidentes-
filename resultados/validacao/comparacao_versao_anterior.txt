@@ -1,0 +1,21 @@
+Quadro 2 (2019): valores coincidentes com a versão anterior.
+Quadro 3 (2023): valores coincidentes com a versão anterior.
+Quadro 4: valores coincidentes com a versão anterior.
+Quadro 5: valores coincidentes com a versão anterior.
+Quadro 6: valores coincidentes com a versão anterior.
+Leiria e resto do Continente: valores coincidentes com a versão anterior.
+Condições de aderência: valores coincidentes com a versão anterior.
+Contexto (12 anos): valores coincidentes com a versão anterior.
+gravidade_categorias.csv: valores coincidentes.
+gravidade_concelhos.csv: valores coincidentes.
+historico_ansr.csv: valores coincidentes.
+totais_ansr.csv: valores coincidentes.
+anexo_B_tabela.tex: idêntico byte a byte.
+anexo_D_tabela.tex: idêntico byte a byte.
+anexo_C_tabela.tex: idêntico byte a byte.
+12 XLSX originais: identidade SHA-256 com o ZIP fornecido.
+figura1_mensal.pdf: renderização idêntica.
+figura_C1_historico.pdf: renderização idêntica.
+figura_A1_peoes.pdf: renderização idêntica.
+figura2_dia_hora.pdf: renderização idêntica.
+PDF recompilado em duas passagens, 15 páginas; 15 renderizações idênticas à versão anterior.

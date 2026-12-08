@@ -1,0 +1,6 @@
+month,coluna,empatados
+1,pior hora,"[8, 17]"
+6,pior hora,"[15, 18]"
+9,pior dia,"['Segunda-Feira', 'Sábado']"
+11,pior hora,"[8, 16]"
+12,pior dia,"['Quinta-Feira', 'Sexta-Feira']"
