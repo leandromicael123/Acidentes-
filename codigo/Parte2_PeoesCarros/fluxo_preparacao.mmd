@@ -3,10 +3,10 @@ flowchart TB
     direction TB
     A["ANSR: acidentes e peões"] --> B["Consolidação; coordenadas; PT-TM06"]
     C["OSM e CAOP"] --> D["Filtrar e agrupar pontos até 5 m; concelho"]
-    B --> E["Concordância por concelho; associação até 20 m"]
+    B --> E["Concelhos: ≥ 50 peões em passagens sinalizadas; ≥ 70% dos registos até 20 m de passadeiras; associação à mais próxima até 20 m"]
     D --> E
     E --> F["Contagens e atributos da envolvente"]
-    E --> G["Agrupamento e validação dos locais"]
+    E --> G["Agrupar passadeiras próximas; validar localização e recorrência"]
     F --> H["Modelos de contagem; Bayes empírico; HGB; avaliação temporal"]
     G --> I["Listas de inspeção; por método ou por recorrência e gravidade"]
     H --> I
