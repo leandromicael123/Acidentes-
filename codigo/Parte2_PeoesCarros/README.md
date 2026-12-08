@@ -1,6 +1,13 @@
 # Análise em Python
 
-Abra `Analise_Peoes_Carros.ipynb` nesta pasta para percorrer a análise. Instale as dependências em `requirements.txt`.
+Abra `Analise_Peoes_Carros.ipynb` nesta pasta para executar os 86 blocos da análise Quarto e ver as 19 figuras diretamente no notebook. Instale as dependências de `requirements.txt` e `requirements-notebook.txt`.
+
+```powershell
+python -m pip install -r requirements.txt -r requirements-notebook.txt
+python -m ipykernel install --user --name pacd --display-name "Python PACD"
+```
+
+Abra o notebook no VS Code ou Jupyter com esse kernel e execute todas as células. Os 12 Excel ANSR devem estar em `dados/` nesta pasta, ou indique o caminho autorizado na variável `PACD_ANSR`. Por omissão, o notebook reutiliza os CSV agregados das avaliações temporais e dos testes de sensibilidade, e recalcula todos os blocos do Quarto. Ative `RECALCULAR_AVALIACAO = True` para recalcular também essas avaliações. `VER_CODIGO = True` mostra o código de cada bloco. Os gráficos são gerados a partir dos objetos Matplotlib em memória; não são importados de `outputs/graficos/`. As ortofotografias de origem são a única entrada raster. A execução usa uma pasta temporária e não substitui os ficheiros publicados. Não publique o notebook executado com dados reservados.
 
 - `analise_notebook.py` reúne os caminhos e as operações usadas pelo notebook.
 - `preparacao.py` harmoniza os ficheiros ANSR. `dados_modelos.py` constrói as amostras e preditores.
