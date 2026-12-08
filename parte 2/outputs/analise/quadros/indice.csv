@@ -1,0 +1,69 @@
+﻿ficheiro,nome,descricao,linhas
+01_quadro_1.csv,Quadro 1,"Quadro 1. Fontes de dados, conteúdo e acesso.",6
+02_quadro_2.csv,Quadro 2,"Quadro 2. Acidentes com um ponto que satisfaz o critério de proximidade ao concelho, antes e depois da correção. A última coluna usa os limites municipais da CAOP2025.",4
+03_quadro_3.csv,Quadro 3,Quadro 3. Frequência observada de atropelamentos e razões de chances ajustadas por característica e concelho. A referência tem valor 1. O modelo tem categorias próprias para atributos em falta e para passadeiras sem via automóvel.,19
+04_quadro_4.csv,Quadro 4,Quadro 4. Primeiras visitas propostas. Contagens de acidentes por grupo. A coluna Graves inclui mortes e ferimentos graves de peões.,4
+05_osm_por_ano.csv,OSM por ano,OSM por ano. Concordância a 20 m usando a mesma amostra de pontos com mapas de janeiro de cada ano e mapa atual.,8
+06_osm_historico_primeiras_visitas.csv,OSM histórico primeiras visitas,"OSM histórico primeiras visitas. Acidentes e travessias em torno dos quatro primeiros locais, a 100 m de cada ponto.",8
+07_coerencia_historica_das_visitas.csv,Coerência histórica das visitas,"Coerência histórica das visitas. Universos distintos: grupo atual, envolvente de 100 m e versões do nó de referência. Os extratos anuais são de janeiro; não reconstituem a rede na data exata de cada acidente.",4
+08_densidade_viaria_e_moran.csv,Densidade viária e Moran,"Densidade viária e Moran. Projeção, autocorrelação e troços de maior densidade por largura do núcleo.",2
+09_geometria_solar_2024.csv,Geometria solar 2024,Geometria solar 2024. Sol aparente de 0° a 10° e alinhamento a até 20° do eixo da via em 2024.,6
+10_chuva_por_cidade.csv,Chuva por cidade,Chuva por cidade. Dias com pelo menos 1 mm e contagem de acidentes em 2024.,4
+11_ajuste_chuva.csv,Ajuste chuva,Ajuste chuva. Razão de contagens ajustada para dias com precipitação de pelo menos 1 mm.,1
+12_ajuste_chuva_a_hora.csv,Ajuste chuva à hora,"Ajuste chuva à hora. Contagem por hora e precipitação de pelo menos 0,1 mm. IC agrupado por cidade e dia.",1
+13_subseccoes_de_sintra.csv,Subsecções de Sintra,"Subsecções de Sintra. Acidentes por perfil etário da subsecção estatística de Sintra, Censos 2021 e casos de 2023–2024.",4
+14_trafego_medido_lisboa.csv,Tráfego medido Lisboa,Tráfego medido Lisboa. Sensores de Lisboa com pelo menos um dia completo em 2023. Média por dia observado e distância aos locais.,4
+15_servico_gtfs.csv,Serviço GTFS,Serviço GTFS. Oferta programada GTFS em dois raios. Cada viagem conta uma vez por raio.,22
+16_quadro_5.csv,Quadro 5,Quadro 5. Razões de chances de lesão grave em regressões logísticas condicionais com redução de viés de Firth sobre pares de condutores da mesma colisão. Os modelos 2 e 3 incluem categorias próprias para os atributos desconhecidos.,8
+17_quadro_6.csv,Quadro 6,Quadro 6. Análise de sensibilidade. Colisões hipotéticas adicionais com ambos os condutores ilesos.,5
+18_amostra_por_coorte.csv,Amostra por coorte,Amostra por coorte. Distribuição por primeira matrícula na amostra discordante usada na comparação.,3
+19_associacao_por_coorte.csv,Associação por coorte,Associação por coorte. Logística condicional com idade contínua e duas categorias de matrícula.,12
+20_massa_por_matricula_eea.csv,Massa por matrícula EEA,"Massa por matrícula EEA. Massa média dos ligeiros novos matriculados em Portugal, em kg.",17
+21_sensibilidade_massa_media.csv,Sensibilidade massa média,"Sensibilidade massa média. Idade e massa média por coorte nos mesmos pares, ajustadas por sexo e escalão etário do condutor.",9
+22_concelho_e_idade_do_carro.csv,Concelho e idade do carro,"Concelho e idade do carro. Associação com a idade em função do poder de compra no concelho da colisão, por 25 pontos do índice INE.",11
+23_quadro_7.csv,Quadro 7,Quadro 7. Lesão grave ou morte do peão por idade do ligeiro de passageiros registado.,4
+24_selecao_peao_e_veiculo.csv,Seleção peão e veículo,Seleção peão e veículo. Seleção dos atropelamentos para a ligação entre peão e veículo.,5
+25_gravidade_peao_e_idade.csv,Gravidade peão e idade,"Gravidade peão e idade. Razão de chances de lesão grave do peão e sensibilidades, por década do automóvel. Os dois recortes recentes usam Firth com covariância agrupada aproximada.",6
+26_gravidade_pedonal_absoluta.csv,Gravidade pedonal absoluta,"Gravidade pedonal absoluta. Frequências padronizadas na amostra, para 5 e 15 anos de idade do carro.",1
+27_quadro_a1.csv,Quadro A1,Quadro A1. Critérios de preparação e avaliação.,12
+28_quadro_a2.csv,Quadro A2,Quadro A2. Configuração dos modelos discutidos no corpo. Os restantes ajustes constam do Excel.,13
+29_quadro_a3.csv,Quadro A3,Quadro A3. Variáveis principais e escalas de medida.,10
+30_quadro_b21.csv,Quadro B21,"Quadro B21. Sensibilidade do ajuste à winsorização superior da idade, por década.",3
+31_quadro_b1.csv,Quadro B1,Quadro B1. Proporção de valores omissos nos registos da ANSR e nas etiquetas do OpenStreetMap.,16
+32_validacao_por_concelho.csv,Validação por concelho,"Validação por concelho. Concordância entre os registos de atropelamentos na passadeira e o mapa nos concelhos da análise descritiva, com pontos originais e deslocados.",21
+33_associacao_descritiva.csv,Associação descritiva,"Associação descritiva. Medidas descritivas de associação entre as variáveis e os desfechos. V de Cramér para atributos categóricos, eta para atributos quantitativos e coeficientes de Pearson e Spearman para correlações.",13
+34_lista_historica.csv,Lista histórica,"Lista histórica. Trinta primeiras passadeiras pela estimativa histórica de Bayes empírico. Apresentam-se a ordem por contagem, os atropelamentos recentes e o número esperado pelo modelo.",30
+35_localizacao_historica.csv,Localização histórica,Localização histórica. Localização das passadeiras na folha Lista histórica. As colunas de cruzamento agregam passadeiras encadeadas a 20 m ou menos. A última coluna indica a concordância do nome de rua entre a polícia e o mapa.,30
+36_teste_historico.csv,Teste histórico,"Teste histórico. Avaliação histórica das listas construídas com dados até 2019, na área descritiva. Contagem de atropelamentos de 2023 e 2024 nas primeiras 20, 50 e 100 posições.",4
+37_quadro_b2.csv,Quadro B2,Quadro B2. Paragens com mais atropelamentos até 30 m na área descritiva. Os nós com o mesmo nome e a 100 m ou menos foram associados à mesma paragem.,10
+38_quadro_b3.csv,Quadro B3,Quadro B3. Escolas com mais crianças atropeladas até 100 m do recinto. A última coluna conta os casos em dias úteis nas horas usuais de entrada e saída.,10
+39_quadro_b4.csv,Quadro B4,"Quadro B4. Dez maiores zonas de atropelamentos, agrupadas pelo DBSCAN com raio de 30 m e um mínimo de quatro pontos.",10
+40_quadro_b5.csv,Quadro B5,"Quadro B5. Razões de chances de lesão grave dos peões atropelados. Referências do modelo: idade de 15 a 64 anos, sexo feminino, peão na passadeira, dia ou crepúsculo, dentro das localidades, limite até 50 km/h, GNR e 2013 a 2019.",13
+41_quadro_b6.csv,Quadro B6,Quadro B6. Associação entre a idade do carro e a lesão grave em subconjuntos de pares de condutores da mesma colisão.,10
+42_modelos_por_passadeira.csv,Modelos por passadeira,Modelos por passadeira. Passadeiras. Cobertura das listas anuais e precisão média.,18
+43_modelos_de_condutores.csv,Modelos de condutores,"Modelos de condutores. Condutores. Discriminação, erro das probabilidades e precisão com orçamento fixo.",24
+44_ic_dos_modelos_de_condutores.csv,IC dos modelos de condutores,IC dos modelos de condutores. Diferenças entre modelos em 2024 e intervalos de confiança de 95% por acidente.,6
+45_passadeiras_por_concelho.csv,Passadeiras por concelho,Passadeiras por concelho. Atropelamentos atribuídos a passadeiras do mesmo concelho. Acumulado e dois anos mais recentes.,21
+46_quadro_b7.csv,Quadro B7,"Quadro B7. Pontos públicos de referência para inspeção. As distâncias referem-se aos acidentes atribuídos ao grupo no mapa atual, não a todos os acidentes do raio de 100 m. «Rua certa» conta registos compatíveis com um arruamento do grupo.",8
+47_envolvente_das_visitas.csv,Envolvente das visitas,"Envolvente das visitas. Envolvente das primeiras seis visitas no raio de 100 m, com os mesmos números do Quadro B7. Um nó é uma posição cartografada. O último campo conta acidentes desse raio a mais de 20 m de qualquer passadeira.",6
+48_quadro_b8.csv,Quadro B8,Quadro B8. Locais com caso grave e recorrência cuja localização exige confirmação junto dos registos originais.,3
+49_modelos_por_grupo.csv,Modelos por grupo,Modelos por grupo. Modelos por grupo de passadeiras. O asterisco indica a escolha de 2023. Os valores fracionários representam empates no corte.,20
+50_quadro_b9.csv,Quadro B9,"Quadro B9. Diferença na cobertura em 2024 entre HGB Poisson sem histórico e Bayes empírico, selecionados dentro de cada família em 2023. IC de 95% por reamostragem de quadrículas de 1 km, com as listas fixas.",3
+51_quadro_b10.csv,Quadro B10,Quadro B10. Diferenças absolutas de lesão grave dentro da mesma colisão. A linha de mortes exclui feridos graves do desfecho.,12
+52_idade_nos_pares.csv,Idade nos pares,"Idade nos pares. Previsão do condutor com lesão grave, dado um único caso grave no par e idades diferentes. O asterisco indica a escolha em 2023. Menor perda logarítmica representa melhor desempenho.",10
+53_quadro_b11.csv,Quadro B11,Quadro B11. Distribuição dos automóveis ligeiros de passageiros por idade nos anos comuns às duas fontes. Parque registado em Portugal (Eurostat) e acidentes com vítimas no Continente (ANSR).,5
+54_taxas_junto_a_passadeiras.csv,Taxas junto a passadeiras,Taxas junto a passadeiras. Contagens e taxas dos atropelamentos atribuídos a passadeiras do mesmo concelho. Taxas por 100 mil pessoa-anos. A última coluna compara a contagem de 2023–2024 com o esperado à taxa dos 21 concelhos.,63
+55_quadro_b12.csv,Quadro B12,"Quadro B12. Envolvente de um ponto de referência por concelho. Taxas anuais por 100 mil residentes de 2021. O Excel inclui todos os grupos verificados e os dois raios, com os respetivos denominadores.",96
+56_quadro_b13.csv,Quadro B13,"Quadro B13. Todos os distritos do Continente e as regiões autónomas, 2023–2024. Taxa anual por 100 mil residentes. A coluna Graves conta acidentes com pelo menos um peão morto ou ferido com gravidade.",20
+57_concelhos.csv,Concelhos,"Concelhos. Todos os concelhos portugueses, 2023–2024. Contam-se os acidentes com pelo menos um peão, também quando faltam coordenadas. Taxa anual por 100 mil residentes.",308
+58_quadro_b14.csv,Quadro B14,Quadro B14. Cinco maiores taxas a 500 m entre os grupos verificados. Taxas anuais por 100 mil residentes e acidentes do próprio grupo em 2023–2024.,5
+59_quadro_b15.csv,Quadro B15,Quadro B15. Teste dos limiares de atribuição e variação da proximidade dos pontos deslocados entre oito direções.,5
+60_quadro_b16.csv,Quadro B16,Quadro B16. Denominadores nos 48 locais. A última coluna conta acidentes dos grupos verificados dentro de cada raio. Houve 114 acidentes nesses grupos. O Excel contém os 48 locais nos seis raios.,288
+61_quadro_b17.csv,Quadro B17,"Quadro B17. Lisboa e Porto. Grupos nas três primeiras posições por contagem ou taxa a 500 m, incluindo os empates. Os casos usam o limiar de ligação de 20 m. As taxas anuais são por 100 mil residentes.",12
+62_quadro_b18.csv,Quadro B18,Quadro B18. Histórico dos nós de referência no OpenStreetMap. O número entre parênteses remete para a primeira ronda de vistorias.,18
+63_consulta_atual_osm.csv,Consulta atual OSM,Consulta atual OSM. Resultado da consulta atual nos 48 grupos. O Excel discrimina todos os pontos e a sua sinalização cartografada.,48
+64_quadro_b19.csv,Quadro B19,Quadro B19. Bayes empírico. Primeiras cinco passadeiras em cada ordenação e o exemplo da Avenida da República. O Excel inclui as primeiras 20 posições de ambas as listas.,23
+65_graves_fora_por_concelho.csv,Graves fora por concelho,Graves fora por concelho. Concelhos com mais casos graves de 2024 fora das primeiras 20 visitas de cada modelo.,30
+66_ganhos_por_visita.csv,Ganhos por visita,"Ganhos por visita. Cobertura acumulada por número de visitas, em 2024.",16
+67_importancia_por_local.csv,Importância por local,"Importância por local. Redução da precisão média por permutação de atributos, em 2024.",11
+68_contexto_das_travessias.csv,Contexto das travessias,Contexto das travessias. Passadeiras com pelo menos três atropelamentos segundo o tipo de sinalização e a proximidade de uma paragem e de uma escola.,12

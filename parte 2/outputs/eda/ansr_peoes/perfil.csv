@@ -1,0 +1,9 @@
+﻿dataset,variavel,tipo,registos,validos,omissos,omissos_pct,distintos,media,desvio_padrao,minimo,p25,mediana,p75,maximo
+ansr_peoes,Id.Acidente,object,65981,65981,0,0.0,62599,,,,,,,
+ansr_peoes,Id.Peao,object,65981,65981,0,0.0,19,,,,,,,
+ansr_peoes,Ano,int64,65981,65981,0,0.0,12,2015.865370333884,4.210991630292732,2010.0,2012.0,2015.0,2018.0,2024.0
+ansr_peoes,Sexo,object,65981,65970,11,0.016671466028098998,2,,,,,,,
+ansr_peoes,Lesao,object,65981,65981,0,0.0,4,,,,,,,
+ansr_peoes,Accao,object,65981,65109,872,1.3215925796820296,12,,,,,,,
+ansr_peoes,Tipo_peao,object,65981,10015,55966,84.82138797532623,4,,,,,,,
+ansr_peoes,Grupo_etario,object,65981,65981,0,0.0,18,,,,,,,

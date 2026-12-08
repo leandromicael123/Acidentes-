@@ -1,0 +1,53 @@
+﻿dataset,variavel,categoria,contagem,pct_validos
+ansr_peoes,Ano,2010,5968,9.045028114154075
+ansr_peoes,Ano,2011,5832,8.83890817053394
+ansr_peoes,Ano,2019,5734,8.690380564101787
+ansr_peoes,Ano,2017,5665,8.585805004470984
+ansr_peoes,Ano,2018,5660,8.578227065367303
+ansr_peoes,Ano,2016,5546,8.405450053803367
+ansr_peoes,Ano,2013,5508,8.347857716615389
+ansr_peoes,Ano,2015,5409,8.197814522362497
+ansr_peoes,Ano,2014,5355,8.115972780042739
+ansr_peoes,Ano,2012,5251,7.958351646686167
+ansr_peoes,Ano,2024,5174,7.841651384489475
+ansr_peoes,Ano,2023,4879,7.394552977372274
+ansr_peoes,Sexo,Feminino,36663,55.57526148249204
+ansr_peoes,Sexo,Masculino,29307,44.42473851750796
+ansr_peoes,Lesao,Ferido leve,59266,89.82282778375593
+ansr_peoes,Lesao,Ferido grave,4880,7.39606856519301
+ansr_peoes,Lesao,Morto,1729,2.6204513420530153
+ansr_peoes,Lesao,Ileso,106,0.1606523089980449
+ansr_peoes,Accao,Atravessando em passagem sinalizada,27160,41.714663103411205
+ansr_peoes,Accao,Em plena faixa de rodagem,7847,12.052097252299989
+ansr_peoes,Accao,"Atravessando fora da passagem de peões, a menos de 50m de uma passagem",7284,11.187393447910427
+ansr_peoes,Accao,Transitando pela berma ou passeio,5578,8.567171973152712
+ansr_peoes,Accao,Atravessando fora da passagem de peões a mais de 50m de uma passagem ou quando não exista passagem,5268,8.091047320646915
+ansr_peoes,Accao,Surgindo inesperadamente na faixa de rodagem de trás de um obstáculo,3844,5.903945691071895
+ansr_peoes,Accao,A sair ou entrar num veículo,2724,4.183753398147721
+ansr_peoes,Accao,Transitando pela direita da faixa de rodagem,1916,2.9427575296809967
+ansr_peoes,Accao,Atravessando em passagem sinalizada com desrespeito da sinalização semafórica,1325,2.03504891796833
+ansr_peoes,Accao,Transitando pela esquerda da faixa de rodagem,916,1.4068715538558418
+ansr_peoes,Accao,Em ilhéu ou refúgio na via,662,1.0167565159962524
+ansr_peoes,Accao,Em trabalhos na via,585,0.8984932958577155
+ansr_peoes,Tipo_peao,Peão isolado,8610,85.97104343484773
+ansr_peoes,Tipo_peao,Peões em grupo,1278,12.760858711932102
+ansr_peoes,Tipo_peao,"Conduzindo à mão velocípedes, carros de crianças ou de deficientes físicos",79,0.7888167748377434
+ansr_peoes,Tipo_peao,"Deslocando-se patins, trotinetes ou outros",48,0.47928107838242634
+ansr_peoes,Grupo_etario,>=75,11042,16.73512071656992
+ansr_peoes,Grupo_etario,70-74,4737,7.1793395068277235
+ansr_peoes,Grupo_etario,60-64,4686,7.102044527970174
+ansr_peoes,Grupo_etario,55-59,4492,6.808020490747336
+ansr_peoes,Grupo_etario,65-69,4464,6.76558403176672
+ansr_peoes,Grupo_etario,10-14,4452,6.7473969779178855
+ansr_peoes,Grupo_etario,50-54,4134,6.2654400509237504
+ansr_peoes,Grupo_etario,45-49,3739,5.666782861732923
+ansr_peoes,Grupo_etario,40-44,3259,4.939300707779513
+ansr_peoes,Grupo_etario,15-17,3128,4.740758703263061
+ansr_peoes,Grupo_etario,35-39,2938,4.452797017323169
+ansr_peoes,Grupo_etario,18-20,2862,4.337612342947212
+ansr_peoes,Grupo_etario,21-24,2786,4.222427668571255
+ansr_peoes,Grupo_etario,25-29,2742,4.155741804458859
+ansr_peoes,Grupo_etario,30-34,2601,3.942043921735045
+ansr_peoes,Grupo_etario,6-9,2080,3.152422667131447
+ansr_peoes,Grupo_etario,<=5,1792,2.7159333747594006
+ansr_peoes,Grupo_etario,sem grupo,47,0.07123262757460481

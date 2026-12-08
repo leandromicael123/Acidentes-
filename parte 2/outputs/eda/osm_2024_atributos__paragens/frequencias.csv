@@ -1,0 +1,4 @@
+﻿dataset,variavel,categoria,contagem,pct_validos
+osm_2024_atributos__paragens,tipo,bus_stop,30693,98.88208762886597
+osm_2024_atributos__paragens,tipo,tram_stop,277,0.8923969072164949
+osm_2024_atributos__paragens,tipo,platform,70,0.22551546391752578

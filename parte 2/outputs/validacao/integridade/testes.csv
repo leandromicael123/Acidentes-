@@ -1,0 +1,9 @@
+cenario,teste,hipotese_nula,estatistica,n,gl,proporcao,ic95_inf,ic95_sup,valor_p,abaixo_0_05
+Antes,Binomial exato bilateral,"Probabilidade de o caso ser o mais antigo = 0,5",934.0,1277,,0.7314017227877838,0.7061859116591745,0.7555475875301574,1.515722362081623e-63,True
+Antes,Wald M2 (Firth),Coeficiente da idade do carro igual a zero,198.34664573534388,1277,1.0,,,,4.793338724211941e-45,True
+Sem repetições; sem expansão,Binomial exato bilateral,"Probabilidade de o caso ser o mais antigo = 0,5",1385.0,1887,,0.7339692633810281,0.7134133630913273,0.7537954254220646,3.092967365109779e-95,True
+Sem repetições; sem expansão,Wald M2 (Firth),Coeficiente da idade do carro igual a zero,323.0066220327627,1887,1.0,,,,3.206293528674716e-72,True
+Contagens expandidas; idade 60–64 desconhecida,Binomial exato bilateral,"Probabilidade de o caso ser o mais antigo = 0,5",1383.0,1885,,0.7336870026525198,0.7131135860001643,0.7535307862838881,6.669024190090258e-95,True
+Contagens expandidas; idade 60–64 desconhecida,Wald M2 (Firth),Coeficiente da idade do carro igual a zero,322.6957362712977,1885,1.0,,,,3.7473053880601887e-72,True
+Corrigido; 60–64 inferido,Binomial exato bilateral,"Probabilidade de o caso ser o mais antigo = 0,5",1383.0,1885,,0.7336870026525198,0.7131135860001643,0.7535307862838881,6.669024190090258e-95,True
+Corrigido; 60–64 inferido,Wald M2 (Firth),Coeficiente da idade do carro igual a zero,323.85810628009676,1885,1.0,,,,2.0918841630131989e-72,True

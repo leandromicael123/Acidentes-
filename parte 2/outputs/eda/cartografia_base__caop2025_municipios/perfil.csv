@@ -1,0 +1,5 @@
+﻿dataset,variavel,tipo,registos,validos,omissos,omissos_pct,distintos,media,desvio_padrao,minimo,p25,mediana,p75,maximo
+cartografia_base__caop2025_municipios,dtmn,object,278,278,0,0.0,278,,,,,,,
+cartografia_base__caop2025_municipios,municipio,object,278,278,0,0.0,278,,,,,,,
+cartografia_base__caop2025_municipios,distrito_ilha,object,278,278,0,0.0,18,,,,,,,
+cartografia_base__caop2025_municipios,geometry,geometry,278,278,0,0.0,278,,,,,,,

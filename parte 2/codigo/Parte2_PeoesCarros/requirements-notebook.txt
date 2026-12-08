@@ -1,0 +1,5 @@
+# Dependências adicionais para executar e validar o notebook.
+ipykernel==6.29.5
+nbclient==0.10.2
+nbformat==5.10.4
+ipython==8.32.0

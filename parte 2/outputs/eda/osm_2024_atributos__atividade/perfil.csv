@@ -1,0 +1,5 @@
+﻿dataset,variavel,tipo,registos,validos,omissos,omissos_pct,distintos,media,desvio_padrao,minimo,p25,mediana,p75,maximo
+osm_2024_atributos__atividade,id,object,85431,85431,0,0.0,85431,,,,,,,
+osm_2024_atributos__atividade,tipo,object,85431,85431,0,0.0,20,,,,,,,
+osm_2024_atributos__atividade,lat,float64,85431,85431,0,0.0,84940,39.77457655124252,1.406385986074848,36.9658186,38.7085679,39.7491627,41.1497632,42.152138
+osm_2024_atributos__atividade,lon,float64,85431,85431,0,0.0,84862,-8.560360822042348,0.5672909197723416,-9.5062166,-9.093087149999999,-8.613762,-8.30502145,-6.2152968

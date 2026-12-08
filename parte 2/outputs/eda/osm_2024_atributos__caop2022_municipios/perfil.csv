@@ -1,0 +1,3 @@
+﻿dataset,variavel,tipo,registos,validos,omissos,omissos_pct,distintos,media,desvio_padrao,minimo,p25,mediana,p75,maximo
+osm_2024_atributos__caop2022_municipios,municipio,object,278,278,0,0.0,278,,,,,,,
+osm_2024_atributos__caop2022_municipios,geometry,geometry,278,278,0,0.0,278,,,,,,,

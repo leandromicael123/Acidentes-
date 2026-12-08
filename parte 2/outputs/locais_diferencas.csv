@@ -1,0 +1,4 @@
+Modelo,Referência,Lugares,Diferença,"IC 2,5%","IC 97,5%",Blocos
+HGB Poisson sem histórico,Bayes empírico,20,-3.0,-11.0,5.0,1028
+HGB Poisson sem histórico,Bayes empírico,50,0.0,-19.0,20.0,1028
+HGB Poisson sem histórico,Bayes empírico,100,-3.0,-26.0,21.0,1028

@@ -1,0 +1,77 @@
+name: Publicar Figura A1
+on:
+  push:
+    branches: [Segunda-parte]
+    paths:
+      - '.github/workflows/publicar-figura-a1.yml'
+      - 'codigo/Parte2_PeoesCarros/fluxo_preparacao.py'
+      - 'codigo/Parte2_PeoesCarros/fluxo_preparacao.mmd'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publicar-figura-a1
+  cancel-in-progress: true
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/Segunda-parte'
+    runs-on: ubuntu-latest
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install matplotlib==3.10.1 pillow==11.2.1 reportlab==4.5.1
+      - name: Gerar e validar a figura A1
+        run: |
+          set -euo pipefail
+          C=codigo/Parte2_PeoesCarros
+          python -m py_compile "$C/fluxo_preparacao.py"
+          python "$C/fluxo_preparacao.py" --saida "$RUNNER_TEMP/a1"
+          python - <<'PY'
+          import hashlib, json, os, shutil
+          from pathlib import Path
+          from PIL import Image, ImageChops
+          base = Path("outputs/graficos")
+          manifesto = base / "validacao_figuras.json"
+          dados = json.loads(manifesto.read_text())
+          assert len(dados) == 19
+          for r in dados:
+              p = base / "png" / (r["figura"] + ".png")
+              assert hashlib.sha256(p.read_bytes()).hexdigest() == r["sha256"], p
+          origem = Path(os.environ["RUNNER_TEMP"]) / "a1"
+          p = origem / "fig-etapas.png"
+          with Image.open(p) as im:
+              im.verify()
+          with Image.open(p) as im:
+              rgb = im.convert("RGB")
+              assert rgb.width >= 1000 and rgb.height >= 350
+              assert ImageChops.difference(rgb, Image.new("RGB", rgb.size, "white")).getbbox()
+              assert min(im.info["dpi"]) >= 299
+              novos = dict(largura=rgb.width, altura=rgb.height, dpi=round(im.info["dpi"][0]), sha256=hashlib.sha256(p.read_bytes()).hexdigest())
+          alvos = [r for r in dados if r["figura"] == "fig-etapas"]
+          assert len(alvos) == 1
+          alvos[0].update(novos)
+          shutil.copyfile(p, base / "png" / p.name)
+          (base / "svg").mkdir(exist_ok=True)
+          shutil.copyfile(origem / "fig-etapas.svg", base / "svg" / "fig-etapas.svg")
+          manifesto.write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
+          for r in dados:
+              p = base / "png" / (r["figura"] + ".png")
+              assert hashlib.sha256(p.read_bytes()).hexdigest() == r["sha256"], p
+          print("Figura A1 validada a 300 dpi; 18 restantes PNG preservados.")
+          PY
+          python "$C/atlas_graficos.py" outputs/relatorios/Parte2_PeoesCarros.md outputs/graficos/figuras.pdf
+      - name: Publicar apenas a figura e o atlas
+        run: |
+          set -euo pipefail
+          git add -f outputs/graficos/png/fig-etapas.png outputs/graficos/svg/fig-etapas.svg outputs/graficos/validacao_figuras.json outputs/graficos/figuras.pdf
+          git diff --exit-code HEAD -- outputs/analise dados codigo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --cached --quiet; then
+            git commit -m "Publica Figura A1 revista e atualiza atlas"
+            git push origin HEAD:refs/heads/Segunda-parte
+          fi

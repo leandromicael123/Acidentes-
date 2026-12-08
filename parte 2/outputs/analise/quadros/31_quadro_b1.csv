@@ -1,0 +1,17 @@
+﻿Variável,Casos,Omissos (%),Tratamento
+Ponto do acidente (acidentes de 2013 a 2024),300.862,"7,62",O acidente fica fora da pergunta 1
+Luminosidade (acidentes),398.696,"0,16",Excluído dos modelos que usam a luminosidade
+Limite geral de velocidade (acidentes),398.696,"0,05",Excluído dos modelos que usam o limite
+Sexo (peões),65.981,"0,02",Fora do modelo da gravidade (Quadro B5)
+Grupo etário (peões),65.981,"0,07",Fora do modelo da gravidade (Quadro B5)
+Ação (peões),65.981,"1,32",Fora do modelo da gravidade (Quadro B5)
+"Ano da primeira matrícula, em falta ou impossível (condutores de ligeiros)",461.087,"0,57",O condutor fica fora da pergunta 2
+Lesão (condutores de ligeiros),461.087,"0,01",Fora da comparação emparelhada
+Sexo (condutores de ligeiros),461.087,"1,04",Categoria própria nos pares (Quadro 5).
+Grupo etário (condutores de ligeiros),461.087,"1,04",Categoria própria nos pares (Quadro 5).
+Uso do cinto (condutores de ligeiros),461.087,"1,97",Categoria própria nos pares (Quadro 5).
+Tipo de ligeiro (condutores de ligeiros),461.087,"0,19",Categoria própria nos pares (Quadro 5).
+Nome da rua no registo da polícia (atropelamentos junto a passadeiras da área de estudo),8.266,"3,77",Conta como nome diferente na confirmação da lista (secção 3.4)
+"N.º de vias da estrada (passadeiras da área de estudo, etiqueta do mapa)",38.949,"57,41",Categoria de informação em falta nos modelos (Quadro 3). Atributo excluído do agrupamento
+"Ilhéu (passadeiras da área de estudo, etiqueta do mapa)",38.949,"76,22",Categoria de informação em falta nos modelos (Quadro 3). Atributo excluído do agrupamento
+"Tipo de travessia, que diz se há semáforo (passadeiras da área de estudo, etiqueta do mapa)",38.949,"9,30",Categoria de informação em falta nos modelos (Quadro 3)

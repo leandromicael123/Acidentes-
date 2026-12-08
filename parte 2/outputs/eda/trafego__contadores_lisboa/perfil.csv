@@ -1,0 +1,7 @@
+﻿dataset,variavel,tipo,registos,validos,omissos,omissos_pct,distintos,media,desvio_padrao,minimo,p25,mediana,p75,maximo
+trafego__contadores_lisboa,Via,object,4,4,0,0.0,4,,,,,,,
+trafego__contadores_lisboa,Contador mais próximo,object,4,4,0,0.0,3,,,,,,,
+trafego__contadores_lisboa,Código,object,4,4,0,0.0,3,,,,,,,
+trafego__contadores_lisboa,Distância (m),int64,4,4,0,0.0,4,1819.5,1353.3643264102982,461.0,953.75,1624.0,2489.75,3569.0
+trafego__contadores_lisboa,Dias completos em 2023,int64,4,4,0,0.0,3,99.25,107.10236536448048,18.0,50.25,61.0,110.0,257.0
+trafego__contadores_lisboa,Veículos por dia completo,float64,4,4,0,0.0,3,32981.90236049981,3003.0346770732062,30680.15953307393,31612.91693244881,31923.83606557377,33292.821493624775,37399.77777777778

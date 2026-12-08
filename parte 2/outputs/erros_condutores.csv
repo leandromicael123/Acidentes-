@@ -1,0 +1,9 @@
+Modelo,Idade do carro,Graves,Graves nos alertas
+CatBoost + contexto,0–4,30,6.0
+CatBoost + contexto,5–9,48,24.0
+CatBoost + contexto,10–19,73,37.0
+CatBoost + contexto,20 ou mais,172,95.0
+Logística regularizada,0–4,30,6.0
+Logística regularizada,5–9,48,21.0
+Logística regularizada,10–19,73,39.0
+Logística regularizada,20 ou mais,172,93.0

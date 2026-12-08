@@ -1,0 +1,855 @@
+Ano,Grupo_etario,condutores,cenario
+2010,10-14,153,Antes
+2010,15-17,504,Antes
+2010,18-20,2898,Antes
+2010,21-24,4805,Antes
+2010,25-29,6597,Antes
+2010,30-34,6856,Antes
+2010,35-39,6331,Antes
+2010,40-44,5313,Antes
+2010,45-49,4792,Antes
+2010,50-54,4000,Antes
+2010,55-59,3252,Antes
+2010,6-9,28,Antes
+2010,65-69,1932,Antes
+2010,70-74,1565,Antes
+2010,<=5,4,Antes
+2010,>=75,1798,Antes
+2010,sem grupo,2800,Antes
+2010,vários,53,Antes
+2011,10-14,156,Antes
+2011,15-17,468,Antes
+2011,18-20,2602,Antes
+2011,21-24,4094,Antes
+2011,25-29,5458,Antes
+2011,30-34,5808,Antes
+2011,35-39,5910,Antes
+2011,40-44,4837,Antes
+2011,45-49,4397,Antes
+2011,50-54,3748,Antes
+2011,55-59,2968,Antes
+2011,6-9,35,Antes
+2011,65-69,1845,Antes
+2011,70-74,1449,Antes
+2011,<=5,4,Antes
+2011,>=75,1842,Antes
+2011,sem grupo,2674,Antes
+2011,vários,63,Antes
+2012,10-14,151,Antes
+2012,15-17,440,Antes
+2012,18-20,2244,Antes
+2012,21-24,3749,Antes
+2012,25-29,4673,Antes
+2012,30-34,5144,Antes
+2012,35-39,5413,Antes
+2012,40-44,4723,Antes
+2012,45-49,4150,Antes
+2012,50-54,3561,Antes
+2012,55-59,2983,Antes
+2012,6-9,27,Antes
+2012,65-69,1750,Antes
+2012,70-74,1427,Antes
+2012,<=5,1,Antes
+2012,>=75,1803,Antes
+2012,sem grupo,2419,Antes
+2012,vários,57,Antes
+2013,10-14,137,Antes
+2013,15-17,462,Antes
+2013,18-20,2157,Antes
+2013,21-24,3677,Antes
+2013,25-29,4609,Antes
+2013,30-34,5030,Antes
+2013,35-39,5662,Antes
+2013,40-44,4928,Antes
+2013,45-49,4135,Antes
+2013,50-54,3757,Antes
+2013,55-59,2933,Antes
+2013,6-9,37,Antes
+2013,65-69,1940,Antes
+2013,70-74,1511,Antes
+2013,<=5,4,Antes
+2013,>=75,2068,Antes
+2013,sem grupo,2514,Antes
+2013,vários,50,Antes
+2014,10-14,158,Antes
+2014,15-17,459,Antes
+2014,18-20,2168,Antes
+2014,21-24,3735,Antes
+2014,25-29,4461,Antes
+2014,30-34,4850,Antes
+2014,35-39,5412,Antes
+2014,40-44,4958,Antes
+2014,45-49,4257,Antes
+2014,50-54,3768,Antes
+2014,55-59,3194,Antes
+2014,6-9,28,Antes
+2014,65-69,1944,Antes
+2014,70-74,1592,Antes
+2014,<=5,4,Antes
+2014,>=75,2152,Antes
+2014,sem grupo,2555,Antes
+2014,vários,56,Antes
+2015,10-14,148,Antes
+2015,15-17,476,Antes
+2015,18-20,2371,Antes
+2015,21-24,3931,Antes
+2015,25-29,4592,Antes
+2015,30-34,4929,Antes
+2015,35-39,5408,Antes
+2015,40-44,5178,Antes
+2015,45-49,4600,Antes
+2015,50-54,4106,Antes
+2015,55-59,3418,Antes
+2015,6-9,16,Antes
+2015,65-69,2134,Antes
+2015,70-74,1722,Antes
+2015,<=5,1,Antes
+2015,>=75,2478,Antes
+2015,sem grupo,2839,Antes
+2015,vários,61,Antes
+2016,10-14,118,Antes
+2016,15-17,419,Antes
+2016,18-20,2347,Antes
+2016,21-24,4046,Antes
+2016,25-29,4865,Antes
+2016,30-34,4799,Antes
+2016,35-39,5317,Antes
+2016,40-44,5330,Antes
+2016,45-49,4585,Antes
+2016,50-54,4213,Antes
+2016,55-59,3579,Antes
+2016,6-9,14,Antes
+2016,65-69,2284,Antes
+2016,70-74,1775,Antes
+2016,<=5,4,Antes
+2016,>=75,2532,Antes
+2016,sem grupo,2874,Antes
+2016,vários,64,Antes
+2017,10-14,129,Antes
+2017,15-17,591,Antes
+2017,18-20,2662,Antes
+2017,21-24,4307,Antes
+2017,25-29,5175,Antes
+2017,30-34,4957,Antes
+2017,35-39,5484,Antes
+2017,40-44,6010,Antes
+2017,45-49,5173,Antes
+2017,50-54,4451,Antes
+2017,55-59,3855,Antes
+2017,6-9,17,Antes
+2017,65-69,2460,Antes
+2017,70-74,1953,Antes
+2017,<=5,3,Antes
+2017,>=75,2730,Antes
+2017,sem grupo,3231,Antes
+2017,vários,93,Antes
+2018,10-14,102,Antes
+2018,15-17,595,Antes
+2018,18-20,2601,Antes
+2018,21-24,4395,Antes
+2018,25-29,5241,Antes
+2018,30-34,4775,Antes
+2018,35-39,5228,Antes
+2018,40-44,5560,Antes
+2018,45-49,5103,Antes
+2018,50-54,4360,Antes
+2018,55-59,3906,Antes
+2018,6-9,24,Antes
+2018,65-69,2447,Antes
+2018,70-74,1938,Antes
+2018,<=5,2,Antes
+2018,>=75,2731,Antes
+2018,sem grupo,3190,Antes
+2018,vários,78,Antes
+2019,10-14,133,Antes
+2019,15-17,590,Antes
+2019,18-20,2786,Antes
+2019,21-24,4524,Antes
+2019,25-29,5347,Antes
+2019,30-34,4957,Antes
+2019,35-39,5266,Antes
+2019,40-44,5800,Antes
+2019,45-49,5390,Antes
+2019,50-54,4530,Antes
+2019,55-59,4045,Antes
+2019,6-9,11,Antes
+2019,65-69,2525,Antes
+2019,70-74,2078,Antes
+2019,<=5,2,Antes
+2019,>=75,2923,Antes
+2019,sem grupo,3754,Antes
+2019,vários,75,Antes
+2023,10-14,185,Antes
+2023,15-17,860,Antes
+2023,18-20,2574,Antes
+2023,21-24,4432,Antes
+2023,25-29,5494,Antes
+2023,30-34,4995,Antes
+2023,35-39,4941,Antes
+2023,40-44,5213,Antes
+2023,45-49,5510,Antes
+2023,50-54,4875,Antes
+2023,55-59,4055,Antes
+2023,6-9,19,Antes
+2023,60-64,3570,Antes
+2023,65-69,2720,Antes
+2023,70-74,2134,Antes
+2023,<=5,7,Antes
+2023,>=75,3209,Antes
+2023,sem grupo,2215,Antes
+2024,10-14,159,Antes
+2024,15-17,977,Antes
+2024,18-20,2712,Antes
+2024,21-24,4705,Antes
+2024,25-29,5915,Antes
+2024,30-34,5403,Antes
+2024,35-39,4944,Antes
+2024,40-44,5311,Antes
+2024,45-49,5574,Antes
+2024,50-54,5049,Antes
+2024,55-59,4255,Antes
+2024,6-9,13,Antes
+2024,60-64,3696,Antes
+2024,65-69,2812,Antes
+2024,70-74,2207,Antes
+2024,<=5,7,Antes
+2024,>=75,3348,Antes
+2024,sem grupo,2395,Antes
+2010,10-14,152,Sem repetições; sem expansão
+2010,15-17,495,Sem repetições; sem expansão
+2010,18-20,2823,Sem repetições; sem expansão
+2010,21-24,4699,Sem repetições; sem expansão
+2010,25-29,6455,Sem repetições; sem expansão
+2010,30-34,6721,Sem repetições; sem expansão
+2010,35-39,6225,Sem repetições; sem expansão
+2010,40-44,5196,Sem repetições; sem expansão
+2010,45-49,4709,Sem repetições; sem expansão
+2010,50-54,3908,Sem repetições; sem expansão
+2010,55-59,3187,Sem repetições; sem expansão
+2010,6-9,28,Sem repetições; sem expansão
+2010,65-69,1899,Sem repetições; sem expansão
+2010,70-74,1534,Sem repetições; sem expansão
+2010,<=5,4,Sem repetições; sem expansão
+2010,>=75,1743,Sem repetições; sem expansão
+2010,sem grupo,2743,Sem repetições; sem expansão
+2010,vários,52,Sem repetições; sem expansão
+2011,10-14,150,Sem repetições; sem expansão
+2011,15-17,446,Sem repetições; sem expansão
+2011,18-20,2536,Sem repetições; sem expansão
+2011,21-24,3987,Sem repetições; sem expansão
+2011,25-29,5320,Sem repetições; sem expansão
+2011,30-34,5678,Sem repetições; sem expansão
+2011,35-39,5780,Sem repetições; sem expansão
+2011,40-44,4713,Sem repetições; sem expansão
+2011,45-49,4262,Sem repetições; sem expansão
+2011,50-54,3633,Sem repetições; sem expansão
+2011,55-59,2880,Sem repetições; sem expansão
+2011,6-9,34,Sem repetições; sem expansão
+2011,65-69,1783,Sem repetições; sem expansão
+2011,70-74,1402,Sem repetições; sem expansão
+2011,<=5,4,Sem repetições; sem expansão
+2011,>=75,1778,Sem repetições; sem expansão
+2011,sem grupo,2606,Sem repetições; sem expansão
+2011,vários,62,Sem repetições; sem expansão
+2012,10-14,147,Sem repetições; sem expansão
+2012,15-17,430,Sem repetições; sem expansão
+2012,18-20,2188,Sem repetições; sem expansão
+2012,21-24,3671,Sem repetições; sem expansão
+2012,25-29,4594,Sem repetições; sem expansão
+2012,30-34,5055,Sem repetições; sem expansão
+2012,35-39,5305,Sem repetições; sem expansão
+2012,40-44,4625,Sem repetições; sem expansão
+2012,45-49,4061,Sem repetições; sem expansão
+2012,50-54,3489,Sem repetições; sem expansão
+2012,55-59,2926,Sem repetições; sem expansão
+2012,6-9,26,Sem repetições; sem expansão
+2012,65-69,1702,Sem repetições; sem expansão
+2012,70-74,1386,Sem repetições; sem expansão
+2012,<=5,1,Sem repetições; sem expansão
+2012,>=75,1745,Sem repetições; sem expansão
+2012,sem grupo,2369,Sem repetições; sem expansão
+2012,vários,57,Sem repetições; sem expansão
+2013,10-14,132,Sem repetições; sem expansão
+2013,15-17,454,Sem repetições; sem expansão
+2013,18-20,2117,Sem repetições; sem expansão
+2013,21-24,3606,Sem repetições; sem expansão
+2013,25-29,4534,Sem repetições; sem expansão
+2013,30-34,4944,Sem repetições; sem expansão
+2013,35-39,5572,Sem repetições; sem expansão
+2013,40-44,4843,Sem repetições; sem expansão
+2013,45-49,4067,Sem repetições; sem expansão
+2013,50-54,3684,Sem repetições; sem expansão
+2013,55-59,2877,Sem repetições; sem expansão
+2013,6-9,37,Sem repetições; sem expansão
+2013,65-69,1907,Sem repetições; sem expansão
+2013,70-74,1479,Sem repetições; sem expansão
+2013,<=5,4,Sem repetições; sem expansão
+2013,>=75,2014,Sem repetições; sem expansão
+2013,sem grupo,2469,Sem repetições; sem expansão
+2013,vários,50,Sem repetições; sem expansão
+2014,10-14,153,Sem repetições; sem expansão
+2014,15-17,446,Sem repetições; sem expansão
+2014,18-20,2125,Sem repetições; sem expansão
+2014,21-24,3670,Sem repetições; sem expansão
+2014,25-29,4390,Sem repetições; sem expansão
+2014,30-34,4786,Sem repetições; sem expansão
+2014,35-39,5331,Sem repetições; sem expansão
+2014,40-44,4877,Sem repetições; sem expansão
+2014,45-49,4195,Sem repetições; sem expansão
+2014,50-54,3701,Sem repetições; sem expansão
+2014,55-59,3131,Sem repetições; sem expansão
+2014,6-9,26,Sem repetições; sem expansão
+2014,65-69,1908,Sem repetições; sem expansão
+2014,70-74,1563,Sem repetições; sem expansão
+2014,<=5,4,Sem repetições; sem expansão
+2014,>=75,2089,Sem repetições; sem expansão
+2014,sem grupo,2519,Sem repetições; sem expansão
+2014,vários,56,Sem repetições; sem expansão
+2015,10-14,147,Sem repetições; sem expansão
+2015,15-17,467,Sem repetições; sem expansão
+2015,18-20,2343,Sem repetições; sem expansão
+2015,21-24,3866,Sem repetições; sem expansão
+2015,25-29,4527,Sem repetições; sem expansão
+2015,30-34,4854,Sem repetições; sem expansão
+2015,35-39,5329,Sem repetições; sem expansão
+2015,40-44,5092,Sem repetições; sem expansão
+2015,45-49,4512,Sem repetições; sem expansão
+2015,50-54,4035,Sem repetições; sem expansão
+2015,55-59,3351,Sem repetições; sem expansão
+2015,6-9,16,Sem repetições; sem expansão
+2015,65-69,2100,Sem repetições; sem expansão
+2015,70-74,1694,Sem repetições; sem expansão
+2015,<=5,1,Sem repetições; sem expansão
+2015,>=75,2417,Sem repetições; sem expansão
+2015,sem grupo,2794,Sem repetições; sem expansão
+2015,vários,60,Sem repetições; sem expansão
+2016,10-14,113,Sem repetições; sem expansão
+2016,15-17,412,Sem repetições; sem expansão
+2016,18-20,2307,Sem repetições; sem expansão
+2016,21-24,3986,Sem repetições; sem expansão
+2016,25-29,4805,Sem repetições; sem expansão
+2016,30-34,4740,Sem repetições; sem expansão
+2016,35-39,5253,Sem repetições; sem expansão
+2016,40-44,5261,Sem repetições; sem expansão
+2016,45-49,4514,Sem repetições; sem expansão
+2016,50-54,4169,Sem repetições; sem expansão
+2016,55-59,3526,Sem repetições; sem expansão
+2016,6-9,14,Sem repetições; sem expansão
+2016,65-69,2253,Sem repetições; sem expansão
+2016,70-74,1750,Sem repetições; sem expansão
+2016,<=5,4,Sem repetições; sem expansão
+2016,>=75,2485,Sem repetições; sem expansão
+2016,sem grupo,2833,Sem repetições; sem expansão
+2016,vários,64,Sem repetições; sem expansão
+2017,10-14,126,Sem repetições; sem expansão
+2017,15-17,579,Sem repetições; sem expansão
+2017,18-20,2620,Sem repetições; sem expansão
+2017,21-24,4246,Sem repetições; sem expansão
+2017,25-29,5103,Sem repetições; sem expansão
+2017,30-34,4885,Sem repetições; sem expansão
+2017,35-39,5433,Sem repetições; sem expansão
+2017,40-44,5925,Sem repetições; sem expansão
+2017,45-49,5113,Sem repetições; sem expansão
+2017,50-54,4394,Sem repetições; sem expansão
+2017,55-59,3815,Sem repetições; sem expansão
+2017,6-9,17,Sem repetições; sem expansão
+2017,65-69,2420,Sem repetições; sem expansão
+2017,70-74,1922,Sem repetições; sem expansão
+2017,<=5,3,Sem repetições; sem expansão
+2017,>=75,2676,Sem repetições; sem expansão
+2017,sem grupo,3188,Sem repetições; sem expansão
+2017,vários,93,Sem repetições; sem expansão
+2018,10-14,101,Sem repetições; sem expansão
+2018,15-17,581,Sem repetições; sem expansão
+2018,18-20,2582,Sem repetições; sem expansão
+2018,21-24,4358,Sem repetições; sem expansão
+2018,25-29,5190,Sem repetições; sem expansão
+2018,30-34,4731,Sem repetições; sem expansão
+2018,35-39,5187,Sem repetições; sem expansão
+2018,40-44,5508,Sem repetições; sem expansão
+2018,45-49,5058,Sem repetições; sem expansão
+2018,50-54,4304,Sem repetições; sem expansão
+2018,55-59,3855,Sem repetições; sem expansão
+2018,6-9,23,Sem repetições; sem expansão
+2018,65-69,2423,Sem repetições; sem expansão
+2018,70-74,1912,Sem repetições; sem expansão
+2018,<=5,2,Sem repetições; sem expansão
+2018,>=75,2695,Sem repetições; sem expansão
+2018,sem grupo,3164,Sem repetições; sem expansão
+2018,vários,78,Sem repetições; sem expansão
+2019,10-14,133,Sem repetições; sem expansão
+2019,15-17,586,Sem repetições; sem expansão
+2019,18-20,2767,Sem repetições; sem expansão
+2019,21-24,4502,Sem repetições; sem expansão
+2019,25-29,5313,Sem repetições; sem expansão
+2019,30-34,4932,Sem repetições; sem expansão
+2019,35-39,5231,Sem repetições; sem expansão
+2019,40-44,5772,Sem repetições; sem expansão
+2019,45-49,5369,Sem repetições; sem expansão
+2019,50-54,4504,Sem repetições; sem expansão
+2019,55-59,4032,Sem repetições; sem expansão
+2019,6-9,11,Sem repetições; sem expansão
+2019,65-69,2510,Sem repetições; sem expansão
+2019,70-74,2069,Sem repetições; sem expansão
+2019,<=5,2,Sem repetições; sem expansão
+2019,>=75,2904,Sem repetições; sem expansão
+2019,sem grupo,3738,Sem repetições; sem expansão
+2019,vários,75,Sem repetições; sem expansão
+2023,10-14,185,Sem repetições; sem expansão
+2023,15-17,860,Sem repetições; sem expansão
+2023,18-20,2574,Sem repetições; sem expansão
+2023,21-24,4432,Sem repetições; sem expansão
+2023,25-29,5494,Sem repetições; sem expansão
+2023,30-34,4995,Sem repetições; sem expansão
+2023,35-39,4941,Sem repetições; sem expansão
+2023,40-44,5213,Sem repetições; sem expansão
+2023,45-49,5510,Sem repetições; sem expansão
+2023,50-54,4875,Sem repetições; sem expansão
+2023,55-59,4055,Sem repetições; sem expansão
+2023,6-9,19,Sem repetições; sem expansão
+2023,60-64,3570,Sem repetições; sem expansão
+2023,65-69,2720,Sem repetições; sem expansão
+2023,70-74,2134,Sem repetições; sem expansão
+2023,<=5,7,Sem repetições; sem expansão
+2023,>=75,3209,Sem repetições; sem expansão
+2023,sem grupo,2215,Sem repetições; sem expansão
+2024,10-14,159,Sem repetições; sem expansão
+2024,15-17,977,Sem repetições; sem expansão
+2024,18-20,2712,Sem repetições; sem expansão
+2024,21-24,4705,Sem repetições; sem expansão
+2024,25-29,5915,Sem repetições; sem expansão
+2024,30-34,5403,Sem repetições; sem expansão
+2024,35-39,4944,Sem repetições; sem expansão
+2024,40-44,5311,Sem repetições; sem expansão
+2024,45-49,5574,Sem repetições; sem expansão
+2024,50-54,5049,Sem repetições; sem expansão
+2024,55-59,4255,Sem repetições; sem expansão
+2024,6-9,13,Sem repetições; sem expansão
+2024,60-64,3696,Sem repetições; sem expansão
+2024,65-69,2812,Sem repetições; sem expansão
+2024,70-74,2207,Sem repetições; sem expansão
+2024,<=5,7,Sem repetições; sem expansão
+2024,>=75,3348,Sem repetições; sem expansão
+2024,sem grupo,2395,Sem repetições; sem expansão
+2010,10-14,154,Contagens expandidas; idade 60–64 desconhecida
+2010,15-17,495,Contagens expandidas; idade 60–64 desconhecida
+2010,18-20,2832,Contagens expandidas; idade 60–64 desconhecida
+2010,21-24,4703,Contagens expandidas; idade 60–64 desconhecida
+2010,25-29,6468,Contagens expandidas; idade 60–64 desconhecida
+2010,30-34,6735,Contagens expandidas; idade 60–64 desconhecida
+2010,35-39,6247,Contagens expandidas; idade 60–64 desconhecida
+2010,40-44,5210,Contagens expandidas; idade 60–64 desconhecida
+2010,45-49,4715,Contagens expandidas; idade 60–64 desconhecida
+2010,50-54,3913,Contagens expandidas; idade 60–64 desconhecida
+2010,55-59,3195,Contagens expandidas; idade 60–64 desconhecida
+2010,6-9,28,Contagens expandidas; idade 60–64 desconhecida
+2010,65-69,1903,Contagens expandidas; idade 60–64 desconhecida
+2010,70-74,1536,Contagens expandidas; idade 60–64 desconhecida
+2010,<=5,4,Contagens expandidas; idade 60–64 desconhecida
+2010,>=75,1745,Contagens expandidas; idade 60–64 desconhecida
+2010,sem grupo,2745,Contagens expandidas; idade 60–64 desconhecida
+2011,10-14,153,Contagens expandidas; idade 60–64 desconhecida
+2011,15-17,447,Contagens expandidas; idade 60–64 desconhecida
+2011,18-20,2541,Contagens expandidas; idade 60–64 desconhecida
+2011,21-24,3997,Contagens expandidas; idade 60–64 desconhecida
+2011,25-29,5335,Contagens expandidas; idade 60–64 desconhecida
+2011,30-34,5696,Contagens expandidas; idade 60–64 desconhecida
+2011,35-39,5802,Contagens expandidas; idade 60–64 desconhecida
+2011,40-44,4728,Contagens expandidas; idade 60–64 desconhecida
+2011,45-49,4279,Contagens expandidas; idade 60–64 desconhecida
+2011,50-54,3644,Contagens expandidas; idade 60–64 desconhecida
+2011,55-59,2887,Contagens expandidas; idade 60–64 desconhecida
+2011,6-9,35,Contagens expandidas; idade 60–64 desconhecida
+2011,65-69,1783,Contagens expandidas; idade 60–64 desconhecida
+2011,70-74,1404,Contagens expandidas; idade 60–64 desconhecida
+2011,<=5,4,Contagens expandidas; idade 60–64 desconhecida
+2011,>=75,1780,Contagens expandidas; idade 60–64 desconhecida
+2011,sem grupo,2608,Contagens expandidas; idade 60–64 desconhecida
+2012,10-14,149,Contagens expandidas; idade 60–64 desconhecida
+2012,15-17,430,Contagens expandidas; idade 60–64 desconhecida
+2012,18-20,2189,Contagens expandidas; idade 60–64 desconhecida
+2012,21-24,3679,Contagens expandidas; idade 60–64 desconhecida
+2012,25-29,4612,Contagens expandidas; idade 60–64 desconhecida
+2012,30-34,5072,Contagens expandidas; idade 60–64 desconhecida
+2012,35-39,5328,Contagens expandidas; idade 60–64 desconhecida
+2012,40-44,4632,Contagens expandidas; idade 60–64 desconhecida
+2012,45-49,4077,Contagens expandidas; idade 60–64 desconhecida
+2012,50-54,3494,Contagens expandidas; idade 60–64 desconhecida
+2012,55-59,2935,Contagens expandidas; idade 60–64 desconhecida
+2012,6-9,27,Contagens expandidas; idade 60–64 desconhecida
+2012,65-69,1707,Contagens expandidas; idade 60–64 desconhecida
+2012,70-74,1389,Contagens expandidas; idade 60–64 desconhecida
+2012,<=5,1,Contagens expandidas; idade 60–64 desconhecida
+2012,>=75,1746,Contagens expandidas; idade 60–64 desconhecida
+2012,sem grupo,2369,Contagens expandidas; idade 60–64 desconhecida
+2013,10-14,136,Contagens expandidas; idade 60–64 desconhecida
+2013,15-17,456,Contagens expandidas; idade 60–64 desconhecida
+2013,18-20,2120,Contagens expandidas; idade 60–64 desconhecida
+2013,21-24,3611,Contagens expandidas; idade 60–64 desconhecida
+2013,25-29,4537,Contagens expandidas; idade 60–64 desconhecida
+2013,30-34,4959,Contagens expandidas; idade 60–64 desconhecida
+2013,35-39,5594,Contagens expandidas; idade 60–64 desconhecida
+2013,40-44,4858,Contagens expandidas; idade 60–64 desconhecida
+2013,45-49,4080,Contagens expandidas; idade 60–64 desconhecida
+2013,50-54,3693,Contagens expandidas; idade 60–64 desconhecida
+2013,55-59,2882,Contagens expandidas; idade 60–64 desconhecida
+2013,6-9,37,Contagens expandidas; idade 60–64 desconhecida
+2013,65-69,1909,Contagens expandidas; idade 60–64 desconhecida
+2013,70-74,1480,Contagens expandidas; idade 60–64 desconhecida
+2013,<=5,4,Contagens expandidas; idade 60–64 desconhecida
+2013,>=75,2016,Contagens expandidas; idade 60–64 desconhecida
+2013,sem grupo,2469,Contagens expandidas; idade 60–64 desconhecida
+2014,10-14,155,Contagens expandidas; idade 60–64 desconhecida
+2014,15-17,451,Contagens expandidas; idade 60–64 desconhecida
+2014,18-20,2129,Contagens expandidas; idade 60–64 desconhecida
+2014,21-24,3681,Contagens expandidas; idade 60–64 desconhecida
+2014,25-29,4403,Contagens expandidas; idade 60–64 desconhecida
+2014,30-34,4794,Contagens expandidas; idade 60–64 desconhecida
+2014,35-39,5344,Contagens expandidas; idade 60–64 desconhecida
+2014,40-44,4900,Contagens expandidas; idade 60–64 desconhecida
+2014,45-49,4207,Contagens expandidas; idade 60–64 desconhecida
+2014,50-54,3706,Contagens expandidas; idade 60–64 desconhecida
+2014,55-59,3139,Contagens expandidas; idade 60–64 desconhecida
+2014,6-9,26,Contagens expandidas; idade 60–64 desconhecida
+2014,65-69,1913,Contagens expandidas; idade 60–64 desconhecida
+2014,70-74,1567,Contagens expandidas; idade 60–64 desconhecida
+2014,<=5,4,Contagens expandidas; idade 60–64 desconhecida
+2014,>=75,2090,Contagens expandidas; idade 60–64 desconhecida
+2014,sem grupo,2519,Contagens expandidas; idade 60–64 desconhecida
+2015,10-14,149,Contagens expandidas; idade 60–64 desconhecida
+2015,15-17,469,Contagens expandidas; idade 60–64 desconhecida
+2015,18-20,2347,Contagens expandidas; idade 60–64 desconhecida
+2015,21-24,3873,Contagens expandidas; idade 60–64 desconhecida
+2015,25-29,4540,Contagens expandidas; idade 60–64 desconhecida
+2015,30-34,4864,Contagens expandidas; idade 60–64 desconhecida
+2015,35-39,5348,Contagens expandidas; idade 60–64 desconhecida
+2015,40-44,5113,Contagens expandidas; idade 60–64 desconhecida
+2015,45-49,4530,Contagens expandidas; idade 60–64 desconhecida
+2015,50-54,4043,Contagens expandidas; idade 60–64 desconhecida
+2015,55-59,3360,Contagens expandidas; idade 60–64 desconhecida
+2015,6-9,16,Contagens expandidas; idade 60–64 desconhecida
+2015,65-69,2105,Contagens expandidas; idade 60–64 desconhecida
+2015,70-74,1697,Contagens expandidas; idade 60–64 desconhecida
+2015,<=5,1,Contagens expandidas; idade 60–64 desconhecida
+2015,>=75,2419,Contagens expandidas; idade 60–64 desconhecida
+2015,sem grupo,2794,Contagens expandidas; idade 60–64 desconhecida
+2016,10-14,113,Contagens expandidas; idade 60–64 desconhecida
+2016,15-17,415,Contagens expandidas; idade 60–64 desconhecida
+2016,18-20,2311,Contagens expandidas; idade 60–64 desconhecida
+2016,21-24,3997,Contagens expandidas; idade 60–64 desconhecida
+2016,25-29,4812,Contagens expandidas; idade 60–64 desconhecida
+2016,30-34,4758,Contagens expandidas; idade 60–64 desconhecida
+2016,35-39,5269,Contagens expandidas; idade 60–64 desconhecida
+2016,40-44,5284,Contagens expandidas; idade 60–64 desconhecida
+2016,45-49,4529,Contagens expandidas; idade 60–64 desconhecida
+2016,50-54,4180,Contagens expandidas; idade 60–64 desconhecida
+2016,55-59,3536,Contagens expandidas; idade 60–64 desconhecida
+2016,6-9,14,Contagens expandidas; idade 60–64 desconhecida
+2016,65-69,2263,Contagens expandidas; idade 60–64 desconhecida
+2016,70-74,1751,Contagens expandidas; idade 60–64 desconhecida
+2016,<=5,4,Contagens expandidas; idade 60–64 desconhecida
+2016,>=75,2487,Contagens expandidas; idade 60–64 desconhecida
+2016,sem grupo,2833,Contagens expandidas; idade 60–64 desconhecida
+2017,10-14,127,Contagens expandidas; idade 60–64 desconhecida
+2017,15-17,583,Contagens expandidas; idade 60–64 desconhecida
+2017,18-20,2627,Contagens expandidas; idade 60–64 desconhecida
+2017,21-24,4257,Contagens expandidas; idade 60–64 desconhecida
+2017,25-29,5119,Contagens expandidas; idade 60–64 desconhecida
+2017,30-34,4915,Contagens expandidas; idade 60–64 desconhecida
+2017,35-39,5465,Contagens expandidas; idade 60–64 desconhecida
+2017,40-44,5953,Contagens expandidas; idade 60–64 desconhecida
+2017,45-49,5135,Contagens expandidas; idade 60–64 desconhecida
+2017,50-54,4406,Contagens expandidas; idade 60–64 desconhecida
+2017,55-59,3830,Contagens expandidas; idade 60–64 desconhecida
+2017,6-9,17,Contagens expandidas; idade 60–64 desconhecida
+2017,65-69,2432,Contagens expandidas; idade 60–64 desconhecida
+2017,70-74,1922,Contagens expandidas; idade 60–64 desconhecida
+2017,<=5,3,Contagens expandidas; idade 60–64 desconhecida
+2017,>=75,2678,Contagens expandidas; idade 60–64 desconhecida
+2017,sem grupo,3188,Contagens expandidas; idade 60–64 desconhecida
+2018,10-14,103,Contagens expandidas; idade 60–64 desconhecida
+2018,15-17,584,Contagens expandidas; idade 60–64 desconhecida
+2018,18-20,2588,Contagens expandidas; idade 60–64 desconhecida
+2018,21-24,4367,Contagens expandidas; idade 60–64 desconhecida
+2018,25-29,5205,Contagens expandidas; idade 60–64 desconhecida
+2018,30-34,4747,Contagens expandidas; idade 60–64 desconhecida
+2018,35-39,5208,Contagens expandidas; idade 60–64 desconhecida
+2018,40-44,5535,Contagens expandidas; idade 60–64 desconhecida
+2018,45-49,5079,Contagens expandidas; idade 60–64 desconhecida
+2018,50-54,4321,Contagens expandidas; idade 60–64 desconhecida
+2018,55-59,3864,Contagens expandidas; idade 60–64 desconhecida
+2018,6-9,23,Contagens expandidas; idade 60–64 desconhecida
+2018,65-69,2427,Contagens expandidas; idade 60–64 desconhecida
+2018,70-74,1917,Contagens expandidas; idade 60–64 desconhecida
+2018,<=5,2,Contagens expandidas; idade 60–64 desconhecida
+2018,>=75,2697,Contagens expandidas; idade 60–64 desconhecida
+2018,sem grupo,3164,Contagens expandidas; idade 60–64 desconhecida
+2019,10-14,134,Contagens expandidas; idade 60–64 desconhecida
+2019,15-17,595,Contagens expandidas; idade 60–64 desconhecida
+2019,18-20,2772,Contagens expandidas; idade 60–64 desconhecida
+2019,21-24,4514,Contagens expandidas; idade 60–64 desconhecida
+2019,25-29,5326,Contagens expandidas; idade 60–64 desconhecida
+2019,30-34,4946,Contagens expandidas; idade 60–64 desconhecida
+2019,35-39,5241,Contagens expandidas; idade 60–64 desconhecida
+2019,40-44,5798,Contagens expandidas; idade 60–64 desconhecida
+2019,45-49,5381,Contagens expandidas; idade 60–64 desconhecida
+2019,50-54,4522,Contagens expandidas; idade 60–64 desconhecida
+2019,55-59,4045,Contagens expandidas; idade 60–64 desconhecida
+2019,6-9,12,Contagens expandidas; idade 60–64 desconhecida
+2019,65-69,2516,Contagens expandidas; idade 60–64 desconhecida
+2019,70-74,2075,Contagens expandidas; idade 60–64 desconhecida
+2019,<=5,2,Contagens expandidas; idade 60–64 desconhecida
+2019,>=75,2909,Contagens expandidas; idade 60–64 desconhecida
+2019,sem grupo,3742,Contagens expandidas; idade 60–64 desconhecida
+2023,10-14,185,Contagens expandidas; idade 60–64 desconhecida
+2023,15-17,860,Contagens expandidas; idade 60–64 desconhecida
+2023,18-20,2574,Contagens expandidas; idade 60–64 desconhecida
+2023,21-24,4432,Contagens expandidas; idade 60–64 desconhecida
+2023,25-29,5494,Contagens expandidas; idade 60–64 desconhecida
+2023,30-34,4995,Contagens expandidas; idade 60–64 desconhecida
+2023,35-39,4941,Contagens expandidas; idade 60–64 desconhecida
+2023,40-44,5213,Contagens expandidas; idade 60–64 desconhecida
+2023,45-49,5510,Contagens expandidas; idade 60–64 desconhecida
+2023,50-54,4875,Contagens expandidas; idade 60–64 desconhecida
+2023,55-59,4055,Contagens expandidas; idade 60–64 desconhecida
+2023,6-9,19,Contagens expandidas; idade 60–64 desconhecida
+2023,60-64,3570,Contagens expandidas; idade 60–64 desconhecida
+2023,65-69,2720,Contagens expandidas; idade 60–64 desconhecida
+2023,70-74,2134,Contagens expandidas; idade 60–64 desconhecida
+2023,<=5,7,Contagens expandidas; idade 60–64 desconhecida
+2023,>=75,3209,Contagens expandidas; idade 60–64 desconhecida
+2023,sem grupo,2215,Contagens expandidas; idade 60–64 desconhecida
+2024,10-14,159,Contagens expandidas; idade 60–64 desconhecida
+2024,15-17,977,Contagens expandidas; idade 60–64 desconhecida
+2024,18-20,2712,Contagens expandidas; idade 60–64 desconhecida
+2024,21-24,4705,Contagens expandidas; idade 60–64 desconhecida
+2024,25-29,5915,Contagens expandidas; idade 60–64 desconhecida
+2024,30-34,5403,Contagens expandidas; idade 60–64 desconhecida
+2024,35-39,4944,Contagens expandidas; idade 60–64 desconhecida
+2024,40-44,5311,Contagens expandidas; idade 60–64 desconhecida
+2024,45-49,5574,Contagens expandidas; idade 60–64 desconhecida
+2024,50-54,5049,Contagens expandidas; idade 60–64 desconhecida
+2024,55-59,4255,Contagens expandidas; idade 60–64 desconhecida
+2024,6-9,13,Contagens expandidas; idade 60–64 desconhecida
+2024,60-64,3696,Contagens expandidas; idade 60–64 desconhecida
+2024,65-69,2812,Contagens expandidas; idade 60–64 desconhecida
+2024,70-74,2207,Contagens expandidas; idade 60–64 desconhecida
+2024,<=5,7,Contagens expandidas; idade 60–64 desconhecida
+2024,>=75,3348,Contagens expandidas; idade 60–64 desconhecida
+2024,sem grupo,2395,Contagens expandidas; idade 60–64 desconhecida
+2010,10-14,154,Corrigido; 60–64 inferido
+2010,15-17,495,Corrigido; 60–64 inferido
+2010,18-20,2832,Corrigido; 60–64 inferido
+2010,21-24,4703,Corrigido; 60–64 inferido
+2010,25-29,6468,Corrigido; 60–64 inferido
+2010,30-34,6735,Corrigido; 60–64 inferido
+2010,35-39,6247,Corrigido; 60–64 inferido
+2010,40-44,5210,Corrigido; 60–64 inferido
+2010,45-49,4715,Corrigido; 60–64 inferido
+2010,50-54,3913,Corrigido; 60–64 inferido
+2010,55-59,3195,Corrigido; 60–64 inferido
+2010,6-9,28,Corrigido; 60–64 inferido
+2010,60-64,2538,Corrigido; 60–64 inferido
+2010,65-69,1903,Corrigido; 60–64 inferido
+2010,70-74,1536,Corrigido; 60–64 inferido
+2010,<=5,4,Corrigido; 60–64 inferido
+2010,>=75,1745,Corrigido; 60–64 inferido
+2010,sem grupo,207,Corrigido; 60–64 inferido
+2011,10-14,153,Corrigido; 60–64 inferido
+2011,15-17,447,Corrigido; 60–64 inferido
+2011,18-20,2541,Corrigido; 60–64 inferido
+2011,21-24,3997,Corrigido; 60–64 inferido
+2011,25-29,5335,Corrigido; 60–64 inferido
+2011,30-34,5696,Corrigido; 60–64 inferido
+2011,35-39,5802,Corrigido; 60–64 inferido
+2011,40-44,4728,Corrigido; 60–64 inferido
+2011,45-49,4279,Corrigido; 60–64 inferido
+2011,50-54,3644,Corrigido; 60–64 inferido
+2011,55-59,2887,Corrigido; 60–64 inferido
+2011,6-9,35,Corrigido; 60–64 inferido
+2011,60-64,2444,Corrigido; 60–64 inferido
+2011,65-69,1783,Corrigido; 60–64 inferido
+2011,70-74,1404,Corrigido; 60–64 inferido
+2011,<=5,4,Corrigido; 60–64 inferido
+2011,>=75,1780,Corrigido; 60–64 inferido
+2011,sem grupo,164,Corrigido; 60–64 inferido
+2012,10-14,149,Corrigido; 60–64 inferido
+2012,15-17,430,Corrigido; 60–64 inferido
+2012,18-20,2189,Corrigido; 60–64 inferido
+2012,21-24,3679,Corrigido; 60–64 inferido
+2012,25-29,4612,Corrigido; 60–64 inferido
+2012,30-34,5072,Corrigido; 60–64 inferido
+2012,35-39,5328,Corrigido; 60–64 inferido
+2012,40-44,4632,Corrigido; 60–64 inferido
+2012,45-49,4077,Corrigido; 60–64 inferido
+2012,50-54,3494,Corrigido; 60–64 inferido
+2012,55-59,2935,Corrigido; 60–64 inferido
+2012,6-9,27,Corrigido; 60–64 inferido
+2012,60-64,2293,Corrigido; 60–64 inferido
+2012,65-69,1707,Corrigido; 60–64 inferido
+2012,70-74,1389,Corrigido; 60–64 inferido
+2012,<=5,1,Corrigido; 60–64 inferido
+2012,>=75,1746,Corrigido; 60–64 inferido
+2012,sem grupo,76,Corrigido; 60–64 inferido
+2013,10-14,136,Corrigido; 60–64 inferido
+2013,15-17,456,Corrigido; 60–64 inferido
+2013,18-20,2120,Corrigido; 60–64 inferido
+2013,21-24,3611,Corrigido; 60–64 inferido
+2013,25-29,4537,Corrigido; 60–64 inferido
+2013,30-34,4959,Corrigido; 60–64 inferido
+2013,35-39,5594,Corrigido; 60–64 inferido
+2013,40-44,4858,Corrigido; 60–64 inferido
+2013,45-49,4080,Corrigido; 60–64 inferido
+2013,50-54,3693,Corrigido; 60–64 inferido
+2013,55-59,2882,Corrigido; 60–64 inferido
+2013,6-9,37,Corrigido; 60–64 inferido
+2013,60-64,2396,Corrigido; 60–64 inferido
+2013,65-69,1909,Corrigido; 60–64 inferido
+2013,70-74,1480,Corrigido; 60–64 inferido
+2013,<=5,4,Corrigido; 60–64 inferido
+2013,>=75,2016,Corrigido; 60–64 inferido
+2013,sem grupo,73,Corrigido; 60–64 inferido
+2014,10-14,155,Corrigido; 60–64 inferido
+2014,15-17,451,Corrigido; 60–64 inferido
+2014,18-20,2129,Corrigido; 60–64 inferido
+2014,21-24,3681,Corrigido; 60–64 inferido
+2014,25-29,4403,Corrigido; 60–64 inferido
+2014,30-34,4794,Corrigido; 60–64 inferido
+2014,35-39,5344,Corrigido; 60–64 inferido
+2014,40-44,4900,Corrigido; 60–64 inferido
+2014,45-49,4207,Corrigido; 60–64 inferido
+2014,50-54,3706,Corrigido; 60–64 inferido
+2014,55-59,3139,Corrigido; 60–64 inferido
+2014,6-9,26,Corrigido; 60–64 inferido
+2014,60-64,2443,Corrigido; 60–64 inferido
+2014,65-69,1913,Corrigido; 60–64 inferido
+2014,70-74,1567,Corrigido; 60–64 inferido
+2014,<=5,4,Corrigido; 60–64 inferido
+2014,>=75,2090,Corrigido; 60–64 inferido
+2014,sem grupo,76,Corrigido; 60–64 inferido
+2015,10-14,149,Corrigido; 60–64 inferido
+2015,15-17,469,Corrigido; 60–64 inferido
+2015,18-20,2347,Corrigido; 60–64 inferido
+2015,21-24,3873,Corrigido; 60–64 inferido
+2015,25-29,4540,Corrigido; 60–64 inferido
+2015,30-34,4864,Corrigido; 60–64 inferido
+2015,35-39,5348,Corrigido; 60–64 inferido
+2015,40-44,5113,Corrigido; 60–64 inferido
+2015,45-49,4530,Corrigido; 60–64 inferido
+2015,50-54,4043,Corrigido; 60–64 inferido
+2015,55-59,3360,Corrigido; 60–64 inferido
+2015,6-9,16,Corrigido; 60–64 inferido
+2015,60-64,2725,Corrigido; 60–64 inferido
+2015,65-69,2105,Corrigido; 60–64 inferido
+2015,70-74,1697,Corrigido; 60–64 inferido
+2015,<=5,1,Corrigido; 60–64 inferido
+2015,>=75,2419,Corrigido; 60–64 inferido
+2015,sem grupo,69,Corrigido; 60–64 inferido
+2016,10-14,113,Corrigido; 60–64 inferido
+2016,15-17,415,Corrigido; 60–64 inferido
+2016,18-20,2311,Corrigido; 60–64 inferido
+2016,21-24,3997,Corrigido; 60–64 inferido
+2016,25-29,4812,Corrigido; 60–64 inferido
+2016,30-34,4758,Corrigido; 60–64 inferido
+2016,35-39,5269,Corrigido; 60–64 inferido
+2016,40-44,5284,Corrigido; 60–64 inferido
+2016,45-49,4529,Corrigido; 60–64 inferido
+2016,50-54,4180,Corrigido; 60–64 inferido
+2016,55-59,3536,Corrigido; 60–64 inferido
+2016,6-9,14,Corrigido; 60–64 inferido
+2016,60-64,2756,Corrigido; 60–64 inferido
+2016,65-69,2263,Corrigido; 60–64 inferido
+2016,70-74,1751,Corrigido; 60–64 inferido
+2016,<=5,4,Corrigido; 60–64 inferido
+2016,>=75,2487,Corrigido; 60–64 inferido
+2016,sem grupo,77,Corrigido; 60–64 inferido
+2017,10-14,127,Corrigido; 60–64 inferido
+2017,15-17,583,Corrigido; 60–64 inferido
+2017,18-20,2627,Corrigido; 60–64 inferido
+2017,21-24,4257,Corrigido; 60–64 inferido
+2017,25-29,5119,Corrigido; 60–64 inferido
+2017,30-34,4915,Corrigido; 60–64 inferido
+2017,35-39,5465,Corrigido; 60–64 inferido
+2017,40-44,5953,Corrigido; 60–64 inferido
+2017,45-49,5135,Corrigido; 60–64 inferido
+2017,50-54,4406,Corrigido; 60–64 inferido
+2017,55-59,3830,Corrigido; 60–64 inferido
+2017,6-9,17,Corrigido; 60–64 inferido
+2017,60-64,3087,Corrigido; 60–64 inferido
+2017,65-69,2432,Corrigido; 60–64 inferido
+2017,70-74,1922,Corrigido; 60–64 inferido
+2017,<=5,3,Corrigido; 60–64 inferido
+2017,>=75,2678,Corrigido; 60–64 inferido
+2017,sem grupo,101,Corrigido; 60–64 inferido
+2018,10-14,103,Corrigido; 60–64 inferido
+2018,15-17,584,Corrigido; 60–64 inferido
+2018,18-20,2588,Corrigido; 60–64 inferido
+2018,21-24,4367,Corrigido; 60–64 inferido
+2018,25-29,5205,Corrigido; 60–64 inferido
+2018,30-34,4747,Corrigido; 60–64 inferido
+2018,35-39,5208,Corrigido; 60–64 inferido
+2018,40-44,5535,Corrigido; 60–64 inferido
+2018,45-49,5079,Corrigido; 60–64 inferido
+2018,50-54,4321,Corrigido; 60–64 inferido
+2018,55-59,3864,Corrigido; 60–64 inferido
+2018,6-9,23,Corrigido; 60–64 inferido
+2018,60-64,3066,Corrigido; 60–64 inferido
+2018,65-69,2427,Corrigido; 60–64 inferido
+2018,70-74,1917,Corrigido; 60–64 inferido
+2018,<=5,2,Corrigido; 60–64 inferido
+2018,>=75,2697,Corrigido; 60–64 inferido
+2018,sem grupo,98,Corrigido; 60–64 inferido
+2019,10-14,134,Corrigido; 60–64 inferido
+2019,15-17,595,Corrigido; 60–64 inferido
+2019,18-20,2772,Corrigido; 60–64 inferido
+2019,21-24,4514,Corrigido; 60–64 inferido
+2019,25-29,5326,Corrigido; 60–64 inferido
+2019,30-34,4946,Corrigido; 60–64 inferido
+2019,35-39,5241,Corrigido; 60–64 inferido
+2019,40-44,5798,Corrigido; 60–64 inferido
+2019,45-49,5381,Corrigido; 60–64 inferido
+2019,50-54,4522,Corrigido; 60–64 inferido
+2019,55-59,4045,Corrigido; 60–64 inferido
+2019,6-9,12,Corrigido; 60–64 inferido
+2019,60-64,3227,Corrigido; 60–64 inferido
+2019,65-69,2516,Corrigido; 60–64 inferido
+2019,70-74,2075,Corrigido; 60–64 inferido
+2019,<=5,2,Corrigido; 60–64 inferido
+2019,>=75,2909,Corrigido; 60–64 inferido
+2019,sem grupo,515,Corrigido; 60–64 inferido
+2023,10-14,185,Corrigido; 60–64 inferido
+2023,15-17,860,Corrigido; 60–64 inferido
+2023,18-20,2574,Corrigido; 60–64 inferido
+2023,21-24,4432,Corrigido; 60–64 inferido
+2023,25-29,5494,Corrigido; 60–64 inferido
+2023,30-34,4995,Corrigido; 60–64 inferido
+2023,35-39,4941,Corrigido; 60–64 inferido
+2023,40-44,5213,Corrigido; 60–64 inferido
+2023,45-49,5510,Corrigido; 60–64 inferido
+2023,50-54,4875,Corrigido; 60–64 inferido
+2023,55-59,4055,Corrigido; 60–64 inferido
+2023,6-9,19,Corrigido; 60–64 inferido
+2023,60-64,3570,Corrigido; 60–64 inferido
+2023,65-69,2720,Corrigido; 60–64 inferido
+2023,70-74,2134,Corrigido; 60–64 inferido
+2023,<=5,7,Corrigido; 60–64 inferido
+2023,>=75,3209,Corrigido; 60–64 inferido
+2023,sem grupo,2215,Corrigido; 60–64 inferido
+2024,10-14,159,Corrigido; 60–64 inferido
+2024,15-17,977,Corrigido; 60–64 inferido
+2024,18-20,2712,Corrigido; 60–64 inferido
+2024,21-24,4705,Corrigido; 60–64 inferido
+2024,25-29,5915,Corrigido; 60–64 inferido
+2024,30-34,5403,Corrigido; 60–64 inferido
+2024,35-39,4944,Corrigido; 60–64 inferido
+2024,40-44,5311,Corrigido; 60–64 inferido
+2024,45-49,5574,Corrigido; 60–64 inferido
+2024,50-54,5049,Corrigido; 60–64 inferido
+2024,55-59,4255,Corrigido; 60–64 inferido
+2024,6-9,13,Corrigido; 60–64 inferido
+2024,60-64,3696,Corrigido; 60–64 inferido
+2024,65-69,2812,Corrigido; 60–64 inferido
+2024,70-74,2207,Corrigido; 60–64 inferido
+2024,<=5,7,Corrigido; 60–64 inferido
+2024,>=75,3348,Corrigido; 60–64 inferido
+2024,sem grupo,2395,Corrigido; 60–64 inferido

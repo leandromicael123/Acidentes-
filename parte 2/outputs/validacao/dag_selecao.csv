@@ -1,0 +1,10 @@
+origem,destino,origem_rotulo,destino_rotulo,condicionado,regra,interpretacao
+C,A,Perfil do condutor,Idade do veículo,False,,Relação causal hipotética
+C,I,Perfil do condutor,Intensidade do embate,False,,Relação causal hipotética
+C,L,Perfil do condutor,Gravidade da lesão,False,,Relação causal hipotética
+A,P,Idade do veículo,Proteção do veículo,False,,Relação causal hipotética
+P,L,Proteção do veículo,Gravidade da lesão,False,,Relação causal hipotética
+I,L,Intensidade do embate,Gravidade da lesão,False,,Relação causal hipotética
+I,O,Intensidade do embate,Lesões de outros envolvidos,False,,Relação causal hipotética
+L,S,Gravidade da lesão,Inclusão na ANSR,True,S = 1,Relação causal hipotética
+O,S,Lesões de outros envolvidos,Inclusão na ANSR,True,S = 1,Relação causal hipotética

@@ -1,0 +1,6 @@
+﻿dataset,variavel,tipo,registos,validos,omissos,omissos_pct,distintos,media,desvio_padrao,minimo,p25,mediana,p75,maximo
+osm_2024_atributos__escolas,id,object,6260,6260,0,0.0,6260,,,,,,,
+osm_2024_atributos__escolas,tipo,object,6260,6260,0,0.0,2,,,,,,,
+osm_2024_atributos__escolas,nome,object,6260,5008,1252,20.0,4714,,,,,,,
+osm_2024_atributos__escolas,lat,float64,6260,6260,0,0.0,6258,39.95214213608626,1.3096558337020152,36.9907363,38.7575838,40.2043218,41.163488900000004,42.1474445
+osm_2024_atributos__escolas,lon,float64,6260,6260,0,0.0,6258,-8.52167575146965,0.5592149556597502,-9.4715667,-8.9686453,-8.567778449999999,-8.2574931,-6.2712043

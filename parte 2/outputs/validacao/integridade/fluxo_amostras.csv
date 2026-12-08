@@ -1,0 +1,5 @@
+cenario,condutores,feridos_graves,mortos,idade_sem_grupo,idade_varios,idade_60_64,colisoes_elegiveis,pares_discordantes,limite_tukey
+Antes,612472,18982,5021,33460,650,7266,78330,1277,34.5
+Sem repetições; sem expansão,604508,15455,4733,33033,647,7266,79363,1887,34.5
+Contagens expandidas; idade 60–64 desconhecida,605188,15461,4734,33041,0,7266,79378,1885,34.5
+Corrigido; 60–64 inferido,605188,15461,4734,6066,0,34241,79378,1885,34.5

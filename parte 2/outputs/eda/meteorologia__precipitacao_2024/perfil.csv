@@ -1,0 +1,4 @@
+﻿dataset,variavel,tipo,registos,validos,omissos,omissos_pct,distintos,media,desvio_padrao,minimo,p25,mediana,p75,maximo
+meteorologia__precipitacao_2024,Municipio,object,732,732,0,0.0,2,,,,,,,
+meteorologia__precipitacao_2024,Data,object,732,732,0,0.0,366,,,,,,,
+meteorologia__precipitacao_2024,mm,float64,732,732,0,0.0,136,2.9439890710382515,7.164359610923178,0.0,0.0,0.0,1.525,57.2

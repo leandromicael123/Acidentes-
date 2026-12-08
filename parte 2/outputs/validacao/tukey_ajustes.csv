@@ -1,0 +1,4 @@
+modelo,pares,condutores,limite_referencia_anos,veiculos_acima_do_limite,logverosimilhanca,logverosimilhanca_sem_idade,numero_coeficientes,aic,estimador,logverosimilhanca_penalizada
+Com Tukey,1885,3770,34.5,32,-970.6666132701932,-1194.6010844429823,10,,Firth,-958.402391776832
+"Sem Tukey, mesmos pares",1885,3770,34.5,32,-971.8783324688513,-1194.6010844429823,10,,Firth,-959.6014956511946
+"Sem Tukey, incluindo empates recuperados",1885,3770,34.5,32,-971.8783324688513,-1194.6010844429823,10,,Firth,-959.6014956511946

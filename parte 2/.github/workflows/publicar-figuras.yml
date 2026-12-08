@@ -1,0 +1,83 @@
+name: Publicar figuras validadas
+on:
+  push:
+    branches: [Segunda-parte]
+    paths: ['.github/workflows/publicar-figuras.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: publicar-figuras-segunda-parte
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/Segunda-parte'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Confirmar origem e descarregar artefacto aprovado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SOURCE=884cd21ac999bac05639c4b8b4e075e924b8cf3d
+          git merge-base --is-ancestor "$SOURCE" HEAD
+          git diff --exit-code "$SOURCE" HEAD -- . ':(exclude).github/workflows/publicar-figuras.yml' ':(exclude)outputs/graficos'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/47940550731" --jq '.conclusion' | grep -Fx success
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16115120317" --jq '.workflow_run.head_sha' | grep -Fx "$SOURCE"
+          curl --fail --silent --show-error --location \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/16115120317/zip" \
+            -o "$RUNNER_TEMP/figuras.zip"
+          echo "47bfc6376f0d2013199da1a24d659b86998c5fc59ab06de30f6d53a6a65cce43  $RUNNER_TEMP/figuras.zip" | sha256sum -c -
+      - name: Conferir hashes e copiar apenas as figuras aprovadas
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, re, zipfile
+          from pathlib import Path, PurePosixPath
+          destino = Path("outputs/graficos")
+          with zipfile.ZipFile(Path(os.environ["RUNNER_TEMP"]) / "figuras.zip") as z:
+              nomes = z.namelist()
+              manifestos = [n for n in nomes if PurePosixPath(n).name == "validacao_figuras.json"]
+              assert len(manifestos) == 1, manifestos
+              manifesto = manifestos[0]
+              base = PurePosixPath(manifesto).parent
+              dados = json.loads(z.read(manifesto))
+              assert len(dados) == 19
+              assert len({r["figura"] for r in dados}) == 19
+              pngs = {}
+              for r in dados:
+                  nome = r["figura"]
+                  assert re.fullmatch(r"[a-z0-9-]+", nome), nome
+                  p = str(base / "png" / (nome + ".png"))
+                  img = z.read(p)
+                  assert hashlib.sha256(img).hexdigest() == r["sha256"], nome
+                  assert img.startswith(b"\x89PNG\r\n\x1a\n"), nome
+                  pngs[nome + ".png"] = img
+              atlas = z.read(str(base / "figuras.pdf"))
+              assert atlas.startswith(b"%PDF-")
+              (destino / "png").mkdir(parents=True, exist_ok=True)
+              for nome, img in pngs.items():
+                  (destino / "png" / nome).write_bytes(img)
+              (destino / "figuras.pdf").write_bytes(atlas)
+              (destino / "validacao_figuras.json").write_bytes(z.read(manifesto))
+              print("19 PNG verificados por SHA-256; atlas e manifesto copiados.")
+          PY
+      - name: Publicar sem alterar dados ou modelos
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f outputs/graficos/png/*.png outputs/graficos/figuras.pdf outputs/graficos/validacao_figuras.json
+          git diff --cached --name-only
+          git diff --exit-code HEAD -- outputs/analise dados codigo
+          if git diff --cached --quiet; then
+            echo "Figuras já publicadas."
+          else
+            git commit -m "Publica figuras recalculadas e validadas"
+            git push origin HEAD:refs/heads/Segunda-parte
+          fi

@@ -1,0 +1,49 @@
+﻿Municipio,via_nome,Evidência,Examinadas,Compatíveis,Com_marcação,Com_semáforo,Nós anteriores,Nós consultados,Referência compatível
+Lisboa,Avenida Dom João II,Verificado,4,4,4,4,4,4,True
+Lisboa,Rua Morais Soares,Verificado,4,4,0,4,5,5,True
+Lisboa,Estrada de Benfica,Verificado,2,2,1,0,2,2,True
+Lisboa,Avenida das Forças Armadas,Verificado,8,8,8,8,8,8,True
+Lisboa,Rua de São Bento,Verificado,4,4,4,4,4,4,True
+Porto,Rua de Júlio Dinis,Verificado,3,3,3,0,3,3,True
+Tomar,Avenida General Norton de Matos,Verificado,6,6,6,0,6,6,True
+Lisboa,Avenida Almirante Reis,Verificado,6,6,0,6,6,6,True
+Lisboa,Avenida da República,Verificado,1,1,1,0,1,1,True
+Lisboa,Praça Marquês de Pombal,Verificado,10,10,2,8,13,13,True
+Lisboa,Rua Pascoal de Melo,Verificado,3,3,3,0,3,3,True
+Lisboa,Rua Hermínio da Palma Inácio,Verificado,2,2,2,0,2,2,True
+Lisboa,Estrada de Benfica,Verificado,4,4,1,3,4,4,True
+Lisboa,Avenida Mouzinho de Albuquerque,Verificado,2,2,2,0,2,2,True
+Lisboa,Azinhaga da Torre do Fato,Verificado,2,2,2,0,3,3,True
+Lisboa,Rua Pascoal de Melo,Verificado,2,2,2,0,2,2,True
+Lisboa,Avenida Almirante Reis,Verificado,6,6,0,6,6,6,True
+Lisboa,Rua Dom João V,Verificado,3,3,3,3,3,3,True
+Lisboa,Estrada dos Arneiros,Verificado,3,3,1,0,3,3,True
+Setúbal,Avenida Afonso de Albuquerque,Verificado,1,1,1,0,1,1,True
+Setúbal,Avenida Infante Dom Henrique,Verificado,2,2,2,0,2,2,True
+Porto,Rua da Alegria,Verificado,3,3,0,3,3,3,True
+Lisboa,Avenida General Roçadas,Verificado,4,4,4,0,4,4,True
+Porto,Rua do Amial,Verificado,4,4,1,4,4,4,True
+Porto,Alameda Professor Hernâni Monteiro,Verificado,4,4,1,3,4,4,True
+Lisboa,Rua de São Julião,Verificado,3,3,1,2,3,3,True
+Lisboa,Avenida 24 de Julho,Verificado,7,7,1,6,7,7,True
+Coimbra,Rua da Figueira da Foz,Verificado,1,1,1,0,1,1,True
+Lisboa,Rua Eugénio dos Santos,Verificado,3,3,2,2,3,3,True
+Lisboa,Rua da Graça,Verificado,1,1,1,0,1,1,True
+Lisboa,Avenida dos Estados Unidos da América,Verificado,4,4,0,4,4,4,True
+Lisboa,Rua Pascoal de Melo,Verificado,2,2,2,0,2,2,True
+Odivelas,Praça Doutor Manuel Arriaga,Exploratório,2,2,2,0,2,2,True
+Viseu,Estrada da Circunvalação,Exploratório,1,1,1,0,1,1,True
+São João da Madeira,8ª Avenida,Exploratório,1,1,1,0,1,1,True
+Braga,Rua Cidade do Porto,Exploratório,4,4,4,0,4,4,True
+Cascais,Avenida da República,Exploratório,1,1,1,0,1,1,True
+Faro,,Exploratório,2,2,2,0,2,2,True
+Leiria,Largo 5 de outubro de 1910,Exploratório,1,1,1,0,1,1,True
+Castelo Branco,Rua António Sérgio,Exploratório,2,2,2,0,2,2,True
+Valongo,Rua Dom António Ferreira Gomes,Exploratório,3,3,3,0,3,3,True
+Montijo,Avenida Maestro Jorge Peixinho,Exploratório,2,2,2,0,2,2,True
+Ovar,Avenida da Régua,Exploratório,2,2,2,0,2,2,True
+Alcobaça,Rua de Leiria,Exploratório,1,1,1,0,1,1,True
+Vila do Conde,Rua 5 de Outubro,Exploratório,1,1,1,0,1,1,True
+Caldas da Rainha,Avenida Luís Paiva e Sousa,Exploratório,3,3,3,0,3,3,True
+Vila Real,Rua de Augusto César,Exploratório,1,1,1,0,1,1,True
+Marinha Grande,Rua Helder Luciano Roldão,Exploratório,2,2,2,0,2,2,True

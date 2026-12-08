@@ -1,0 +1,6 @@
+﻿dataset,variavel,tipo,registos,validos,omissos,omissos_pct,distintos,media,desvio_padrao,minimo,p25,mediana,p75,maximo
+cartografia_base__escolas,id,object,9261,9261,0,0.0,9261,,,,,,,
+cartografia_base__escolas,tipo,object,9261,9261,0,0.0,2,,,,,,,
+cartografia_base__escolas,nome,object,9261,8679,582,6.284418529316489,8174,,,,,,,
+cartografia_base__escolas,lat,float64,9261,9261,0,0.0,9259,39.93309298590865,1.300028866653067,36.9907363,38.7631518,40.1525226,41.1620665,42.1539148
+cartografia_base__escolas,lon,float64,9261,9261,0,0.0,9258,-8.513338978976353,0.5751745316565792,-9.4790844,-8.9716306,-8.5702852,-8.2209132,-6.2712195

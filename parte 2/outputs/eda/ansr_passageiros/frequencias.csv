@@ -1,0 +1,22 @@
+﻿dataset,variavel,categoria,contagem,pct_validos
+ansr_passageiros,Lesões_a_30_dias,Ferido leve,112972,89.94729215433367
+ansr_passageiros,Lesões_a_30_dias,Ferido Leve,6068,4.831287122406407
+ansr_passageiros,Lesões_a_30_dias,Ferido grave,4617,3.676013949266708
+ansr_passageiros,Lesões_a_30_dias,Morto,1275,1.0151435532412936
+ansr_passageiros,Lesões_a_30_dias,Ferido Grave,347,0.27627828468606186
+ansr_passageiros,Lesões_a_30_dias,Ileso,319,0.2539849360658609
+ansr_passageiros,Sexo,Feminino,79076,62.95960126753611
+ansr_passageiros,Sexo,Masculino,46450,36.98307297886909
+ansr_passageiros,Sexo,NÃO DEFINIDO,72,0.057325753594802464
+ansr_passageiros,Ano,2010,13175,10.4898167168267
+ansr_passageiros,Ano,2011,11292,8.990589022118186
+ansr_passageiros,Ano,2019,10590,8.431662924568862
+ansr_passageiros,Ano,2017,10466,8.332935237822259
+ansr_passageiros,Ano,2018,10331,8.225449449832004
+ansr_passageiros,Ano,2024,10239,8.152199875794201
+ansr_passageiros,Ano,2015,10204,8.12433319001895
+ansr_passageiros,Ano,2016,9947,7.91971209732639
+ansr_passageiros,Ano,2012,9909,7.889456838484689
+ansr_passageiros,Ano,2014,9888,7.872736827019539
+ansr_passageiros,Ano,2013,9881,7.867163489864488
+ansr_passageiros,Ano,2023,9676,7.703944330323731
