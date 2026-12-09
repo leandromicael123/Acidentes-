@@ -600,8 +600,8 @@ Table: Quadro A2. Configuração dos modelos discutidos no corpo. Os restantes a
 |:---------------------------------|:--------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 |Binomial negativa e Bayes empírico|Contagem e ordenação       |Ligação log. Dispersão θ ajustada aos dados. Preditores da travessia e concelho. As referências por contagem usam o acumulado ou a média dos três últimos anos observados.|
 |HGB Poisson                       |Contagem                   |200 iterações, taxa 0,05, até 15 folhas, mínimo de 100 amostras por folha, L2 = 10. Variante sem histórico usa apenas atributos cartográficos.                            |
-|Logística condicional             |Associação emparelhada     |Um estrato por colisão. Ajuste principal sem penalização, com até 100 iterações de Newton.                                                                                |
-|Logística para a lesão do peão    |Associação e risco absoluto|Sem penalização, com IC agrupado pelo acidente. Idade contínua por década.                                                                                                |
+|Logística condicional             |Associação emparelhada     |Um estrato por colisão; Firth em todos os ajustes condicionais inferenciais. IC de Wald aproximados (informação de Fisher). Idade em décadas.                                                                                |
+|Logística para a lesão do peão    |Associação e risco absoluto|Ajustamento por idade e sexo do peão, passadeira, limite de velocidade, luz, chuva, meio, distrito e ano. IC agrupados por acidente; Firth com covariância sandwich agrupada em 2023–2024 e 2024.                                                                                                |
 |Poisson para dias com chuva       |Contagem diária            |Ajuste por cidade, mês e dia da semana. Erro-padrão robusto.                                                                                                              |
 
 

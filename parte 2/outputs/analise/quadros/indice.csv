@@ -26,7 +26,7 @@
 25_gravidade_peao_e_idade.csv,Gravidade peão e idade,"Gravidade peão e idade. Razão de chances de lesão grave do peão e sensibilidades, por década do automóvel. Os dois recortes recentes usam Firth com covariância agrupada aproximada.",6
 26_gravidade_pedonal_absoluta.csv,Gravidade pedonal absoluta,"Gravidade pedonal absoluta. Frequências padronizadas na amostra, para 5 e 15 anos de idade do carro.",1
 27_quadro_a1.csv,Quadro A1,Quadro A1. Critérios de preparação e avaliação.,12
-28_quadro_a2.csv,Quadro A2,Quadro A2. Configuração dos modelos discutidos no corpo. Os restantes ajustes constam do Excel.,13
+28_quadro_a2.csv,Quadro A2,Quadro A2. Configuração dos modelos discutidos no corpo. Os restantes ajustes constam do Excel.,12
 29_quadro_a3.csv,Quadro A3,Quadro A3. Variáveis principais e escalas de medida.,10
 30_quadro_b21.csv,Quadro B21,"Quadro B21. Sensibilidade do ajuste à winsorização superior da idade, por década.",3
 31_quadro_b1.csv,Quadro B1,Quadro B1. Proporção de valores omissos nos registos da ANSR e nas etiquetas do OpenStreetMap.,16
@@ -47,7 +47,7 @@
 46_quadro_b7.csv,Quadro B7,"Quadro B7. Pontos públicos de referência para inspeção. As distâncias referem-se aos acidentes atribuídos ao grupo no mapa atual, não a todos os acidentes do raio de 100 m. «Rua certa» conta registos compatíveis com um arruamento do grupo.",8
 47_envolvente_das_visitas.csv,Envolvente das visitas,"Envolvente das visitas. Envolvente das primeiras seis visitas no raio de 100 m, com os mesmos números do Quadro B7. Um nó é uma posição cartografada. O último campo conta acidentes desse raio a mais de 20 m de qualquer passadeira.",6
 48_quadro_b8.csv,Quadro B8,Quadro B8. Locais com caso grave e recorrência cuja localização exige confirmação junto dos registos originais.,3
-49_modelos_por_grupo.csv,Modelos por grupo,Modelos por grupo. Modelos por grupo de passadeiras. O asterisco indica a escolha de 2023. Os valores fracionários representam empates no corte.,20
+49_modelos_por_grupo.csv,Modelos por grupo,Modelos por grupo. Modelos por grupo de passadeiras. O asterisco indica a escolha de 2023. Os valores fracionários representam empates no corte.,18
 50_quadro_b9.csv,Quadro B9,"Quadro B9. Diferença na cobertura em 2024 entre HGB Poisson sem histórico e Bayes empírico, selecionados dentro de cada família em 2023. IC de 95% por reamostragem de quadrículas de 1 km, com as listas fixas.",3
 51_quadro_b10.csv,Quadro B10,Quadro B10. Diferenças absolutas de lesão grave dentro da mesma colisão. A linha de mortes exclui feridos graves do desfecho.,12
 52_idade_nos_pares.csv,Idade nos pares,"Idade nos pares. Previsão do condutor com lesão grave, dado um único caso grave no par e idades diferentes. O asterisco indica a escolha em 2023. Menor perda logarítmica representa melhor desempenho.",10
