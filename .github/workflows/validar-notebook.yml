@@ -6,10 +6,16 @@ on:
       - 'codigo/Parte2_PeoesCarros/**'
       - '.github/workflows/validar-notebook.yml'
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      publicar_figuras:
+        description: Exportar as figuras recalculadas e o atlas
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
-  group: validar-notebook-segunda-parte
+  group: validar-notebook-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   notebook:
@@ -20,6 +26,7 @@ jobs:
       OMP_NUM_THREADS: '4'
       OPENBLAS_NUM_THREADS: '4'
       MKL_NUM_THREADS: '4'
+      PACD_NOTEBOOK_FIGURAS_300DPI: ${{ inputs.publicar_figuras && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -96,6 +103,45 @@ jobs:
             --referencia "$RUNNER_TEMP/pacd-referencia" \
             --novo "$RUNNER_TEMP/pacd-notebook-novo/outputs" \
             --saida "$RUNNER_TEMP/pacd-diagnostico"
+      - name: Validar os 19 PNG recalculados
+        run: |
+          C=codigo/Parte2_PeoesCarros
+          RESULTADOS="$RUNNER_TEMP/pacd-notebook-novo/outputs"
+          python "$C/validar_figuras.py" --pasta "$RESULTADOS/graficos/png" --saida "$RESULTADOS/graficos/validacao_figuras.json"
+      - name: Criar e verificar o atlas das figuras
+        if: inputs.publicar_figuras
+        run: |
+          set -euo pipefail
+          C=codigo/Parte2_PeoesCarros
+          RESULTADOS="$RUNNER_TEMP/pacd-notebook-novo/outputs"
+          python "$C/atlas_graficos.py" "$RESULTADOS/relatorios/atlas_figuras.md" "$RESULTADOS/graficos/figuras.pdf"
+          python - "$RESULTADOS/graficos/figuras.pdf" "$RESULTADOS/graficos/png/300dpi" <<'PY'
+          import sys
+          from pathlib import Path
+          from PIL import Image
+          from pypdf import PdfReader
+          assert len(PdfReader(sys.argv[1]).pages) == 19
+          pasta = Path(sys.argv[2])
+          nomes = {p.name for p in pasta.glob("*.png")}
+          assert nomes == {p.name for p in pasta.parent.glob("*.png")}
+          assert len(nomes) == 19
+          for nome in nomes:
+              with Image.open(pasta / nome) as im:
+                  assert min(im.info.get("dpi", (0, 0))) >= 299, nome
+                  im.verify()
+          print("Atlas de 19 páginas e 19 PNG a 300 dpi verificados.")
+          PY
+      - name: Publicar figuras validadas
+        if: inputs.publicar_figuras
+        uses: actions/upload-artifact@v4
+        with:
+          name: graficos-recalculados-validados
+          path: |
+            ${{ runner.temp }}/pacd-notebook-novo/outputs/graficos/png/
+            ${{ runner.temp }}/pacd-notebook-novo/outputs/graficos/figuras.pdf
+            ${{ runner.temp }}/pacd-notebook-novo/outputs/graficos/validacao_figuras.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Guardar diagnóstico agregado
         if: always()
         uses: actions/upload-artifact@v4

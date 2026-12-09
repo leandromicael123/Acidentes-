@@ -1,9 +1,8 @@
-"""Valida imagens exportadas e preservação dos quadros numéricos."""
+"""Valida as imagens exportadas; os CSV são validados pelo diagnóstico comum."""
 import argparse
 import hashlib
 import json
 import re
-import subprocess
 from pathlib import Path
 from PIL import Image, ImageChops
 
@@ -42,11 +41,11 @@ def main():
     nomes = {"fig-etapas", "dag_selecao", "dag_pares", "fig-ortos-dgt"} if args.rapido else NOMES
     linhas = verifica(args.pasta, nomes)
     if not args.rapido:
-        # Os CSV de quadros/modelos já publicados não podem mudar numa revisão gráfica.
-        caminhos = ["outputs/analise/quadros", "outputs/analise/modelos"]
-        subprocess.run(["git", "diff", "--exit-code", "HEAD", "--", *caminhos], check=True)
-        novos = subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard", "--", *caminhos], text=True)
-        assert not novos.strip(), novos
+        encontrados = {p.stem for p in args.pasta.glob("*.png")}
+        assert encontrados == NOMES, {
+            "em_falta": sorted(NOMES - encontrados),
+            "adicionais": sorted(encontrados - NOMES),
+        }
     args.saida.parent.mkdir(parents=True, exist_ok=True)
     args.saida.write_text(json.dumps(linhas, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"{len(linhas)} figuras verificadas.")
