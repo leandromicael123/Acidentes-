@@ -79,6 +79,3 @@ Os testes de Holm usam famílias distintas de sete testes temporais, oito region
 
 Os valores oficiais da ANSR permanecem os transcritos no código original. A verificação das 65 células de referência foi confrontada com o enunciado de 28 de outubro de 2026.
 
-## Entrega
-
-Entregar o relatório e o código num ZIP através do Moodle. Não incluir os 12 Excel originais, caches ou ficheiros que contenham microdados. Utilizar os dados exclusivamente no âmbito da UC e eliminá-los no final do semestre. Não adicionar os dados reservados ou caches ao Git: esta versão de entrega não inclui regras de exclusão Git. Os dados originais não são distribuídos neste pacote.
