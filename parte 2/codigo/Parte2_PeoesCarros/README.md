@@ -19,6 +19,10 @@ Abra o notebook no VS Code ou Jupyter com esse kernel e execute todas as célula
 - `estilo_graficos.py` define a identidade das figuras. `atlas_graficos.py` reúne os PNG e as legendas do documento renderizado num PDF com marcadores.
 - Ao executar `relatorio.py`, os PNG ficam em `outputs/graficos/png/` e o Word, o Markdown renderizado e o JSON dos quadros em `outputs/relatorios/`.
 
+## Validação das figuras
+
+O workflow de figuras valida os diagramas e chama o workflow reutilizável do notebook. Ambos executam os 86 blocos a partir das fontes, com os resultados publicados isolados, e comparam os 93 CSV usando o mesmo diagnóstico (rtol=1e-8 e atol=1e-10). A comparação não exige igualdade textual do CSV, mas verifica os valores e a estrutura. As 19 imagens são verificadas quanto ao formato, dimensões, resolução e conteúdo. Na validação gráfica, o atlas e as versões a 300 dpi são produzidos a partir das figuras e legendas recém-geradas.
+
 ## Manter notebook e Quarto sincronizados
 
 O código dos blocos é editado no Quarto. Depois de uma alteração, execute nesta pasta:
