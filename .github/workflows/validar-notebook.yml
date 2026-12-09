@@ -31,6 +31,7 @@ jobs:
           grep -v '^osmium==' "$C/requirements.txt" > /tmp/requirements-pacd.txt
           python -m pip install -r /tmp/requirements-pacd.txt -r "$C/requirements-notebook.txt"
           python -m compileall -q "$C"
+          python "$C/sincroniza_notebook.py" --verificar
       - name: Restaurar fontes reservadas e verificar integridade
         run: |
           set -euo pipefail
