@@ -9,7 +9,7 @@ Projeto Aplicado em Ciência de Dados, ISCTE-IUL, 2026/27 — Grupo 20.
 - `codigo/parte1_leiria.ipynb`: preparação, análise, testes de robustez, gráficos, exportação e validação.
 - `codigo/requirements.txt`: dependências.
 - `dados/`: colocar aqui os 12 Excel originais, de acesso reservado; não incluídos no ZIP de submissão.
-- `resultados/`: quadros Excel, CSV agregados, figuras vetoriais, tabelas LaTeX e registos de validação.
+- `resultados/`: quadros Excel, CSV agregados, figuras vetoriais, tabelas LaTeX, resultados dos empates e manifesto SHA-256.
 
 ## Dados
 
@@ -77,8 +77,8 @@ foreach ($r in $manifesto) {
 
 Os testes de Holm usam famílias distintas de sete testes temporais, oito regionais e dois testes de interação. Os IC95 são individuais, não simultâneos. A sensibilidade agrupada por acidente usa uma variante da família regional com oito valores-p. Os resultados pressupõem independência entre acidentes; não se modelou dependência espacial ou temporal residual. Não sustentam interpretações causais nem demonstram uma alteração da interação entre anos.
 
-Os valores oficiais da ANSR permanecem os transcritos no código original. A verificação das 65 células de referência foi confrontada com o enunciado de 28 de outubro de 2026. A comparação independente em `resultados/validacao/comparacao_versao_anterior.txt` documenta uma auditoria anterior, não é uma dependência e não é recriada pelo notebook.
+Os valores oficiais da ANSR permanecem os transcritos no código original. A verificação das 65 células de referência foi confrontada com o enunciado de 28 de outubro de 2026.
 
 ## Entrega
 
-Entregar o relatório e o código num ZIP através do Moodle. Não incluir os 12 Excel originais, caches ou ficheiros que contenham microdados. Utilizar os dados exclusivamente no âmbito da UC e eliminá-los no final do semestre. Não forçar a inclusão no GitHub com `git add -f`. Os dados originais não são distribuídos neste pacote.
+Entregar o relatório e o código num ZIP através do Moodle. Não incluir os 12 Excel originais, caches ou ficheiros que contenham microdados. Utilizar os dados exclusivamente no âmbito da UC e eliminá-los no final do semestre. Não adicionar os dados reservados ou caches ao Git: esta versão de entrega não inclui regras de exclusão Git. Os dados originais não são distribuídos neste pacote.
