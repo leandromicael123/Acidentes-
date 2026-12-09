@@ -1,6 +1,6 @@
 # Identidade e revisão das figuras
 
-O atlas reúne as 15 figuras do relatório com as respetivas legendas. A coluna `figura_word` da auditoria permite encontrá-las no Word parcial. Nesse documento, o mapa de densidade de Lisboa e Porto é a Figura 6. No atlas, é a Figura 7. [Atlas em PDF](figuras.pdf) · [Auditoria visual](auditoria_visual.csv)
+O atlas reúne as 15 figuras do relatório com as respetivas legendas. Nesse documento, o mapa de densidade de Lisboa e Porto é a Figura 6. No atlas, é a Figura 7. [Atlas em PDF](figuras.pdf)
 
 A [pasta de PNG](png/) é o destino direto dos gráficos ao executar `relatorio.py`. Contém as 15 figuras do relatório e três gráficos suplementares a 220 dpi.
 
