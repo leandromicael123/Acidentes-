@@ -19,7 +19,7 @@ from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_s
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, SplineTransformer, StandardScaler
 from threadpoolctl import threadpool_limits
-from xgboost import XGBClassifier, XGBRegressor
+from xgboost import XGBClassifier
 
 from diagnosticos_modelos import diagnosticos_agregados, importancia_por_permutacao
 from dados_modelos import (
@@ -236,23 +236,6 @@ def avalia_passadeiras(
                 cat_xt, prediction_type="Exponent"
             )
 
-            if por_local:
-                xgb = make_pipeline(
-                    codifica(x_log),
-                    XGBRegressor(
-                        objective="count:poisson",
-                        n_estimators=300,
-                        max_depth=4,
-                        learning_rate=0.06,
-                        min_child_weight=12,
-                        reg_lambda=10,
-                        subsample=0.85,
-                        tree_method="hist",
-                        n_jobs=4,
-                        random_state=SEMENTE,
-                    ),
-                )
-                previsoes["XGBoost Poisson"] = xgb.fit(x_log, y).predict(xt_log)
 
         for nome, pred in previsoes.items():
             linha = {
