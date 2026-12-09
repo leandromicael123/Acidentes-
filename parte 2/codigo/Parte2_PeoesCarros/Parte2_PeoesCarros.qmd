@@ -70,10 +70,18 @@ NQB = {"omissos": "B1", "paragens": "B2", "escolas": "B3", "zonas": "B4", "gravi
 # Leitura dos 12 ficheiros, validação, limpeza e integração (preparacao.py). Os objetos ficam em
 # dados_preparados.pkl, que se refaz sozinho quando os ficheiros Excel ou o preparacao.py mudam
 import preparacao
-globals().update(preparacao.carrega(os.environ.get("PACD_ANSR", raiz_projeto / "codigo/Parte2_PeoesCarros/dados"),
-                                     os.environ.get("PACD_CACHE", preparacao.FICHEIRO)))
+globals().update(
+    preparacao.carrega(
+        os.environ.get(
+            "PACD_ANSR", raiz_projeto / "codigo/Parte2_PeoesCarros/dados"
+        ),
+        os.environ.get("PACD_CACHE", preparacao.FICHEIRO),
+    )
+)
+# Mantém as chaves originais da preparação para compatibilidade com os módulos.
+dados_acidentes, dados_condutores, dados_peoes = acid, cond, pe
 dimensoes
-{"acidentes_continente": len(acid), "condutores": len(cond), "peoes": len(pe), "acidentes_das_ilhas": n_ilhas}
+{"acidentes_continente": len(dados_acidentes), "condutores": len(dados_condutores), "peoes": len(dados_peoes), "acidentes_das_ilhas": n_ilhas}
 ```
 
 ```{python}
@@ -127,7 +135,7 @@ A comparação de condutores da mesma colisão elimina fatores comuns aos dois, 
 
 ## 2.1 Fontes e unidades de análise
 
-Os ficheiros da Autoridade Nacional de Segurança Rodoviária (ANSR) cobrem 2010 a 2019, 2023 e 2024. Os dados de 2020 a 2022 estão em falta. O identificador de acidente liga as tabelas de acidentes, condutores e veículos, passageiros e peões. A comparação nacional de atropelamentos usa 2023 e 2024, que incluem as regiões autónomas. A preparação longitudinal e a análise dos condutores usam o Continente, com `{python} fi(len(acid))` acidentes, `{python} fi(len(cond))` condutores e `{python} fi(len(pe))` peões.
+Os ficheiros da Autoridade Nacional de Segurança Rodoviária (ANSR) cobrem 2010 a 2019, 2023 e 2024. Os dados de 2020 a 2022 estão em falta. O identificador de acidente liga as tabelas de acidentes, condutores e veículos, passageiros e peões. A comparação nacional de atropelamentos usa 2023 e 2024, que incluem as regiões autónomas. A preparação longitudinal e a análise dos condutores usam o Continente, com `{python} fi(len(dados_acidentes))` acidentes, `{python} fi(len(dados_condutores))` condutores e `{python} fi(len(dados_peoes))` peões.
 
 As folhas de 2010–2019 desdobram alguns registos por «Nomeoutrosfactores». Consolidámos 7.964 linhas repetidas em todos os restantes campos e preservámos os fatores associados. Essas repetições incluíam 3.527 linhas de feridos graves, 22,5% das linhas dessa lesão em 2010–2019. As colunas etárias são contagens, pelo que expandimos as linhas agregadas: no Continente, acrescentam 680 condutores. O fluxo é 612.472 − 7.964 + 680 = 605.188.
 
@@ -182,17 +190,17 @@ per = {"2010-2012": ["2010", "2011", "2012"], "2013-2016": ["2013", "2014", "201
 q_coord = pd.DataFrame({p: {"Acidentes": coord.loc["acidentes", a].sum(), "Antes": 100 * coord.loc["como_esta", a].sum() / coord.loc["acidentes", a].sum(),
                             "Depois": 100 * coord.loc["corrigidas", a].sum() / coord.loc["acidentes", a].sum()} for p, a in per.items()}).T
 {"antes": coord.loc["como_esta"].sum(), "depois": coord.loc["corrigidas"].sum(), "passam": coord.loc["corrigidas"].sum() - coord.loc["como_esta"].sum()}
-pd.crosstab(acid.Origem_ponto, acid.Entidade)
+pd.crosstab(dados_acidentes.Origem_ponto, dados_acidentes.Entidade)
 # os acidentes que só passam a ter ponto com a correção, por entidade, em 2013-2016 (os registos da GNR em graus e minutos)
-passam = acid[acid.Ponto & ~acid.Perto_original]
+passam = dados_acidentes[dados_acidentes.Ponto & ~dados_acidentes.Perto_original]
 passam_1316 = passam[passam.Ano.between(2013, 2016)].Entidade.value_counts()
 passam_1316
 # confirmação com os limites dos concelhos (CAOP2025), que a regra da preparação não usa: o ponto está dentro do concelho registado?
 caop = gpd.read_file(pasta_publicos / "caop2025_municipios.gpkg")
 simples = lambda x: preparacao.sem_acentos(pd.Series(list(x), dtype=object)).str.replace("[^a-z]", "", regex=True).tolist()
 mun_simples = simples(caop.municipio)
-nome_caop = nomes_municipios(caop, acid.Concelho.unique())
-com = acid[acid.Ponto]
+nome_caop = nomes_municipios(caop, dados_acidentes.Concelho.unique())
+com = dados_acidentes[dados_acidentes.Ponto]
 pts = gpd.GeoSeries(gpd.points_from_xy(*em_metros(com.lon, com.lat).T), crs=3763)
 i_pt, i_mun = caop.sindex.query(pts, predicate="intersects")
 registado = com.Concelho.map(nome_caop).to_numpy()
@@ -204,7 +212,7 @@ poligono
 q_coord["No_concelho"] = [100 * no_conc[com.Ano.astype(str).isin(a).to_numpy()].mean() for a in per.values()]
 q_coord.round(1)
 # Coordenadas repetidas: acidentes (2013 em diante, com ponto) no mesmo ponto exato que outro acidente, por entidade e ano
-a13 = acid[acid.Ponto & (acid.Ano >= 2013)].copy()
+a13 = dados_acidentes[dados_acidentes.Ponto & (dados_acidentes.Ano >= 2013)].copy()
 a13["repetido"] = a13.groupby([a13.lat.round(6), a13.lon.round(6)]).Ano.transform("size") >= 2
 rep_coord = (100 * a13.pivot_table(index="Ano", columns="Entidade", values="repetido", aggfunc="mean")).round(1)
 rep_coord
@@ -229,8 +237,8 @@ nq_coord = quadros.quadro(q, 'Acidentes com um ponto que satisfaz o critério de
 ```{python}
 #| label: s2-matricula
 # Ano da primeira matrícula dos automóveis ligeiros (Manual do BEAV, p. 32): válido entre 1900 e o ano do acidente (D17)
-lig, sup_tukey = ligeiros_com_idade(cond)
-pct_validos = pct(lig.Valido)
+veiculos_ligeiros, sup_tukey = ligeiros_com_idade(dados_condutores)
+pct_validos = pct(veiculos_ligeiros.Valido)
 pct_validos
 sup_tukey
 ```
@@ -240,13 +248,13 @@ sup_tukey
 # Omissos (aula 1, slide 40) das variáveis usadas, depois de «NÃO DEFINIDO» passar a omisso (D6); «sem grupo» e «vários» no grupo
 # etário também são idades desconhecidas. O quadro está no anexo B do relatório (Quadro B1), com as etiquetas em falta no mapa
 na = lambda s: 100 * pd.Series(s).isna().mean()
-ac1324 = acid[acid.Ano >= 2013]
-omissos = {"ponto": (len(ac1324), 100 * (~ac1324.Ponto).mean()), "luz": (len(acid), na(acid.Luminosidade)),
-           "limite": (len(acid), na(acid.Velocidade_geral)), "sexo_peao": (len(pe), na(pe.Sexo)),
-           "idade_peao": (len(pe), pct(pe.Grupo_etario.isin(["sem grupo", "vários"]) | pe.Grupo_etario.isna())),
-           "accao": (len(pe), na(pe.Accao)), "matricula": (len(lig), 100 - pct_validos), "lesao_cond": (len(lig), na(lig.Lesao)),
-           "sexo_cond": (len(lig), na(lig.Sexo)), "idade_cond": (len(lig), pct(lig.Grupo_etario.isin(["sem grupo", "vários"]) | lig.Grupo_etario.isna())),
-           "cinto": (len(lig), na(lig.Acessorios)), "tipo_cond": (len(lig), na(lig.Tipo_veiculo))}
+ac1324 = dados_acidentes[dados_acidentes.Ano >= 2013]
+omissos = {"ponto": (len(ac1324), 100 * (~ac1324.Ponto).mean()), "luz": (len(dados_acidentes), na(dados_acidentes.Luminosidade)),
+           "limite": (len(dados_acidentes), na(dados_acidentes.Velocidade_geral)), "sexo_peao": (len(dados_peoes), na(dados_peoes.Sexo)),
+           "idade_peao": (len(dados_peoes), pct(dados_peoes.Grupo_etario.isin(["sem grupo", "vários"]) | dados_peoes.Grupo_etario.isna())),
+           "accao": (len(dados_peoes), na(dados_peoes.Accao)), "matricula": (len(veiculos_ligeiros), 100 - pct_validos), "lesao_cond": (len(veiculos_ligeiros), na(veiculos_ligeiros.Lesao)),
+           "sexo_cond": (len(veiculos_ligeiros), na(veiculos_ligeiros.Sexo)), "idade_cond": (len(veiculos_ligeiros), pct(veiculos_ligeiros.Grupo_etario.isin(["sem grupo", "vários"]) | veiculos_ligeiros.Grupo_etario.isna())),
+           "cinto": (len(veiculos_ligeiros), na(veiculos_ligeiros.Acessorios)), "tipo_cond": (len(veiculos_ligeiros), na(veiculos_ligeiros.Tipo_veiculo))}
 {k: (n, round(v, 2)) for k, (n, v) in omissos.items()}
 max_omisso = max(v for k, (n, v) in omissos.items() if k != "ponto")      # fora as coordenadas, tratadas na secção 2.3
 max_omisso
@@ -282,24 +290,24 @@ O número de vias e a presença de ilhéu estavam em falta em `{python} f(osm_fa
 ```{python}
 #| label: s2-caracterizacao
 # Peões: lesões, idade e ação
-pe["Grave"] = pe.Lesao.isin(["Morto", "Ferido grave"])
-pe["Idade"] = np.select([pe.Grupo_etario.isin(["<=5", "6-9", "10-14"]), pe.Grupo_etario.isin(["65-69", "70-74"]), pe.Grupo_etario == ">=75",
-                         pe.Grupo_etario.isin(["sem grupo", "vários"])], ["0-14", "65-74", "75 ou mais", None], "15-64")
-pe["Accao_g"] = np.select([pe.Accao.isna(), pe.Accao.isin(NA_PASSADEIRA), pe.Accao.str.contains("a menos de 50m", na=False),
-                           pe.Accao.str.contains("a mais de 50m", na=False)],
+dados_peoes["Grave"] = dados_peoes.Lesao.isin(["Morto", "Ferido grave"])
+dados_peoes["Idade"] = np.select([dados_peoes.Grupo_etario.isin(["<=5", "6-9", "10-14"]), dados_peoes.Grupo_etario.isin(["65-69", "70-74"]), dados_peoes.Grupo_etario == ">=75",
+                         dados_peoes.Grupo_etario.isin(["sem grupo", "vários"])], ["0-14", "65-74", "75 ou mais", None], "15-64")
+dados_peoes["Accao_g"] = np.select([dados_peoes.Accao.isna(), dados_peoes.Accao.isin(NA_PASSADEIRA), dados_peoes.Accao.str.contains("a menos de 50m", na=False),
+                           dados_peoes.Accao.str.contains("a mais de 50m", na=False)],
                           [None, "Na passadeira", "Fora da passadeira, a menos de 50 m", "Fora da passadeira, a mais de 50 m"], "Outras ações")
-pe_lesao = pe.Lesao.value_counts()
+pe_lesao = dados_peoes.Lesao.value_counts()
 pe_lesao
-pe_grave = pct(pe.Grave)
+pe_grave = pct(dados_peoes.Grave)
 pe_grave
-pe_idoso = pct(pe.Idade.isin(["65-74", "75 ou mais"]))
+pe_idoso = pct(dados_peoes.Idade.isin(["65-74", "75 ou mais"]))
 pe_idoso
-pe_accao = (100 * pe.Accao_g.value_counts(normalize=True, dropna=False)).round(1)     # % de todos os peões, com a ação desconhecida
+pe_accao = (100 * dados_peoes.Accao_g.value_counts(normalize=True, dropna=False)).round(1)     # % de todos os peões, com a ação desconhecida
 pe_accao
-grave_por_idade = 100 * pe.groupby("Idade").Grave.mean()
+grave_por_idade = 100 * dados_peoes.groupby("Idade").Grave.mean()
 grave_por_idade.round(1)
 # hora dos atropelamentos, nos dias úteis e ao fim de semana (Figura 2, D)
-hp = pe[["Id.Acidente"]].merge(acid[["Id.Acidente", "Hora", "Data"]], on="Id.Acidente", how="left")
+hp = dados_peoes[["Id.Acidente"]].merge(dados_acidentes[["Id.Acidente", "Hora", "Data"]], on="Id.Acidente", how="left")
 util = hp.Data.dt.dayofweek < 5
 hora_util = 100 * hp[util].Hora.value_counts(normalize=True).sort_index()
 hora_fds = 100 * hp[~util].Hora.value_counts(normalize=True).sort_index()
@@ -307,11 +315,11 @@ pd.DataFrame({"Dias úteis": hora_util, "Fim de semana": hora_fds}).round(1).T
 pico_util = int(hora_util.idxmax())
 pico_util
 # peões em acidentes do distrito de Leiria, contados como na Parte 1 do projeto
-k_pe = pe[["Id.Acidente"]].merge(acid[["Id.Acidente", "Ano", "Distrito"]], on="Id.Acidente", how="left")
+k_pe = dados_peoes[["Id.Acidente"]].merge(dados_acidentes[["Id.Acidente", "Ano", "Distrito"]], on="Id.Acidente", how="left")
 peoes_leiria = k_pe[k_pe.Distrito == "Leiria"].Ano.value_counts().sort_index()
 peoes_leiria
 # Carros: idade mediana dos ligeiros de passageiros acidentados e parque automóvel do Eurostat (classe «mais de 20 anos», D22)
-lp = lig[(lig.Tipo_veiculo == "Passageiros") & lig.Valido].copy()
+lp = veiculos_ligeiros[(veiculos_ligeiros.Tipo_veiculo == "Passageiros") & veiculos_ligeiros.Valido].copy()
 idade_med = lp.groupby("Ano").Idade_carro.median()
 idade_med
 eu = pd.read_csv(pasta_publicos / "eurostat_road_eqs_carage_PT.csv")
@@ -321,7 +329,7 @@ acid_mais20
 eu[["time", "TOTAL", "Y_GT20", "Mais20"]]
 ```
 
-Entre os `{python} fi(len(pe))` peões registados no Continente nos anos disponíveis, `{python} f(pe_grave, 1)`% morreram ou ficaram feridos com gravidade. A percentagem variou de `{python} f(grave_por_idade["0-14"], 1)`% nas crianças até aos 14 anos a `{python} f(grave_por_idade["75 ou mais"], 1)`% nos peões com 75 ou mais anos. Nos dias úteis, os picos horários ocorreram de manhã e ao fim da tarde. A idade mediana dos ligeiros de passageiros nos acidentes passou de `{python} fi(idade_med[2010])` anos, em 2010, para `{python} fi(idade_med[2024])`, em 2024.
+Entre os `{python} fi(len(dados_peoes))` peões registados no Continente nos anos disponíveis, `{python} f(pe_grave, 1)`% morreram ou ficaram feridos com gravidade. A percentagem variou de `{python} f(grave_por_idade["0-14"], 1)`% nas crianças até aos 14 anos a `{python} f(grave_por_idade["75 ou mais"], 1)`% nos peões com 75 ou mais anos. Nos dias úteis, os picos horários ocorreram de manhã e ao fim da tarde. A idade mediana dos ligeiros de passageiros nos acidentes passou de `{python} fi(idade_med[2010])` anos, em 2010, para `{python} fi(idade_med[2024])`, em 2024.
 
 ```{python}
 #| label: fig-descricao-inicial
@@ -348,7 +356,7 @@ figuras.figura(fig, "fig-contexto", "Idade dos ligeiros de passageiros envolvido
 ```{python}
 #| label: p1-distancias
 # Peões com ponto, de 2013 em diante (D8), com as circunstâncias do acidente
-pp = pe.merge(acid[["Id.Acidente", "Ponto", "lat", "lon", "Entidade", "Concelho", "Distrito", "Localizações", "Luminosidade", "Hora",
+pp = dados_peoes.merge(dados_acidentes[["Id.Acidente", "Ponto", "lat", "lon", "Entidade", "Concelho", "Distrito", "Localizações", "Luminosidade", "Hora",
                     "Dia_da_Semana", "Velocidade_geral", "Natureza"]], on="Id.Acidente", sort=True)
 pp = pp[pp.Ponto & (pp.Ano >= 2013)].reset_index(drop=True)
 xy_pp = em_metros(pp.lon, pp.lat); pp["X"], pp["Y"] = xy_pp[:, 0], xy_pp[:, 1]
@@ -457,7 +465,7 @@ def palavras_rua(x):
 pa = caracteristicas_passadeiras(pa, xy_par, xy_esc)
 aj = ac[ac.pas_junto.notna()].copy()
 aj["pas_junto"] = aj.pas_junto.astype(int)
-aj["Rua_policia"] = aj["Id.Acidente"].map(acid.set_index("Id.Acidente").Nome_arruamento)
+aj["Rua_policia"] = aj["Id.Acidente"].map(dados_acidentes.set_index("Id.Acidente").Nome_arruamento)
 via_aj = aj.pas_junto.map(pa.set_index("g").via_nome)
 aj["Mesma_rua"] = [bool(a and b and (a <= b or b <= a)) for a, b in zip(palavras_rua(aj.Rua_policia), palavras_rua(via_aj))]
 pa["Mesma_rua"] = pa.g.map(100 * aj.groupby("pas_junto").Mesma_rua.mean())
@@ -518,7 +526,7 @@ zonas_1000 = taxas_zonas[taxas_zonas["Raio (m)"].eq(1000)].set_index("Local")
 top_grupos, top_cidades = classifica_grupos(taxas_zonas)
 resumo_raios = resume_raios(taxas_zonas).set_index("Raio (m)")
 comparacao_limiares, contagem_por_limiar = compara_distancias(
-    ac, pa_peoes, pas, pass_grupos, nome_caop, acid.set_index("Id.Acidente").Nome_arruamento, palavras_rua)
+    ac, pa_peoes, pas, pass_grupos, nome_caop, dados_acidentes.set_index("Id.Acidente").Nome_arruamento, palavras_rua)
 zona_morais = zonas_500.loc[pr2.name]
 zona_julio = zonas_500.loc[prioridades.index[5]]
 verificados_fora = zonas_500[zonas_500.Evidência.eq("Verificado") & ~zonas_500["Município"].isin(["Lisboa", "Porto"])]
@@ -742,7 +750,7 @@ d1.Rua_policia.value_counts(dropna=False)
 n1 = {"atrop": len(d1), "mesma_rua": sum(d1.Mesma_rua), "pontos": len(set(zip(d1.lat.round(6), d1.lon.round(6)))), "ate_2016": int((d1.Ano <= 2016).sum())}
 n1
 # as manobras dos condutores nos atropelamentos dessa passadeira (tabela de condutores)
-man1 = cond[cond["Id.Acidente"].isin(d1["Id.Acidente"])].Accoes.value_counts()
+man1 = dados_condutores[dados_condutores["Id.Acidente"].isin(d1["Id.Acidente"])].Accoes.value_counts()
 man1
 assert "esquerda" in man1.index[0]         # o texto diz que a manobra mais frequente é a mudança de direção para a esquerda
 anos_ficheiros = [2013, 2014, 2015, 2016, 2017, 2018, 2019, 2023, 2024]
@@ -1149,7 +1157,7 @@ Várias passadeiras do mesmo cruzamento podem partilhar a sinalização, o tráf
 #| anexo: nao
 universo_rede = pp.drop_duplicates("Id.Acidente").copy()
 universo_rede["Municipio"] = universo_rede.Concelho.map(nome_caop)
-universo_rede["Momento"] = pd.to_datetime(universo_rede["Id.Acidente"].map(acid.set_index("Id.Acidente").Datahora),
+universo_rede["Momento"] = pd.to_datetime(universo_rede["Id.Acidente"].map(dados_acidentes.set_index("Id.Acidente").Datahora),
                                          format="%Y:%m:%d %H:%M:%S")
 universo_rede["Data"] = universo_rede.Momento.dt.normalize()
 universo_rede["Hora_min"] = universo_rede.Momento.dt.hour * 60 + universo_rede.Momento.dt.minute
@@ -1310,16 +1318,25 @@ Para dar escala à diferença, compare-se a composição dos acidentes. Por cada
 #| label: p2-pares
 # Pares (D16): colisões entre exatamente dois condutores, os dois de automóveis ligeiros, sem peões, nenhum parado ou estacionado,
 # com os dois anos de matrícula válidos e as duas lesões definidas
-p2 = pares_elegiveis({"acid": acid, "cond": cond, "pe": pe}, lig).reset_index(drop=True)
-n_pares = p2["Id.Acidente"].nunique()
+# Restringe a comparação a condutores expostos às circunstâncias da mesma colisão.
+pares_condutores = pares_elegiveis(
+    {
+        "acid": dados_acidentes,
+        "cond": dados_condutores,
+        "pe": dados_peoes,
+    },
+    veiculos_ligeiros,
+).reset_index(drop=True)
+n_pares = pares_condutores["Id.Acidente"].nunique()
 n_pares
-n_graves = p2.Grave.groupby(p2["Id.Acidente"]).sum()
+n_graves = pares_condutores.Grave.groupby(pares_condutores["Id.Acidente"]).sum()
 n_graves.value_counts().sort_index()
-q2 = discordantes(p2, "Idade_w")
-disc = pd.Index(q2["Id.Acidente"].unique())
-idades_por_par = p2.groupby("Id.Acidente").Idade_w.agg(["min", "max"])
+# A verosimilhança condicional é informada pelos pares com desfechos discordantes.
+pares_discordantes = discordantes(pares_condutores, "Idade_w")
+disc = pd.Index(pares_discordantes["Id.Acidente"].unique())
+idades_por_par = pares_condutores.groupby("Id.Acidente").Idade_w.agg(["min", "max"])
 dif_idade = idades_por_par["max"] - idades_por_par["min"]
-caso, ctrl = q2[q2.Grave], q2[~q2.Grave]
+caso, ctrl = pares_discordantes[pares_discordantes.Grave], pares_discordantes[~pares_discordantes.Grave]
 assert (caso["Id.Acidente"].to_numpy() == ctrl["Id.Acidente"].to_numpy()).all()
 n_disc = len(caso)
 n_disc
@@ -1338,7 +1355,7 @@ por_dif["Pct"] = 100 * por_dif.Mais_velho / por_dif.Pares
 por_dif["IC_inf"], por_dif["IC_sup"] = [100 * a for a, b in ic_dif], [100 * b for a, b in ic_dif]
 por_dif
 # naturezas dos pares discordantes
-acid.Natureza[acid["Id.Acidente"].isin(disc)].value_counts()
+dados_acidentes.Natureza[dados_acidentes["Id.Acidente"].isin(disc)].value_counts()
 ```
 
 Selecionámos colisões entre dois automóveis ligeiros sem peões envolvidos, com as duas idades de matrícula válidas e os dois desfechos registados. Excluímos veículos parados ou estacionados porque a situação de impacto difere da de dois carros em circulação. Os pares permitem comparar condutores expostos à mesma estrada, hora e circunstâncias gerais. Para estimar a associação com a idade, a logística condicional usa os pares com carros de idades diferentes em que só um condutor teve lesão grave (Cummings et al., 2003).
@@ -1347,9 +1364,9 @@ Das `{python} fi(n_pares)` colisões elegíveis, `{python} fi(n_disc)` tinham ca
 
 ```{python}
 #| label: p2-riscos-absolutos
-pares_abs = descreve_pares(p2)
+pares_abs = descreve_pares(pares_condutores)
 pares_abs = pares_abs[pares_abs["Diferença"] > 0].copy()
-pares_abs["Natureza"] = pares_abs.index.map(acid.set_index("Id.Acidente").Natureza)
+pares_abs["Natureza"] = pares_abs.index.map(dados_acidentes.set_index("Id.Acidente").Natureza)
 risco_global = risco_em_pares(pares_abs)
 risco_distante = risco_em_pares(pares_abs[pares_abs.Contraste_extremo])
 risco_recente = risco_em_pares(pares_abs[pares_abs.Ano >= 2023])
@@ -1377,57 +1394,70 @@ nf_riscos = figuras.figura(fig, "fig-riscos-em-pares", "Diferença na percentage
 #| label: p2-modelos
 # Quem conduz os carros velhos (todos os condutores de ligeiros com ano válido): % de idosos, de jovens e de mulheres por idade do carro
 CLASSES = ["0-4", "5-9", "10-14", "15-19", "20 ou mais"]
-lig["Classe_idade"] = pd.cut(lig.Idade_carro, [-1, 4, 9, 14, 19, np.inf], labels=CLASSES)
-ge = lig.Grupo_etario
-lig["Cond_idade"] = np.select([ge.isin(["15-17", "18-20", "21-24"]), ge.isin(["65-69", "70-74", ">=75"]), ge.isin(["sem grupo", "vários", "<=5", "6-9", "10-14"])],
+veiculos_ligeiros["Classe_idade"] = pd.cut(veiculos_ligeiros.Idade_carro, [-1, 4, 9, 14, 19, np.inf], labels=CLASSES)
+ge = veiculos_ligeiros.Grupo_etario
+veiculos_ligeiros["Cond_idade"] = np.select([ge.isin(["15-17", "18-20", "21-24"]), ge.isin(["65-69", "70-74", ">=75"]), ge.isin(["sem grupo", "vários", "<=5", "6-9", "10-14"])],
                               ["Até 24", "65 ou mais", None], "25 a 64")
-por_classe = lambda x: 100 * x.groupby(lig.Classe_idade, observed=False).mean()        # média sem os omissos, por classe de idade do carro
-quem = pd.DataFrame({"Idosos": por_classe((lig.Cond_idade == "65 ou mais").where(lig.Cond_idade.notna())),
-                     "Jovens": por_classe((lig.Cond_idade == "Até 24").where(lig.Cond_idade.notna())),
-                     "Mulheres": por_classe((lig.Sexo == "Feminino").where(lig.Sexo.notna()))}).T
+por_classe = lambda x: 100 * x.groupby(veiculos_ligeiros.Classe_idade, observed=False).mean()        # média sem os omissos, por classe de idade do carro
+quem = pd.DataFrame({"Idosos": por_classe((veiculos_ligeiros.Cond_idade == "65 ou mais").where(veiculos_ligeiros.Cond_idade.notna())),
+                     "Jovens": por_classe((veiculos_ligeiros.Cond_idade == "Até 24").where(veiculos_ligeiros.Cond_idade.notna())),
+                     "Mulheres": por_classe((veiculos_ligeiros.Sexo == "Feminino").where(veiculos_ligeiros.Sexo.notna()))}).T
 quem.round(1)
 # Regressão logística condicional (D18): um estrato por acidente; a idade do carro em décadas (com o limite de Tukey; D17)
-q2 = covariaveis_condutor(q2).assign(Idade10=q2.Idade_w / 10)
-pct_merc = pct(q2.Tipo_veiculo[~q2.Passageiros & q2.Tipo_veiculo.notna()] == "Mercadorias")   # os outros ligeiros dos pares: quase todos de mercadorias
+# A escala de dez anos permite interpretar o OR por década adicional.
+pares_discordantes = covariaveis_condutor(pares_discordantes).assign(
+    Idade10=pares_discordantes.Idade_w / 10
+)
+pct_merc = pct(pares_discordantes.Tipo_veiculo[~pares_discordantes.Passageiros & pares_discordantes.Tipo_veiculo.notna()] == "Mercadorias")   # os outros ligeiros dos pares: quase todos de mercadorias
 pct_merc
 SEM_INFRACAO = ["Não identificada", "Obstáculo imprevisto na faixa de rodagem", "Encandeamento", "Falha mecânica do veiculo",
                 "Rebentamento de pneumático", "Queda de carga ou objecto"]
-q2["Infraccao"] = ~(q2.Inf_comp.isin(SEM_INFRACAO) | q2.Inf_comp.isna())
-q2["Mudanca"] = q2.Accoes.str.lower().str.contains("mudança de direc", na=False)
+pares_discordantes["Infraccao"] = ~(pares_discordantes.Inf_comp.isin(SEM_INFRACAO) | pares_discordantes.Inf_comp.isna())
+pares_discordantes["Mudanca"] = pares_discordantes.Accoes.str.lower().str.contains("mudança de direc", na=False)
 # o sexo, o escalão de idade, o cinto e o tipo de ligeiro desconhecidos entram como categorias próprias (não ficam juntos com os
 # homens, os 25 a 64 anos, os condutores com cinto e os outros ligeiros)
 CONDUTOR = AJUSTE_CONDUTORES
 
-def cl(dados, termos, desfecho="Grave"):
-    return tabela_clogit(clogit(dados[desfecho], dados[termos], dados["Id.Acidente"]))
+def ajustar_modelo_condicional(dados, termos, desfecho="Grave"):
+    """Estima OR e IC de Wald por colisão, com redução de viés de Firth."""
+    resultado = clogit(
+        dados[desfecho],
+        dados[termos],
+        dados["Id.Acidente"],
+    )
+    return tabela_clogit(resultado)
 
-r1 = cl(q2, ["Idade10"])
-r2 = cl(q2, ["Idade10"] + CONDUTOR)
-r3 = cl(q2, ["Idade10"] + CONDUTOR + ["Infraccao", "Mudanca"])
-r1
-r2
-r3
-pd.crosstab(q2.Sem_cinto, q2.Grave)            # poucos condutores sem cinto: IC largo
+modelo_base = ajustar_modelo_condicional(pares_discordantes, ["Idade10"])
+modelo_ajustado = ajustar_modelo_condicional(pares_discordantes, ["Idade10"] + CONDUTOR)
+modelo_completo = ajustar_modelo_condicional(
+    pares_discordantes,
+    ["Idade10"] + CONDUTOR + ["Infraccao", "Mudanca"],
+)
+modelo_base
+modelo_ajustado
+modelo_completo
+pd.crosstab(pares_discordantes.Sem_cinto, pares_discordantes.Grave)            # poucos condutores sem cinto: IC largo
 # equivalência da verosimilhança não penalizada: logística sem constante nas diferenças (caso menos controlo); referência MLE para M1
 dif_x = pd.DataFrame({"Idade10": caso.Idade_w.to_numpy() / 10 - ctrl.Idade_w.to_numpy() / 10, "y": 1})
 np.exp(logistica("y ~ 0 + Idade10", dif_x).params)
 # idade do carro em classes (face a 0-4 anos)
-q2["Classe"] = pd.cut(q2.Idade_w, [-1, 4, 9, 14, 19, np.inf], labels=CLASSES)
-classes_x = pd.get_dummies(q2.Classe, drop_first=True).astype(float)
-s = cl(pd.concat([q2, classes_x], axis=1), list(classes_x.columns) + CONDUTOR).iloc[:4]
+pares_discordantes["Classe"] = pd.cut(pares_discordantes.Idade_w, [-1, 4, 9, 14, 19, np.inf], labels=CLASSES)
+classes_x = pd.get_dummies(pares_discordantes.Classe, drop_first=True).astype(float)
+s = ajustar_modelo_condicional(pd.concat([pares_discordantes, classes_x], axis=1), list(classes_x.columns) + CONDUTOR).iloc[:4]
 or_classe = pd.DataFrame({"Classe": CLASSES, "OR": [1] + list(s.OR), "IC_inf": [1] + list(s.IC_inf), "IC_sup": [1] + list(s.IC_sup)})
 or_classe
 # a gravidade da lesão: qualquer lesão (ferido ou morto contra ileso), lesão grave e morte
 def pares_por(desfecho):
-    y = desfecho(p2); n1 = y.groupby(p2["Id.Acidente"]).sum()
+    y = desfecho(pares_condutores)
+    n1 = y.groupby(pares_condutores["Id.Acidente"]).sum()
     ids = n1.index[(n1 == 1) & (dif_idade.reindex(n1.index) > 0)]
-    d = p2[p2["Id.Acidente"].isin(ids)].assign(y=y, Idade10=p2.Idade_w / 10)
-    r = cl(d, ["Idade10"], "y")
+    d = pares_condutores[pares_condutores["Id.Acidente"].isin(ids)].assign(y=y, Idade10=pares_condutores.Idade_w / 10)
+    r = ajustar_modelo_condicional(d, ["Idade10"], "y")
     return {"pares": len(ids), "OR": r.OR[0], "IC_inf": r.IC_inf[0], "IC_sup": r.IC_sup[0]}
 gradiente = pd.DataFrame({"Qualquer lesão": pares_por(lambda d: d.Lesao != "Ileso"), "Lesão grave": pares_por(lambda d: d.Grave),
                           "Morte": pares_por(lambda d: d.Lesao == "Morto")}).T
 gradiente
-valid_pares, modelo_pares, dif_pares = avalia_pares(q2, CONDUTOR)
+valid_pares, modelo_pares, dif_pares = avalia_pares(pares_discordantes, CONDUTOR)
 afere_pares = valid_pares[valid_pares.Ano == 2024].set_index("Modelo")
 par_modelo = afere_pares.loc[modelo_pares]
 par_ref = afere_pares.loc["Ajuste sem idade"]
@@ -1435,7 +1465,7 @@ par_ref = afere_pares.loc["Ajuste sem idade"]
 
 Os condutores de carros de idades diferentes também têm perfis diferentes. Nos automóveis com 20 ou mais anos, `{python} f(quem.loc["Idosos", "20 ou mais"], 1)`% dos condutores tinham pelo menos 65 anos. Nos carros com menos de cinco anos, a proporção era `{python} f(quem.loc["Idosos", "0-4"], 1)`%. Usámos regressão logística condicional, com um estrato por acidente, para ajustar as diferenças observadas entre os dois condutores. O diagnóstico intrapar identificou separação quase completa nas categorias de sexo e grupo etário desconhecidos. Aplicámos a redução de viés de Firth (1993) a todos os ajustes condicionais inferenciais, preservando as covariáveis. Os IC de 95% e testes de Wald são aproximações assintóticas.
 
-Por mais dez anos de idade do carro, o OR passou de `{python} f(r1.OR[0], 2)` sem ajuste para `{python} f(r2.OR[0], 2)` após ajuste (IC 95% `{python} f(r2.IC_inf[0], 2)` a `{python} f(r2.IC_sup[0], 2)`). No modelo com a infração e a manobra, foi `{python} f(r3.OR[0], 2)`. Nesse modelo, o OR das condutoras face aos condutores foi `{python} f(v(r3, "Mulher"), 2)` (IC 95% `{python} f(v(r3, "Mulher", "IC_inf"), 2)` a `{python} f(v(r3, "Mulher", "IC_sup"), 2)`, Quadro `{python} quadros.n + 1`).
+Por mais dez anos de idade do carro, o OR passou de `{python} f(modelo_base.OR[0], 2)` sem ajuste para `{python} f(modelo_ajustado.OR[0], 2)` após ajuste (IC 95% `{python} f(modelo_ajustado.IC_inf[0], 2)` a `{python} f(modelo_ajustado.IC_sup[0], 2)`). No modelo com a infração e a manobra, foi `{python} f(modelo_completo.OR[0], 2)`. Nesse modelo, o OR das condutoras face aos condutores foi `{python} f(v(modelo_completo, "Mulher"), 2)` (IC 95% `{python} f(v(modelo_completo, "Mulher", "IC_inf"), 2)` a `{python} f(v(modelo_completo, "Mulher", "IC_sup"), 2)`, Quadro `{python} quadros.n + 1`).
 
 ```{python}
 #| label: q-pares
@@ -1444,13 +1474,13 @@ nomes_p = {"Idade10": "Idade do carro (por cada 10 anos)", "Mulher": "Condutora 
            "Idoso": "Condutor com 65 ou mais anos", "Sem_cinto": "Sem cinto de segurança", "Passageiros": "Ligeiro de passageiros (e não de mercadorias ou outro)",
            "Infraccao": "Infração registada pela polícia", "Mudanca": "Estava a mudar de direção"}
 fmt = lambda r, t: f"{f(v(r, t), 2)} ({f(v(r, t, 'IC_inf'), 2)} a {f(v(r, t, 'IC_sup'), 2)})" if t in set(r.Termo) else ""
-termos = [t for t in r3.Termo if t in nomes_p]            # os desconhecidos estão nos modelos 2 e 3, mas não no quadro
-q = pd.DataFrame({"Variável": [nomes_p[t] for t in termos], "Modelo 1: só a idade do carro": [fmt(r1, t) for t in termos],
-                  "Modelo 2: com o condutor": [fmt(r2, t) for t in termos], "Modelo 3: com o papel no acidente": [fmt(r3, t) for t in termos]})
+termos = [t for t in modelo_completo.Termo if t in nomes_p]            # os desconhecidos estão nos modelos 2 e 3, mas não no quadro
+q = pd.DataFrame({"Variável": [nomes_p[t] for t in termos], "Modelo 1: só a idade do carro": [fmt(modelo_base, t) for t in termos],
+                  "Modelo 2: com o condutor": [fmt(modelo_ajustado, t) for t in termos], "Modelo 3: com o papel no acidente": [fmt(modelo_completo, t) for t in termos]})
 nq_pares = quadros.quadro(q, 'Razões de chances de lesão grave em regressões logísticas condicionais com redução de viés de Firth sobre pares de condutores da mesma colisão. Os modelos 2 e 3 incluem categorias próprias para os atributos desconhecidos.', align="lccc")
 ```
 
-A lesão grave foi cerca de duas vezes mais frequente no carro mais antigo do que no mais recente (`{python} f(risco_global["Antigo (%)"], 2)`% contra `{python} f(risco_global["Recente (%)"], 2)`%). A razão de riscos de `{python} f((risco_global["Só antigo"] + risco_global["Ambos"]) / (risco_global["Só recente"] + risco_global["Ambos"]), 2)` inclui as `{python} fi(risco_global["Ambos"])` colisões em que ambos sofreram lesão grave. O modelo usa as colisões com um só caso grave e tem em conta as diferenças de perfil entre condutores. Nesse ajuste, as chances aumentaram por um fator de `{python} f(r2.OR[0], 2)` a cada dez anos de idade do carro. A figura compara também os escalões, incluindo o valor de `{python} f(or_classe.OR[4], 2)` para carros com 20 ou mais anos, face aos de até quatro. A frequência divide os casos pelo total de condutores. As chances dividem os casos pelos condutores que escaparam à lesão grave (Cummings, McKnight e Greenland, 2003).
+A lesão grave foi cerca de duas vezes mais frequente no carro mais antigo do que no mais recente (`{python} f(risco_global["Antigo (%)"], 2)`% contra `{python} f(risco_global["Recente (%)"], 2)`%). A razão de riscos de `{python} f((risco_global["Só antigo"] + risco_global["Ambos"]) / (risco_global["Só recente"] + risco_global["Ambos"]), 2)` inclui as `{python} fi(risco_global["Ambos"])` colisões em que ambos sofreram lesão grave. O modelo usa as colisões com um só caso grave e tem em conta as diferenças de perfil entre condutores. Nesse ajuste, as chances aumentaram por um fator de `{python} f(modelo_ajustado.OR[0], 2)` a cada dez anos de idade do carro. A figura compara também os escalões, incluindo o valor de `{python} f(or_classe.OR[4], 2)` para carros com 20 ou mais anos, face aos de até quatro. A frequência divide os casos pelo total de condutores. As chances dividem os casos pelos condutores que escaparam à lesão grave (Cummings, McKnight e Greenland, 2003).
 
 ```{python}
 #| label: fig-pares
@@ -1485,18 +1515,19 @@ Nos `{python} fi(par_modelo.Pares)` pares de 2024 com um único caso grave, o mo
 ```{python}
 #| label: p2-robustez
 def rob(ids, nome, x=("Idade10",)):
-    d = q2[q2["Id.Acidente"].isin(ids)]; r = cl(d, list(x))
+    d = pares_discordantes[pares_discordantes["Id.Acidente"].isin(ids)]
+    r = ajustar_modelo_condicional(d, list(x))
     return {"Teste": nome, "Pares": d["Id.Acidente"].nunique(), "OR": r.OR[0], "IC_inf": r.IC_inf[0], "IC_sup": r.IC_sup[0]}
-nat = acid.set_index("Id.Acidente").Natureza.reindex(disc)
-grupo_c = np.select([q2.Grupo_etario.isin(["sem grupo", "vários"]), q2.Jovem, q2.Idoso], ["NA", "J", "I"], "A")
-chave = q2.Sexo.fillna("NA") + " " + grupo_c
-igual = chave.groupby(q2["Id.Acidente"]).agg(lambda c: c.nunique() == 1 and not c.str.contains("NA").any())
+nat = dados_acidentes.set_index("Id.Acidente").Natureza.reindex(disc)
+grupo_c = np.select([pares_discordantes.Grupo_etario.isin(["sem grupo", "vários"]), pares_discordantes.Jovem, pares_discordantes.Idoso], ["NA", "J", "I"], "A")
+chave = pares_discordantes.Sexo.fillna("NA") + " " + grupo_c
+igual = chave.groupby(pares_discordantes["Id.Acidente"]).agg(lambda c: c.nunique() == 1 and not c.str.contains("NA").any())
 # o mesmo com o escalão etário dos ficheiros (15-17, 18-20, 21-24, 25-29, ..., 70-74, 75 ou mais)
-chave_esc = q2.Sexo.fillna("NA") + " " + q2.Grupo_etario
-igual_esc = chave_esc.groupby(q2["Id.Acidente"]).agg(lambda c: c.nunique() == 1 and not c.str.contains("NA|sem grupo|vários").any())
-sorted(q2.Grupo_etario.unique())
-so_pass = q2.Passageiros.groupby(q2["Id.Acidente"]).all()
-ano_par = q2.Ano.groupby(q2["Id.Acidente"]).first()
+chave_esc = pares_discordantes.Sexo.fillna("NA") + " " + pares_discordantes.Grupo_etario
+igual_esc = chave_esc.groupby(pares_discordantes["Id.Acidente"]).agg(lambda c: c.nunique() == 1 and not c.str.contains("NA|sem grupo|vários").any())
+sorted(pares_discordantes.Grupo_etario.unique())
+so_pass = pares_discordantes.Passageiros.groupby(pares_discordantes["Id.Acidente"]).all()
+ano_par = pares_discordantes.Ano.groupby(pares_discordantes["Id.Acidente"]).first()
 robustez = pd.DataFrame([
     rob(disc, "Todos os pares (modelo 1)"),
     rob(ano_par.index[ano_par <= 2019], "Só 2010 a 2019"),
@@ -1508,19 +1539,19 @@ robustez = pd.DataFrame([
     rob(igual.index[igual], "Condutores do mesmo sexo e do mesmo grupo de idade (até 24, 25 a 64, 65 ou mais)"),
     rob(igual_esc.index[igual_esc], "Condutores do mesmo sexo e do mesmo escalão etário da ANSR")])
 # os dois condutores com cinto de segurança
-cinto = (q2.Acessorios == "Cinto de segurança").groupby(q2["Id.Acidente"]).all()
+cinto = (pares_discordantes.Acessorios == "Cinto de segurança").groupby(pares_discordantes["Id.Acidente"]).all()
 robustez = pd.concat([robustez, pd.DataFrame([rob(cinto.index[cinto], "Os dois condutores com cinto de segurança")])], ignore_index=True)
 robustez
 rb = robustez.set_index("Teste")
 # o efeito mudou de 2010-2019 para 2023-2024? O período é igual para os dois condutores do par, por isso só entra na interação
-q2["Idade10_recente"] = q2.Idade10 * (q2.Ano >= 2023)
-m_per = clogit(q2.Grave, q2[["Idade10", "Idade10_recente"]], q2["Id.Acidente"])
+pares_discordantes["Idade10_recente"] = pares_discordantes.Idade10 * (pares_discordantes.Ano >= 2023)
+m_per = clogit(pares_discordantes.Grave, pares_discordantes[["Idade10", "Idade10_recente"]], pares_discordantes["Id.Acidente"])
 w_periodo, pv_periodo = wald_firth(m_per, ["Idade10_recente"])
 p_periodo = regista_teste("Wald (Firth)", w_periodo, pv_periodo,
                          familia="interacao_periodo", gl=1, n=n_disc,
                          contraste="Idade por período nos pares discordantes")       # teste de Wald da interação
 p_periodo
-mat_mediana = q2.Ano_matricula.groupby(np.where(q2.Ano >= 2023, "2023-2024", "2010-2019")).median()
+mat_mediana = pares_discordantes.Ano_matricula.groupby(np.where(pares_discordantes.Ano >= 2023, "2023-2024", "2010-2019")).median()
 mat_mediana
 # com a idade do carro sem a substituição dos outliers pelo limite de Tukey
 tukey_sens = pd.read_csv(pasta_validacao / "tukey_coeficientes.csv")
@@ -1551,7 +1582,7 @@ q = selecao_pares[["Pares acrescentados", "Antigo (%)", "Recente (%)", "Diferen�
 q["Pares acrescentados"] = q["Pares acrescentados"].map(fi)
 quadros.quadro(q, "Análise de sensibilidade. Colisões hipotéticas adicionais com ambos os condutores ilesos.",
                align="rrrr", casas=2, dados_excel=selecao_pares)
-qc = q2.assign(Transicao=q2.Ano_matricula.between(2011, 2014), Depois=q2.Ano_matricula.ge(2015))
+qc = pares_discordantes.assign(Transicao=pares_discordantes.Ano_matricula.between(2011, 2014), Depois=pares_discordantes.Ano_matricula.ge(2015))
 mod_coortes = clogit(qc.Grave, qc[["Idade10"] + CONDUTOR + ["Transicao", "Depois"]], qc["Id.Acidente"])
 w_coortes, pv_coortes = wald_firth(mod_coortes, ["Transicao", "Depois"])
 p_coortes = regista_teste("Wald conjunto (Firth)", w_coortes, pv_coortes,
@@ -1565,12 +1596,12 @@ quadros.quadro(coortes.reset_index(), "Logística condicional com idade contínu
                so_excel="Associação por coorte")
 massa_eea = pd.read_csv(pasta_cruzamentos / "veiculos" / "massa_novos_eea.csv")
 massa_matricula = massa_eea.set_index("Ano")["Massa média (kg)"]
-qm = q2.assign(Massa100=(q2.Ano_matricula.map(massa_matricula)-1300)/100)
+qm = pares_discordantes.assign(Massa100=(pares_discordantes.Ano_matricula.map(massa_matricula)-1300)/100)
 par_com_massa = (qm.Passageiros & qm.Massa100.notna()).groupby(qm["Id.Acidente"]).transform("all")
 qm = qm[par_com_massa].copy()
 termos = ["Idade10", "Mulher", "Jovem", "Idoso"]
-m_idade_amostra = cl(qm, termos).assign(Especificação="Idade e perfil")
-m_massa_media = cl(qm, [*termos, "Massa100"]).assign(Especificação="Com massa média da coorte")
+m_idade_amostra = ajustar_modelo_condicional(qm, termos).assign(Especificação="Idade e perfil")
+m_massa_media = ajustar_modelo_condicional(qm, [*termos, "Massa100"]).assign(Especificação="Com massa média da coorte")
 m_alvo = pd.concat([m_idade_amostra, m_massa_media], ignore_index=True)
 m_pares = qm["Id.Acidente"].nunique()
 or_idade_massa = m_massa_media.set_index("Termo").loc["Idade10"]
@@ -1579,10 +1610,10 @@ quadros.quadro(massa_eea, "Massa média dos ligeiros novos matriculados em Portu
 quadros.quadro(m_alvo, "Idade e massa média por coorte nos mesmos pares, ajustadas por sexo e escalão etário do condutor.", so_excel="Sensibilidade massa média")
 poder = pd.read_csv(pasta_cruzamentos / "ine" / "poder_compra_ine.csv")
 poder = poder[~poder.Concelho.duplicated(keep=False)].set_index("Concelho")["Índice"]
-indice_local = acid.set_index("Id.Acidente").Concelho.map(nome_caop).map(poder)
-poder_q2 = q2.assign(Indice=q2["Id.Acidente"].map(indice_local)).dropna(subset=["Indice"]).copy()
+indice_local = dados_acidentes.set_index("Id.Acidente").Concelho.map(nome_caop).map(poder)
+poder_q2 = pares_discordantes.assign(Indice=pares_discordantes["Id.Acidente"].map(indice_local)).dropna(subset=["Indice"]).copy()
 poder_q2["Idade x índice"] = poder_q2.Idade10 * ((poder_q2.Indice - 100) / 25)
-m_pc = cl(poder_q2, ["Idade10", "Idade x índice"] + CONDUTOR)
+m_pc = ajustar_modelo_condicional(poder_q2, ["Idade10", "Idade x índice"] + CONDUTOR)
 p_pc = m_pc.set_index("Termo").loc["Idade x índice", "p"]
 quadros.quadro(m_pc.reset_index(), "Associação com a idade em função do poder de compra no concelho da colisão, por 25 pontos do índice INE.",
                so_excel="Concelho e idade do carro")
@@ -1604,7 +1635,13 @@ contagem_24 = pd.read_excel(Path(os.environ.get("PACD_ANSR", raiz_projeto / "cod
 contagem_24.columns = ["Id.Acidente", "Veículos"]
 contagem_24["Id.Acidente"] = contagem_24["Id.Acidente"].map(preparacao.texto)
 contagem_24["Veículos"] = pd.to_numeric(contagem_24["Veículos"], errors="coerce")
-base_pe, fluxo_pe, verifica_pe = atropelante.liga_veiculo(acid, cond, pe, contagem_24.set_index("Id.Acidente").Veículos)
+# Um único veículo registado permite associar a idade do automóvel ao peão.
+base_pe, fluxo_pe, verifica_pe = atropelante.liga_veiculo(
+    dados_acidentes,
+    dados_condutores,
+    dados_peoes,
+    contagem_24.set_index("Id.Acidente").Veículos,
+)
 idade_pe, modelos_pe, marg_pe = atropelante.testa_idade(base_pe)
 idade_pe = idade_pe.rename(columns={"Faixa_carro": "Idade do carro (anos)"})
 m_pe = modelos_pe.set_index("Análise")
@@ -1796,8 +1833,8 @@ variaveis = pd.DataFrame({
                  "Limite geral de velocidade", "Latitude e longitude; distâncias", "Atropelamentos por passadeira", "Classe da via (OpenStreetMap)",
                  "Lojas e serviços a 100 m (OpenStreetMap)"],
     "Tipo e escala": ["Qualitativa ordinal (ileso < ferido leve < ferido grave < morto)",
-                      f"Qualitativa ordinal ({len(set(pe.Grupo_etario) - {'sem grupo', 'vários'})} escalões)",
-                      "Quantitativa discreta: intervalo (ano); razão (idade em anos)", f"Qualitativa nominal ({pe.Accao.dropna().nunique()} categorias)",
+                      f"Qualitativa ordinal ({len(set(dados_peoes.Grupo_etario) - {'sem grupo', 'vários'})} escalões)",
+                      "Quantitativa discreta: intervalo (ano); razão (idade em anos)", f"Qualitativa nominal ({dados_peoes.Accao.dropna().nunique()} categorias)",
                       "Qualitativa nominal", "Quantitativa discreta, razão (km/h)", "Quantitativa contínua: intervalo (graus); razão (metros)",
                       "Quantitativa discreta, razão (contagem)", "Qualitativa ordinal (principal > secundária > terciária > local)",
                       "Quantitativa discreta, razão (contagem; nos modelos, 4 classes)"],
@@ -2163,7 +2200,7 @@ ax.set_ylabel("%"); ax.legend(loc="lower right")
 ax.set_title("A. Idades mais altas", loc="left")
 # B. idade dos automóveis ligeiros nos acidentes (boxplot, aula 2), com o limite de Tukey da secção 2.3
 ax = axs[0, 1]
-idades = lig.Idade_carro.dropna()
+idades = veiculos_ligeiros.Idade_carro.dropna()
 ax.boxplot(idades[idades <= 60], orientation="horizontal", widths=0.5, patch_artist=True, boxprops=dict(facecolor=AZUL_CLARO, color=AZUL),
            medianprops=dict(color=AZUL, lw=1.5), whiskerprops=dict(color=AZUL), capprops=dict(color=AZUL),
            flierprops=dict(marker="|", markersize=6, markeredgecolor="grey", alpha=0.4))
@@ -2460,7 +2497,7 @@ Para assegurar observações suficientes e reduzir erros de associação espacia
 
 Entre os `{python} fi(qa.loc[2024,"Acidentes"])` acidentes de 2024 avaliados, a utilização do mapa atual em vez do de janeiro de 2024 alterou a associação a uma travessia em `{python} fi(qa.loc[2024,"Alteram ligação"])` casos (`{python} f(100*qa.loc[2024,"Alteram ligação"]/qa.loc[2024,"Acidentes"],1)`%). Na avaliação com cartografia histórica, nenhum modelo demonstrou vantagem estatisticamente significativa sobre a contagem histórica.
 
-Nas `{python} fi(risco_global["Pares"])` colisões entre veículos de idades diferentes, a frequência de lesão grave ou mortal foi de `{python} f(risco_global["Antigo (%)"],2)`% no condutor do automóvel mais antigo e de `{python} f(risco_global["Recente (%)"],2)`% no mais recente. Na mesma colisão, dez anos adicionais de idade do automóvel estiveram associados a chances `{python} f(r2.OR.iloc[0],2)` vezes superiores de lesão grave ou mortal, após ajuste pelas características dos condutores e pelo tipo de veículo. Nos atropelamentos, a diferença estimada entre automóveis de cinco e 15 anos foi de `{python} f(marg_pe['diferenca'],2)` pontos percentuais na probabilidade de lesão grave ou mortal do peão; `{python} 'a associação não foi conclusiva em 2023–2024.' if pe_rec['IC inf.'] <= 1 <= pe_rec['IC sup.'] else 'o intervalo de 2023–2024 não inclui a unidade.'`
+Nas `{python} fi(risco_global["Pares"])` colisões entre veículos de idades diferentes, a frequência de lesão grave ou mortal foi de `{python} f(risco_global["Antigo (%)"],2)`% no condutor do automóvel mais antigo e de `{python} f(risco_global["Recente (%)"],2)`% no mais recente. Na mesma colisão, dez anos adicionais de idade do automóvel estiveram associados a chances `{python} f(modelo_ajustado.OR.iloc[0],2)` vezes superiores de lesão grave ou mortal, após ajuste pelas características dos condutores e pelo tipo de veículo. Nos atropelamentos, a diferença estimada entre automóveis de cinco e 15 anos foi de `{python} f(marg_pe['diferenca'],2)` pontos percentuais na probabilidade de lesão grave ou mortal do peão; `{python} 'a associação não foi conclusiva em 2023–2024.' if pe_rec['IC inf.'] <= 1 <= pe_rec['IC sup.'] else 'o intervalo de 2023–2024 não inclui a unidade.'`
 
 Os resultados orientam inspeções, mas a falta de volumes de atravessamentos impede estimar o risco por travessia. A associação com a idade dos automóveis não demonstra causalidade.
 

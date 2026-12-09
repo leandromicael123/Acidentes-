@@ -279,7 +279,8 @@ def atropelamentos_por_concelho(tabelas):
     return pd.concat(contagens, ignore_index=True)
 
 
-def prepara(pasta_dados="dados"):
+def carregar_tabelas(pasta_dados):
+    """Lê as fontes ANSR e consolida os registos dos condutores."""
     # 1. Leitura dos 12 ficheiros (D1)
     tabelas = {
         t: {a: ler(a, t, pasta_dados) for a in ANOS}
@@ -299,7 +300,11 @@ def prepara(pasta_dados="dados"):
         len(tabelas["condutores"][ano]) for ano in ANOS
     ]
     atropelamentos_nacionais = atropelamentos_por_concelho(tabelas)
+    return tabelas, dimensoes, auditorias, atropelamentos_nacionais
 
+
+def comparar_totais_oficiais(tabelas):
+    """Compara as contagens anuais com as séries oficiais a 30 dias."""
     # 2. Totais dos ficheiros e totais oficiais da ANSR (Continente, vítimas a 30 dias)
     def continente(x):
         return x[~x["Distrito"].astype(str).str.match("^Ilha")]
@@ -330,7 +335,11 @@ def prepara(pasta_dados="dados"):
     anos_iguais = [
         a for a, z in zip(ANOS, (dif_oficial[MEDIDAS] != 0).sum(axis=1)) if z == 0
     ]
+    return totais_ficheiros, dif_oficial, anos_iguais
 
+
+def preparar_acidentes(tabelas):
+    """Normaliza atributos e restringe a amostra longitudinal ao Continente."""
     # 3. Tabela de acidentes (Continente): atributos usados, datas e grafias uniformes (D2, D3)
     vars_ = [
         "Id.Acidente",
@@ -370,40 +379,40 @@ def prepara(pasta_dados="dados"):
         ):  # 2013: uma longitude «-»
             x[v] = numero(x[v])
         partes.append(x)
-    acid = pd.concat(partes, ignore_index=True)
-    n_total = len(acid)
-    acid = acid[~acid["Distrito"].astype(str).str.match("^Ilha")].reset_index(drop=True)
-    n_ilhas = n_total - len(acid)
+    acidentes = pd.concat(partes, ignore_index=True)
+    n_total = len(acidentes)
+    acidentes = acidentes[~acidentes["Distrito"].astype(str).str.match("^Ilha")].reset_index(drop=True)
+    n_ilhas = n_total - len(acidentes)
     # chaves: cada acidente aparece uma só vez
     assert (
-        not acid["Id.Acidente"].duplicated().any()
+        not acidentes["Id.Acidente"].duplicated().any()
     ), "Id.Acidente repetido na tabela de acidentes"
-    dh = pd.to_datetime(acid["Datahora"].astype(str), format="%Y:%m:%d %H:%M:%S")
+    dh = pd.to_datetime(acidentes["Datahora"].astype(str), format="%Y:%m:%d %H:%M:%S")
     assert not dh.isna().any()
-    acid["Ano"] = dh.dt.year
-    acid["Mes"] = dh.dt.month
-    acid["Hora"] = dh.dt.hour
-    acid["Data"] = dh.dt.normalize()
-    assert acid["Ano"].isin(ANOS).all()
-    acid["Dia_da_Semana"] = acid["Dia_da_Semana"].map(
+    acidentes["Ano"] = dh.dt.year
+    acidentes["Mes"] = dh.dt.month
+    acidentes["Hora"] = dh.dt.hour
+    acidentes["Data"] = dh.dt.normalize()
+    assert acidentes["Ano"].isin(ANOS).all()
+    acidentes["Dia_da_Semana"] = acidentes["Dia_da_Semana"].map(
         lambda v: v.replace("-feira", "-Feira", 1).strip() if isinstance(v, str) else v
     )
-    ent = acid["Entidades_Fiscalizadoras"]
-    acid["Entidade"] = np.where(
+    ent = acidentes["Entidades_Fiscalizadoras"]
+    acidentes["Entidade"] = np.where(
         ent.isin(["GNR", "Guarda Nacional Republicana"]),
         "GNR",
         np.where(ent.isin(["PSP", "Polícia de Segurança Pública"]), "PSP", None),
     )
-    acid.loc[acid["Luminosidade"].isin(["Pleno dia"]), "Luminosidade"] = "Em pleno dia"
-    acid.loc[acid["Luminosidade"].isin(["Sol escandeante"]), "Luminosidade"] = (
+    acidentes.loc[acidentes["Luminosidade"].isin(["Pleno dia"]), "Luminosidade"] = "Em pleno dia"
+    acidentes.loc[acidentes["Luminosidade"].isin(["Sol escandeante"]), "Luminosidade"] = (
         "Sol encandeante"
     )
-    acid.loc[acid["Tipos_Vias"].isin(["Outra via"]), "Tipos_Vias"] = "Outra Via"
-    acid.loc[acid["Distrito"].isin(["Viana Do Castelo"]), "Distrito"] = (
+    acidentes.loc[acidentes["Tipos_Vias"].isin(["Outra via"]), "Tipos_Vias"] = "Outra Via"
+    acidentes.loc[acidentes["Distrito"].isin(["Viana Do Castelo"]), "Distrito"] = (
         "Viana do Castelo"
     )
     omisso(
-        acid,
+        acidentes,
         [
             "Tipos_Vias",
             "Localizações",
@@ -417,24 +426,24 @@ def prepara(pasta_dados="dados"):
         ],
     )
     for v in ("Velocidade_geral", "Velocidade_local"):
-        acid.loc[acid[v] == 0, v] = np.nan
-    acid["Mortos"] = acid["Num.Mortos_a_30_dias"].astype(int)
-    acid["FG"] = acid["Num.Feridos_graves_a_30_dias"].astype(int)
-    acid["FL"] = acid["Num.Feridos_ligeiros_a_30_dias"].astype(int)
-    acid["Grave"] = (acid["Mortos"] + acid["FG"]) > 0
+        acidentes.loc[acidentes[v] == 0, v] = np.nan
+    acidentes["Mortos"] = acidentes["Num.Mortos_a_30_dias"].astype(int)
+    acidentes["FG"] = acidentes["Num.Feridos_graves_a_30_dias"].astype(int)
+    acidentes["FL"] = acidentes["Num.Feridos_ligeiros_a_30_dias"].astype(int)
+    acidentes["Grave"] = (acidentes["Mortos"] + acidentes["FG"]) > 0
     # concelho e freguesia sem acentos nem maiúsculas (D4)
-    acid["conc"] = sem_acentos(acid["Concelho"])
-    acid.loc[
-        (acid["conc"] == "lagoa") & (sem_acentos(acid["Distrito"]) == "faro"), "conc"
+    acidentes["conc"] = sem_acentos(acidentes["Concelho"])
+    acidentes.loc[
+        (acidentes["conc"] == "lagoa") & (sem_acentos(acidentes["Distrito"]) == "faro"), "conc"
     ] = "lagoa (algarve)"  # 2024: «Lagoa», no Algarve
-    acid.loc[acid["conc"] == "sobral de monte agraco", "conc"] = (
+    acidentes.loc[acidentes["conc"] == "sobral de monte agraco", "conc"] = (
         "sobral monte agraco"  # 2024: «Sobral de Monte Agraço»
     )
-    acid["freg"] = sem_acentos(acid["Freguesia"])
-    n_conc = acid["conc"].nunique()
+    acidentes["freg"] = sem_acentos(acidentes["Freguesia"])
+    n_conc = acidentes["conc"].nunique()
     # nome do concelho para os quadros: o mais frequente em 2024 (o único ano com acentos); empates por ordem alfabética
     c24 = (
-        acid[acid["Ano"] == 2024]
+        acidentes[acidentes["Ano"] == 2024]
         .groupby(["conc", "Concelho"])
         .size()
         .reset_index(name="n")
@@ -443,28 +452,32 @@ def prepara(pasta_dados="dados"):
         ["conc", "n", "Concelho"], ascending=[True, False, True]
     ).drop_duplicates("conc")
     nome24 = dict(zip(c24["conc"], c24["Concelho"]))
-    acid["Concelho"] = [
-        nome24.get(c, o) for c, o in zip(acid["conc"], acid["Concelho"])
+    acidentes["Concelho"] = [
+        nome24.get(c, o) for c, o in zip(acidentes["conc"], acidentes["Concelho"])
     ]
+    return acidentes, n_total, n_ilhas, n_conc
 
+
+def corrigir_coordenadas(acidentes):
+    """Valida e corrige coordenadas, alterando a tabela de acidentes no local."""
     # 4. Coordenadas: correção dos registos em graus e minutos e do sinal da longitude (D5)
     # De cada registo testam-se duas leituras (graus decimais e graus e minutos), com o sinal da longitude reposto, e fica a
     # que fica perto do concelho registado; se ficarem as duas, a mais próxima da mediana da freguesia. «Perto do concelho»:
     # dentro do retângulo do Continente e a não mais do que o raio do concelho em 2023-2024 (percentil 95 da distância à
     # mediana das coordenadas do concelho, mais 5 km). O relatório confirma depois os pontos com os polígonos da CAOP2025.
-    lat = acid["Latitude_GPS"].to_numpy(float)
-    lon = acid["Longitude_GPS"].to_numpy(float)
+    lat = acidentes["Latitude_GPS"].to_numpy(float)
+    lon = acidentes["Longitude_GPS"].to_numpy(float)
     with np.errstate(invalid="ignore"):
         tem = ~np.isnan(lat) & ~np.isnan(lon) & (lat != 0) & (lon != 0)
-    ref = (acid["Ano"].to_numpy() >= 2023) & tem & no_retangulo(lat, lon)
-    conc = acid["conc"].to_numpy(object)
+    ref = (acidentes["Ano"].to_numpy() >= 2023) & tem & no_retangulo(lat, lon)
+    conc = acidentes["conc"].to_numpy(object)
     r = pd.DataFrame({"conc": conc[ref], "lat": lat[ref], "lon": lon[ref]})
     clat = r.groupby("conc")["lat"].median()
     clon = r.groupby("conc")["lon"].median()
     chave_f = np.array(
         [
             f"{c}|{f if isinstance(f, str) else 'NA'}"
-            for c, f in zip(conc, acid["freg"])
+            for c, f in zip(conc, acidentes["freg"])
         ],
         dtype=object,
     )
@@ -499,13 +512,13 @@ def prepara(pasta_dados="dados"):
     with np.errstate(invalid="ignore"):
         usa_b = B & (~A | (~np.isnan(dB) & ~np.isnan(dA) & (dB < dA)))
     usa_a = A & ~usa_b
-    acid["lat"] = np.where(usa_b, lat_m, np.where(usa_a, lat, np.nan))
-    acid["lon"] = np.where(usa_b, lon_m, np.where(usa_a, lon_s, np.nan))
-    acid["Ponto"] = usa_a | usa_b
+    acidentes["lat"] = np.where(usa_b, lat_m, np.where(usa_a, lat, np.nan))
+    acidentes["lon"] = np.where(usa_b, lon_m, np.where(usa_a, lon_s, np.nan))
+    acidentes["Ponto"] = usa_a | usa_b
     como_esta = perto(lat, lon)  # o valor do ficheiro, tal como está
-    acid["Perto_original"] = como_esta
-    acid["Origem_ponto"] = np.where(
-        ~acid["Ponto"],
+    acidentes["Perto_original"] = como_esta
+    acidentes["Origem_ponto"] = np.where(
+        ~acidentes["Ponto"],
         "sem ponto",
         np.where(
             usa_b,
@@ -517,12 +530,12 @@ def prepara(pasta_dados="dados"):
             ),
         ),
     )
-    anos_a = acid["Ano"].to_numpy()
+    anos_a = acidentes["Ano"].to_numpy()
     coord = pd.DataFrame(
         {
             str(a): {
                 "como_esta": int(como_esta[anos_a == a].sum()),
-                "corrigidas": int(acid["Ponto"].to_numpy()[anos_a == a].sum()),
+                "corrigidas": int(acidentes["Ponto"].to_numpy()[anos_a == a].sum()),
                 "acidentes": int((anos_a == a).sum()),
             }
             for a in ANOS
@@ -534,9 +547,13 @@ def prepara(pasta_dados="dados"):
         "nenhuma": int((tem & ~A & ~B).sum()),
         "sem coordenadas": int((~tem).sum()),
     }
+    return coord, leituras
 
+
+def preparar_intervenientes(tabelas, acidentes):
+    """Harmoniza condutores e peões e valida a ligação ao acidente."""
     # 5. Tabelas de condutores e de peões (atributos usados; D6)
-    cond = pd.concat(
+    condutores = pd.concat(
         [
             pd.DataFrame(
                 {
@@ -566,7 +583,7 @@ def prepara(pasta_dados="dados"):
         ],
         ignore_index=True,
     )
-    pe = pd.concat(
+    peoes = pd.concat(
         [
             pd.DataFrame(
                 {
@@ -588,20 +605,20 @@ def prepara(pasta_dados="dados"):
         pd.concat([tabelas["acidentes"][a]["Id.Acidente"].map(texto) for a in ANOS])
     )
     exclusoes = {
-        "condutores sem acidente": int((~cond["Id.Acidente"].isin(ids_todos)).sum()),
-        "peões sem acidente": int((~pe["Id.Acidente"].isin(ids_todos)).sum()),
+        "condutores sem acidente": int((~condutores["Id.Acidente"].isin(ids_todos)).sum()),
+        "peões sem acidente": int((~peoes["Id.Acidente"].isin(ids_todos)).sum()),
     }
     assert (
         exclusoes["condutores sem acidente"] == 0
         and exclusoes["peões sem acidente"] == 0
     )
-    ids = set(acid["Id.Acidente"])
-    exclusoes["condutores das ilhas"] = int((~cond["Id.Acidente"].isin(ids)).sum())
-    exclusoes["peões das ilhas"] = int((~pe["Id.Acidente"].isin(ids)).sum())
-    cond = cond[cond["Id.Acidente"].isin(ids)].reset_index(drop=True)
-    pe = pe[pe["Id.Acidente"].isin(ids)].reset_index(drop=True)
+    ids = set(acidentes["Id.Acidente"])
+    exclusoes["condutores das ilhas"] = int((~condutores["Id.Acidente"].isin(ids)).sum())
+    exclusoes["peões das ilhas"] = int((~peoes["Id.Acidente"].isin(ids)).sum())
+    condutores = condutores[condutores["Id.Acidente"].isin(ids)].reset_index(drop=True)
+    peoes = peoes[peoes["Id.Acidente"].isin(ids)].reset_index(drop=True)
     omisso(
-        cond,
+        condutores,
         [
             "Sexo",
             "Categoria",
@@ -612,15 +629,34 @@ def prepara(pasta_dados="dados"):
             "Inf_comp",
         ],
     )
-    omisso(pe, ["Sexo", "Accao", "Tipo_peao"])
+    omisso(peoes, ["Sexo", "Accao", "Tipo_peao"])
     n_pass = sum(
         len(x) for x in tabelas["passageiros"].values()
     )  # os passageiros só entram nas contagens da secção 2
+    return condutores, peoes, exclusoes, n_pass
+
+
+def prepara(pasta_dados="dados"):
+    """Prepara as tabelas e conserva os indicadores usados no relatório."""
+    (
+        tabelas,
+        dimensoes,
+        auditorias,
+        atropelamentos_nacionais,
+    ) = carregar_tabelas(pasta_dados)
+    totais_ficheiros, dif_oficial, anos_iguais = comparar_totais_oficiais(
+        tabelas
+    )
+    acidentes, n_total, n_ilhas, n_conc = preparar_acidentes(tabelas)
+    coord, leituras = corrigir_coordenadas(acidentes)
+    condutores, peoes, exclusoes, n_pass = preparar_intervenientes(
+        tabelas, acidentes
+    )
 
     return {
-        "acid": acid,
-        "cond": cond,
-        "pe": pe,
+        "acid": acidentes,
+        "cond": condutores,
+        "pe": peoes,
         "dimensoes": dimensoes,
         "auditoria_condutores": pd.DataFrame(
             [a.resumo for a in auditorias.values()]
@@ -645,7 +681,6 @@ def prepara(pasta_dados="dados"):
         "exclusoes": exclusoes,
         "anos": ANOS,
     }
-
 
 def carrega(pasta_dados="dados", ficheiro=FICHEIRO):
     """Lê o dados_preparados.pkl; volta a fazê-lo se os Excel ou este programa forem mais recentes."""

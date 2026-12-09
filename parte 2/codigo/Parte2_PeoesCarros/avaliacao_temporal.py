@@ -142,6 +142,101 @@ class PainelPassadeiras:
         ).reset_index(drop=True)
 
 
+def prever_atropelamentos(
+    passadeiras,
+    contagens,
+    mapa,
+    anos,
+    ano,
+    preditores_treino,
+    contagens_treino,
+    preditores_teste,
+    contagens_teste,
+    diagnosticos,
+    apenas_sensibilidade,
+):
+    """Ajusta os modelos sem consultar as ocorrências futuras no treino.
+
+    As contagens de teste servem apenas para os diagnósticos de avaliação.
+    As referências históricas e Bayes empírico usam anos anteriores.
+    """
+    contagem = contagens.loc[:, anos < ano].sum(axis=1)
+    modelo_binomial = binomial_negativa(
+        "Passado ~ " + " + ".join([*CARAC_PASSADEIRAS, "Concelho"]),
+        passadeiras.assign(Passado=contagem),
+    )
+    esperado = modelo_binomial.predict(passadeiras)
+    peso = 1 / (1 + esperado / modelo_binomial.theta)
+    previsoes = {
+        "Acaso": np.zeros(len(passadeiras)),
+        REFERENCIA_P1: contagens.loc[:, :2019].sum(axis=1),
+        "Contagem acumulada": contagem,
+        "Contagem: últimos 3 anos observados": preditores_teste.Atrop_3,
+        "Bayes empírico": peso * esperado + (1 - peso) * contagem,
+    }
+    if not apenas_sensibilidade:
+        # O log suaviza a relação entre o histórico e a previsão.
+        treino_log, teste_log = preditores_treino.copy(), preditores_teste.copy()
+        colunas_numericas = preditores_treino.select_dtypes(include="number").columns
+        treino_log[colunas_numericas] = np.log1p(
+            preditores_treino[colunas_numericas]
+        )
+        teste_log[colunas_numericas] = np.log1p(
+            preditores_teste[colunas_numericas]
+        )
+        poisson = make_pipeline(
+            codifica(treino_log), PoissonRegressor(alpha=0.01, max_iter=300)
+        )
+        previsoes["Poisson regularizada"] = poisson.fit(
+            treino_log, contagens_treino
+        ).predict(teste_log)
+    sem_historico = list(mapa.columns)
+    for nome, colunas in [
+        ("HGB Poisson", list(preditores_treino)),
+        ("HGB Poisson sem histórico", sem_historico),
+    ]:
+        hgb = HistGradientBoostingRegressor(
+            loss="poisson",
+            max_iter=200,
+            learning_rate=0.05,
+            max_leaf_nodes=15,
+            min_samples_leaf=100,
+            l2_regularization=10,
+            early_stopping=False,
+            random_state=SEMENTE,
+        )
+        hgb.fit(categoricas_hist(preditores_treino[colunas]), contagens_treino)
+        teste_hist = categoricas_hist(preditores_teste[colunas])
+        previsoes[nome] = hgb.predict(teste_hist)
+        if (
+            diagnosticos is not None
+            and ano == TESTE
+            and nome == "HGB Poisson sem histórico"
+        ):
+            diagnosticos["importancia_locais"] = importancia_por_permutacao(
+                teste_hist, contagens_teste > 0, hgb.predict, nome, SEMENTE
+            )
+    if not apenas_sensibilidade:
+        treino_cat, colunas_categoricas = categoricas_catboost(preditores_treino)
+        teste_cat, _ = categoricas_catboost(preditores_teste)
+        cat = CatBoostRegressor(
+            loss_function="Poisson",
+            iterations=360,
+            learning_rate=0.06,
+            depth=5,
+            l2_leaf_reg=10,
+            random_seed=SEMENTE,
+            thread_count=4,
+            cat_features=colunas_categoricas,
+            allow_writing_files=False,
+            verbose=False,
+        )
+        previsoes["CatBoost Poisson"] = cat.fit(treino_cat, contagens_treino).predict(
+            teste_cat, prediction_type="Exponent"
+        )
+    return previsoes
+
+
 def avalia_passadeiras(
     dados,
     pasta_osm,
@@ -168,74 +263,19 @@ def avalia_passadeiras(
         x = pd.concat([por_ano[a] for a in treino], ignore_index=True)
         y = np.concatenate([contagens[a] for a in treino])
         xt, yt = por_ano[ano], contagens[ano].to_numpy()
-        contagem = contagens.loc[:, anos < ano].sum(axis=1)
-        reg = binomial_negativa(
-            "Passado ~ " + " + ".join([*CARAC_PASSADEIRAS, "Concelho"]),
-            pa.assign(Passado=contagem),
+        previsoes = prever_atropelamentos(
+            pa,
+            contagens,
+            mapa,
+            anos,
+            ano,
+            x,
+            y,
+            xt,
+            yt,
+            diagnosticos,
+            apenas_sensibilidade,
         )
-        esperado = reg.predict(pa)
-        peso = 1 / (1 + esperado / reg.theta)
-        previsoes = {
-            "Acaso": np.zeros(len(pa)),
-            REFERENCIA_P1: contagens.loc[:, :2019].sum(axis=1),
-            "Contagem acumulada": contagem,
-            "Contagem: últimos 3 anos observados": xt.Atrop_3,
-            "Bayes empírico": peso * esperado + (1 - peso) * contagem,
-        }
-        if not apenas_sensibilidade:
-            # Nas regressões aditivas, o log suaviza a relação entre o histórico e a previsão.
-            x_log, xt_log = x.copy(), xt.copy()
-            nums = x.select_dtypes(include="number").columns
-            x_log[nums], xt_log[nums] = np.log1p(x[nums]), np.log1p(xt[nums])
-            poisson = make_pipeline(
-                codifica(x_log), PoissonRegressor(alpha=0.01, max_iter=300)
-            )
-            previsoes["Poisson regularizada"] = poisson.fit(x_log, y).predict(xt_log)
-        sem_historico = list(mapa.columns)
-        for nome, colunas in [
-            ("HGB Poisson", list(x)),
-            ("HGB Poisson sem histórico", sem_historico),
-        ]:
-            hgb = HistGradientBoostingRegressor(
-                loss="poisson",
-                max_iter=200,
-                learning_rate=0.05,
-                max_leaf_nodes=15,
-                min_samples_leaf=100,
-                l2_regularization=10,
-                early_stopping=False,
-                random_state=SEMENTE,
-            )
-            hgb.fit(categoricas_hist(x[colunas]), y)
-            xt_hist = categoricas_hist(xt[colunas])
-            previsoes[nome] = hgb.predict(xt_hist)
-            if (
-                diagnosticos is not None
-                and ano == TESTE
-                and nome == "HGB Poisson sem histórico"
-            ):
-                diagnosticos["importancia_locais"] = importancia_por_permutacao(
-                    xt_hist, yt > 0, hgb.predict, nome, SEMENTE
-                )
-        if not apenas_sensibilidade:
-            cat_x, cat_cols = categoricas_catboost(x)
-            cat_xt, _ = categoricas_catboost(xt)
-            cat = CatBoostRegressor(
-                loss_function="Poisson",
-                iterations=360,
-                learning_rate=0.06,
-                depth=5,
-                l2_leaf_reg=10,
-                random_seed=SEMENTE,
-                thread_count=4,
-                cat_features=cat_cols,
-                allow_writing_files=False,
-                verbose=False,
-            )
-            previsoes["CatBoost Poisson"] = cat.fit(cat_x, y).predict(
-                cat_xt, prediction_type="Exponent"
-            )
-
 
         for nome, pred in previsoes.items():
             linha = {
